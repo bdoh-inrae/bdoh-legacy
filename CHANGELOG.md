@@ -4,6 +4,18 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 
 ## Non publié
 
+## 0.10.3 - 2026-11-30
+
+Les barèmes techniques une seule fois dans la page des transformations, et la page qui dit pour quelles unités un barème est proposé.
+
+### Corrigé
+
+- La fusion d'OTHU avait repris ses trois barèmes techniques (Identité, Lacune, Manuel), communs à toute l'instance, sous de nouveaux identifiants : la page des transformations les proposait deux fois. Une migration retire les copies, et ce qui les citait passe aux originaux, sans changer aucun calcul (les fonctions de calcul reconnaissent ces barèmes à leur nom). Le script de la fusion les rapproche désormais par leur nom, et les contrôles d'intégrité comptent les barèmes techniques en double.
+
+### Modifié
+
+- La page des transformations ne propose, pour une chronique mère, que les barèmes à ses unités, comme l'ancien BDOH, mais sans le dire : un barème qu'on venait d'importer pouvait ne pas paraître dans la liste. La fin de l'import dit désormais pour quelles unités la liste le proposera, et une bulle « (?) » à côté de « Jeu de barèmes » donne la règle.
+
 ## 0.10.2 - 2026-11-26
 
 Les boutons de la bande du graphique, de nouveau cliquables à la semaine, et la bulle de l'allègement qui dit le bon seuil.
