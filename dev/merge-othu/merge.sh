@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Fond OTHU dans une base du serveur du nouveau BDOH, pour éprouver la fusion avant la VM
 # (dev/plans/2026-11-13_othu-merge.md). La base cible, qui doit avoir les migrations du nouveau BDOH, est modifiée.
+# Le chemin de la VM : la cible ramenée à Version20261113120000 (la migration de la relecture change des libellés
+# des listes communes, et la fusion s'arrêterait), fusionnée, puis make migrate BASE=… pour les suivantes.
 #
 #   dev/merge-othu/merge.sh BASE_CIBLE SOURCE
 #
@@ -12,7 +14,7 @@
 set -euo pipefail
 
 if [[ $# -ne 2 ]]; then
-    sed -n '2,11p' "$0" | sed 's/^# \{0,1\}//'
+    sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
     exit 1
 fi
 

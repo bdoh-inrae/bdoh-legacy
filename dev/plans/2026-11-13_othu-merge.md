@@ -21,7 +21,7 @@ Les 14 qualités et 21 types de paramètres que le relevé du 12 novembre donnai
 
 - Qualités : les deux jeux d'OTHU (`VALIDE`, `Hydro2`) ont leur pareil en production, chaque qualité, libellés, ordre et couleur compris ; leurs traductions aussi. Le jeu `VALIDE` de la production a en plus le style des points de contrôle et des plages, qu'OTHU n'emploie pas.
 - Familles de paramètres : par nom ; « Chimie » a le préfixe 003 dans OTHU, 004 en production : celui de la production reste. Ajoutée : « Grandeurs physiques ».
-- Types de paramètres : par nom, puis par nom anglais. 16 sur 21 ont leur pareil, dont 4 avec un autre nom anglais ou une autre famille, ceux de la production restant. « Ensoleillement » (`SLR`) devient « Puissance de rayonnement solaire » (`PRAY`), de même nom anglais, « Solar radiation ». Ajoutés : Masse, Teneur en eau volumétrique, Flux de sève, Potentiel matriciel, Évapotranspiration de référence.
+- Types de paramètres : par nom, puis par nom anglais. 16 sur 21 ont leur pareil, dont 4 avec un autre nom anglais ou une autre famille, ceux de la production restant : « Hauteur d'eau » (Water height, devenu Stage), « Vitesse de l'eau » (Water speed, devenu Water velocity), la turbidité (de Général à Sédiment) et la température de l'eau (de Général à Hydrologie). « Stage » est la hauteur au-dessus d'un zéro de référence (OMM, USGS) : juste pour une rivière, approché pour une hauteur mesurée depuis le fond d'une conduite, comme sur certains sites d'OTHU (« water depth ») ; à revoir si OTHU le soulève (Lou, 30 novembre). « Ensoleillement » (`SLR`) devient « Puissance de rayonnement solaire » (`PRAY`), de même nom anglais, « Solar radiation ». Ajoutés : Masse, Teneur en eau volumétrique, Flux de sève, Potentiel matriciel, Évapotranspiration de référence.
 - Unités : par libellé, puis par libellé anglais, puis trois écritures d'une même unité : `m³` est `m3`, `cm3/cm3` est `m3.m-3`, `mm/jour` est `mm/j`. Ajoutées : `L/h`, `m NGF`, `kW/m²`, `mS/cm`, `kPa`.
 - Communes : par code postal et code INSEE, puis par code postal et nom. La Villeurbanne d'OTHU porte le code INSEE 54321, qui n'existe pas : elle rejoint celle de la production (69266).
 - Le reste (catégories de comptes, objectifs et types de travaux des demandes, échantillonnages, pas de temps, options de rééchantillonnage, listes de Theia) : identique.
@@ -31,6 +31,8 @@ OTHU voit donc changer quelques libellés : à lui dire avec le kit des essais (
 ## Sur la VM
 
 `sudo make -C /var/www/bdoh-prod vm-merge-othu NOM=prod DUMP=/var/backups/bdoh-sources/bdoh-othu-2026-10-21.dump` : file arrêtée, base sauvegardée sous un nom à part, contrôles avant et après (aucune chronique de la production ne doit changer), puis la file relancée. Retour arrière, tant que personne n'a écrit sur OTHU : `vm-unmerge-othu` ; sinon, la sauvegarde.
+
+La fusion tourne en `postgres` : sur la VM, le rôle de l'application n'a aucun droit sur le schéma `fusion_othu` (`merge.sh` lui donne la lecture en développement). Une migration ne peut donc pas s'appuyer sur la correspondance (`Version20261130120000`, 30 novembre).
 
 ## Vérification
 

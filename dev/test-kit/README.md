@@ -11,7 +11,7 @@ make test-kit ARGS="--site https://bdoh.inrae.fr --deadline 'mardi 15 décembre'
 - `make test-contacts` ne se relance que si les contacts changent dans la base (gestionnaires, contacts Theia), sur un dump brut de la VM, que Lou passe par le script : la ligne qu'il écrit remplace alors celle du `.env` de la VM, en y rajoutant les adresses ajoutées à la main (deux collègues d'INRAE, 24 novembre : `dev/local/test-tracking.md`).
 - Lou relit la liste des destinataires de chaque observatoire, puis envoie les messages.
 - `make test-contacts` écrit dans `../bdoh_reference/private-test-contacts/` les adresses par observatoire, et `allowed-recipients.env`, celles à laisser passer pendant les essais (la ligne `MAILER_ALLOWED_RECIPIENTS` du `.env` de la VM). Claude ne lit pas ce dossier : les bases qu'il ouvre n'ont que des adresses anonymisées, et ce script n'affiche que des comptes.
-- Les réponses se suivent dans `dev/local/test-tracking.md`, ignoré par Git et sans aucune adresse. Une chronique à changer se change dans l'administration de la VM, qui deviendra la production.
+- Les réponses se suivent dans `dev/local/test-tracking.md`, ignoré par Git et sans aucune adresse. Les fichiers reçus (tableurs remplis, documents annotés) restent tels quels dans `../bdoh_reference/test-kit/retour/<personne>/`, hors du dépôt : ils citent de vrais codes. Les kits sont partis le 30 novembre, la veille de la date prévue. Une chronique à changer se change dans l'administration de la VM, qui deviendra la production.
 - Les constats propres à une station ou une chronique viennent de `dev/local/test-kit-notes.csv`, hors de Git parce qu'il cite de vrais codes.
 
 ## Tranché (Lou, 10 novembre)
