@@ -569,7 +569,7 @@ define([
             $transformationSubmitted.hide();
         });
 
-        $('#coefficient-help').add('.help-delay')
+        $('#coefficient-help').add('.help-delay').add('.help-scales')
             .tooltip();
         setTimeout(getChroniqueCalculee, 0);
 

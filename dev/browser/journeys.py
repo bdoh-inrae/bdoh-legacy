@@ -446,6 +446,72 @@ def calculations(trip, session_for):
         s.step('conversion : choisir une chronique, voir son paramètre', f'/{slug}/admin/conversion', show_conversion)
 
 
+def scale_import(trip, session_for):
+    """Importer un barème depuis la page des transformations, puis le chercher dans la liste (pré-essai, 30 novembre ;
+    dev/differences.md, « Barèmes proposés selon leurs unités ») : proposé s'il a les unités de la chronique, caché
+    sinon, et la fin de l'import nomme ces unités. Chaque barème technique n'y paraît qu'une fois (la fusion d'OTHU
+    les avait doublés)."""
+    row = trip.rows("""SELECT o.slug, ch.id, um.libelle, uc.libelle,
+            (SELECT u.libelle FROM unite u WHERE u.id NOT IN (um.id, uc.id) AND u.libelle !~ '[;#]' ORDER BY u.id LIMIT 1),
+            (SELECT q.code FROM qualite q WHERE q.jeu_id = o.jeu_id AND q.code <> 'gap' ORDER BY q.id LIMIT 1)
+          FROM chronique ch JOIN transformation t ON t.sortie_id = ch.id JOIN chronique m ON m.id = t.entree_id
+          JOIN unite um ON um.id = m.unite_id JOIN unite uc ON uc.id = ch.unite_id
+          JOIN station st ON st.id = ch.station_id JOIN stations_sites ss ON ss.station_id = st.id
+          JOIN siteexperimental si ON si.id = ss.site_id JOIN observatoire o ON o.id = si.observatoire_id
+         WHERE ch.dtype = 'calculee' AND (SELECT count(*) FROM transformation t2 WHERE t2.sortie_id = ch.id) = 1
+           AND um.libelle !~ '[;#]' AND uc.libelle !~ '[;#]' ORDER BY ch.id LIMIT 1""")
+    if not row:
+        return
+    slug, cid, unit_in, unit_out, other_unit, quality = row[0]
+    s = session_for(slug)
+    offered, hidden = 'Essai bareme propose', 'Essai bareme autre unite'
+
+    def open_series(page):
+        page.locator('#chroniqueCalculee').select_option(cid)
+        visible(page, '.listeBaremesPrincipale select[name=bareme]', 30000)
+        page.wait_for_load_state('networkidle')
+
+    def options(page):
+        """Les barèmes de la première liste de la chronique mère : libellé, et s'il est proposé."""
+        return page.evaluate("""() => [...document.querySelector('.listeBaremesPrincipale select[name=bareme]').options]
+            .map(o => [o.textContent.trim().replace(/\\s*\\[.*\\]$/, ''), o.style.display !== 'none'])""")
+
+    def import_scale(page, name, unit):
+        path = trip.out / f'{name}.txt'
+        path.write_text('\n'.join(['Nom ; Unite entree ; Unite sortie ; Commentaire', f'{name} ; {unit} ; {unit_out} ; Essai',
+                                   'X ; Y ; Qualite ; Min (optionnel) ; Max (optionnel)',
+                                   f'0 ; 0 ; {quality}', f'10 ; 20 ; {quality}']) + '\n')
+        modal = page.locator('#bareme-import')
+        page.locator('.baremePrincipale [data-target="#bareme-import"]').first.click()
+        modal.locator('input[name=file]').set_input_files(str(path))
+        modal.locator('[type=submit]').first.click()
+        modal.get_by_text('lignes de données').wait_for(timeout=30000)
+        modal.locator('[type=submit]').first.click()
+        modal.get_by_text('avec succès').wait_for(timeout=30000)
+        said = modal.inner_text()
+        modal.locator('[data-dismiss=modal]').last.click()
+        modal.wait_for(state='hidden')
+        return said
+
+    def check(page):
+        open_series(page)
+        said = import_scale(page, offered, unit_in)
+        assert f'chronique mère en {unit_in}' in said and f'chronique calculée en {unit_out}' in said, \
+            f'unités non dites à la fin de l\'import : {said[-300:]}'
+        import_scale(page, hidden, other_unit)
+        for when in ('après l\'import', 'après rechargement'):
+            listed = options(page)
+            shown = [name for name, on in listed if on]
+            assert offered in shown, f'{offered} non proposé {when}'
+            assert hidden in [name for name, _ in listed] and hidden not in shown, f'{hidden} proposé {when}'
+            for technical in ('Identité', 'Lacune', 'Manuel'):
+                assert [name for name, _ in listed].count(technical) == 1, f'{technical} pas une seule fois {when}'
+            page.reload(wait_until='networkidle')
+            open_series(page)
+
+    s.step('transformation : importer un barème, le retrouver dans la liste', f'/{slug}/admin/transformation', check)
+
+
 def control_points(trip, manager_session, station, code, cid, unit, quality):
     """Des points de contrôle se déposent par la page d'import."""
     s, slug = manager_session, trip.slug

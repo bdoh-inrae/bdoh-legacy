@@ -761,6 +761,7 @@ def main():
             return sessions[slug]
 
         j.calculations(trip, session_for)
+        j.scale_import(trip, session_for)
         j.jobs_page(trip, admin_session)
 
         # Tout parcourir, comme quelqu'un de curieux, et chaque formulaire de l'administration

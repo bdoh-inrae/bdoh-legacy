@@ -403,6 +403,8 @@ $transformation = [
             'meaning-coefficient'         => 'Coefficient multiplicateur à renseigner pour que les valeurs calculées ' .
                 "soient dans l'unité physique de la chronique fille. Cette unité sera le produit de ce coefficient avec " .
                 'les unités de sortie des barèmes des deux chroniques mères.',
+            'baremes-proposes'            => "La liste ne propose que les barèmes dont l'unité d'entrée est celle de la chronique mère et, " .
+                "si la chronique calculée n'a qu'une mère, dont l'unité de sortie est celle de la chronique calculée.",
         ],
         'bareme'     => [
             'new'             => 'Ajouter un nouveau barème',
@@ -433,6 +435,8 @@ $transformation = [
                 'format'               => 'Barème',
                 'stats(%nbDataLines%)' => 'Le fichier contient %nbDataLines% lignes de données.',
                 'success'              => "L'import du barème s'est effectué avec succès.",
+                'proposedFor(%entree%,%sortie%)' => "La liste ne le proposera que pour une chronique mère en %entree% et, si la " .
+                    "chronique calculée n'a qu'une mère, pour une chronique calculée en %sortie%.",
                 'nom'                  => 'Nom du barème : ',
                 'uniteEntree'          => "Unité d'entrée : ",
                 'uniteSortie'          => 'Unité de sortie : ',

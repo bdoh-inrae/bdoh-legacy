@@ -403,6 +403,8 @@ $transformation = [
             'meaning-coefficient'         => 'Multiplying coefficient used to create calculated values in the physical ' .
                 'unit of the calculated time series. This unit will be the product of this coefficient with ' .
                 'the output units of both of the scales of the parent time series.',
+            'baremes-proposes'            => 'The list only offers the scales whose input unit is that of the parent time series and, ' .
+                'if the calculated time series has a single parent, whose output unit is that of the calculated time series.',
         ],
         'bareme'     => [
             'new'             => 'Add a new scale',
@@ -433,6 +435,8 @@ $transformation = [
                 'format'               => 'Scale',
                 'stats(%nbDataLines%)' => 'The file contains %nbDataLines% rows of data.',
                 'success'              => 'Scale uploaded successfully.',
+                'proposedFor(%entree%,%sortie%)' => 'The list will only offer it for a parent time series in %entree% and, if the ' .
+                    'calculated time series has a single parent, for a calculated time series in %sortie%.',
                 'nom'                  => 'Scale name: ',
                 'uniteEntree'          => 'Input unit: ',
                 'uniteSortie'          => 'Output unit: ',

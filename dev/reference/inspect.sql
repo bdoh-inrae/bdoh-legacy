@@ -104,6 +104,8 @@ UNION ALL SELECT 'chroniques calculées sans première entrée', count(*) FROM b
 UNION ALL SELECT 'transformations dont l''entrée n''existe pas', count(*) FROM bdoh.transformation t
            WHERE NOT EXISTS (SELECT 1 FROM bdoh.chronique c WHERE c.id = t.entree_id)
 UNION ALL SELECT 'transformations sans jeu de barèmes', count(*) FROM bdoh.transformation WHERE jeubaremeactuel_id IS NULL
+UNION ALL SELECT 'barèmes techniques (sans observatoire) en double', count(*) FROM (
+            SELECT nom FROM bdoh.bareme WHERE observatoire_id IS NULL GROUP BY nom HAVING count(*) > 1) d
 UNION ALL SELECT 'chroniques converties sans conversion', count(*) FROM bdoh.chronique
            WHERE dtype = 'convertie' AND conversion_id IS NULL
 UNION ALL SELECT 'plages', count(*) FROM bdoh.plage

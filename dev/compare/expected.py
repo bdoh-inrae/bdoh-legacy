@@ -179,6 +179,12 @@ def NO_MANAGER_MAIL(lines):
     return out
 
 
+# Les barèmes proposés selon leurs unités, que la page dit désormais (2026-11-30)
+SCALE_UNITS = 'Barèmes proposés selon leurs unités'
+SCALE_IMPORTED = RX(r"\+T La liste ne le proposera que pour une chronique mère en .+ et, si la chronique calculée "
+                    r"n'a qu'une mère, pour une chronique calculée en .+\.")
+SCALE_HELP = ('-T Jeu de barèmes', '+T Jeu de barèmes (?)')
+
 # L'astuce de saisie des dates, qui passe de la page à la bulle des champs (2026-11-12)
 DATE_TIP = ("-T Astuce : La date peut s'écrire en tapant seulement les chiffres (exemple : 130495 -> 13/04/1995). Si vous écrivez 1304 l'année en cours sera ajoutée automatiquement.",
             '-T Tip : You can write the date with the number(example : 130495 -> 13/04/1995). If you write 1304 the current year will be automatically add')
@@ -924,6 +930,8 @@ RULES = [
              '+action : "errors"', '+view :', '+T Format « Barème » :', '+T Erreurs :',
              '+T Le type MIME du fichier (« application/pdf ») est invalide',
              '+T Nouvel import', '+T Fermer', '+A javascript:void(0);', '+D button data-dismiss=modal', '+I button button'),
+    # La fin de l'import d'un barème dit pour quelles unités la liste le proposera
+    Rule('imports', 'import barème', SCALE_UNITS, lines=(SCALE_IMPORTED,), must=(SCALE_IMPORTED,)),
     # L'état des chroniques des imports QJO : qjo_rules, avec les identifiants de la passe.
     # Les deux lignes de l'historique des imports QJO qui changent : leur fin, et leur nombre de mesures
     Rule('imports', 'état historique', QJO_DAYS, masks=(
@@ -964,6 +972,9 @@ RULES = [
          lines=('-T Data Constraint', "+T Conditions d'accès et d'utilisation")),
     # L'astuce de saisie des dates passe dans la bulle des champs, sur la page des barèmes aussi
     Rule('admin', rf'{ROLE} {OBS}/admin/transformation', GRAPH, lines=DATE_TIP),
+    # La règle des barèmes proposés, dans une bulle à côté de « Jeu de barèmes » (le titre de chaque chronique mère)
+    *[Rule(mode, rf'{ROLE} {OBS}/admin/transformation', SCALE_UNITS, lines=SCALE_HELP)
+      for mode in ('admin', 'pages')],
     # Sous chacun des deux champs des photos, le formulaire d'un observatoire dit leur licence
     # (les étapes qui renvoient ce formulaire aussi : modification, couleurs, fichiers joints d'un observatoire)
     Rule('admin', rf'{ROLE} {OBS}/admin/observatoire/(?:create|\d+/edit)|observatoire : .*|fichiers joints : .*observatoire.*',

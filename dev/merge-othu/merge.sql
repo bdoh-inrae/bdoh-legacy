@@ -291,6 +291,11 @@ BEGIN
                              'topic_category_dataset'] LOOP
         PERFORM pg_temp.add_rows(t);
     END LOOP;
+    -- Les barèmes techniques (sans observatoire ni unités : identite, lacune, manuel), communs à toute l'instance, que
+    -- les fonctions de calcul reconnaissent à leur nom : rapprochés par leur nom. Repris, ils apparaissaient deux fois
+    -- dans la page des transformations (pré-essai, 30 novembre ; migration Version20261130120000)
+    PERFORM pg_temp.match('bareme', 'o.observatoire_id IS NULL AND p.observatoire_id IS NULL AND p.nom = o.nom
+        AND o.uniteentree_id IS NULL AND o.unitesortie_id IS NULL AND p.uniteentree_id IS NULL AND p.unitesortie_id IS NULL');
     PERFORM pg_temp.take('bareme');
     PERFORM pg_temp.take('chronique');
     PERFORM pg_temp.add_rows('echantillonnagesortielicite_chronique');
@@ -431,6 +436,10 @@ BEGIN
           JOIN bdoh.siteexperimental s ON s.id = ss.site_id
          WHERE ch.id = c.new_id AND s.observatoire_id = (SELECT new_id FROM fusion_othu.id_map WHERE tab = 'observatoire'));
     IF d > 0 THEN RAISE EXCEPTION '% chronique(s) d''OTHU hors de son observatoire', d; END IF;
+
+    -- Un barème technique, commun à l'instance, n'existe qu'une fois
+    SELECT count(*) INTO d FROM (SELECT nom FROM bdoh.bareme WHERE observatoire_id IS NULL GROUP BY nom HAVING count(*) > 1) x;
+    IF d > 0 THEN RAISE EXCEPTION '% barème(s) technique(s) en double', d; END IF;
 END $$;
 
 -- --- Ce qu'a fait la fusion -------------------------------------------------------------------------------------
