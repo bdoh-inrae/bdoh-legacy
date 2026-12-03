@@ -201,6 +201,58 @@ def overview_step(page):
     visible(page, '.graph canvas')
 
 
+def late_measures_step(page):
+    """Une période demandée pendant que la précédente se charge : la réponse en retard de la première ne doit ni lever
+    d'erreur, ni figer le graphique (relevé par OTHU le 3 décembre : "this._disposables is null", repositories/measure.js).
+    La file du visualiseur ne lance qu'une requête à la fois (services/ajax-queue.js) : la première requête de mesures,
+    celle de l'ouverture, est retenue ; une présélection de la bande en demande une autre, qui attend derrière elle ;
+    puis la première est relâchée. Le graphique doit montrer la semaine demandée, et suivre encore une troisième période."""
+    held, released = [], []
+
+    def hold_first(route):
+        if held:
+            route.continue_()
+        else:
+            held.append(route)
+
+    def release():
+        if held and not released:
+            released.append(True)
+            held[0].continue_()
+
+    pattern = '**/chronique/*/measures*'
+    page.route(pattern, hold_first)
+    try:
+        page.goto(page.url, wait_until='load', timeout=120000)
+        for _ in range(100):
+            if held:
+                break
+            page.wait_for_timeout(100)
+        assert held, 'la page ne demande pas de mesures à l’ouverture'
+        visible(page, 'button.graph-overview-preset')
+        page.locator('button.graph-overview-preset', has_text='1 sem.').click()
+        page.wait_for_timeout(500)
+        release()
+        page.wait_for_load_state('networkidle')
+        visible(page, '.graph canvas.jqplot-series-canvas', timeout=60000)
+
+        # Les dates de l'axe, écrites à la verticale, sont des canevas : leurs images disent la période tracée
+        def dates(preset=None):
+            if preset:
+                page.locator('button.graph-overview-preset', has_text=preset).click()
+            page.wait_for_load_state('networkidle')
+            page.wait_for_timeout(1500)
+            return page.locator('.graph canvas.jqplot-xaxis-tick').evaluate_all('els => els.map(e => e.toDataURL())')
+
+        raced, month, week = dates(), dates('1 mois'), dates('1 sem.')
+        assert raced, 'le graphique n’a pas de dates'
+        assert raced == week, 'après la réponse en retard, le graphique ne montre pas la semaine demandée'
+        assert month != week, 'le graphique ne suit plus la période'
+    finally:
+        release()
+        page.unroute(pattern)
+
+
 def axis_step(page):
     """À la semaine, les dates portent l'heure, plus longues à la verticale : l'axe reste dans le graphique, et les
     boutons de la bande, qu'il couvrait, se cliquent (2026-11-26, simple.js, gridPadding). Sur toute la chronique,
@@ -321,6 +373,7 @@ def public_steps(s, station, chronique):
 
     s.step('chronique, boîte Métriques : la bulle du « ? »', f'/{SLUG}/{station}/{chronique}', metrics_help)
     s.step('chronique, graphique dès l’ouverture et bande de toute la chronique', f'/{SLUG}/{station}/{chronique}', overview_step)
+    s.step('chronique, une période demandée pendant que la précédente se charge', f'/{SLUG}/{station}/{chronique}', late_measures_step)
 
     def stations_map(page):
         visible(page, '.stations-map')

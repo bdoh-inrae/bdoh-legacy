@@ -26,7 +26,17 @@ define([
 
     MeasureRepository.prototype = Object.create(BaseRepository.prototype);
 
+    // Un dépôt vaut pour une période ; une nouvelle période le libère (base.js, _setupRepositories). Ce qu'on lui demande
+    // ensuite, ou la réponse qui lui arrive en retard (la file ne lance qu'une requête à la fois : services/ajax-queue.js),
+    // ne sert plus à rien : une promesse qui ne se tient jamais, que personne n'attend plus. Sans cela, l'erreur
+    // "this._disposables is null" figeait le graphique jusqu'au rechargement (relevé par OTHU le 3 décembre 2026,
+    // dev/differences.md, "Une période demandée pendant que la précédente se charge").
+    const outdated = () => new Promise(() => {});
+
     MeasureRepository.prototype.getMeasures = function (id, force) {
+        if (!this._disposables) {
+            return outdated();
+        }
         if (!(id in this._cache) || force) {
             this._cache[id] = this._queryMeasures(id);
         }
@@ -49,6 +59,9 @@ define([
     };
 
     MeasureRepository.prototype._hydrateMeasures = function (response) {
+        if (!this._disposables) {
+            return outdated();
+        }
         const measures = new Measures(response);
 
         this._disposables.add(measures);

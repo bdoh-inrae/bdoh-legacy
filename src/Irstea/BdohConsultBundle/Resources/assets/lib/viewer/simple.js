@@ -42,8 +42,9 @@ define([
                 const holder = new Rx.SerialDisposable(Rx.Disposable.empty);
                 const id = this.options.id;
 
+                // Les mesures de la dernière période demandée seulement (repositories/measure.js, "outdated")
                 this._measures = this._measureRepository
-                    .flatMap((repo) => repo.getMeasures(id))
+                    .flatMapLatest((repo) => repo.getMeasures(id))
                     .do((measures) => holder.setDisposable(measures.acquire()))
                     .shareReplay(1);
 

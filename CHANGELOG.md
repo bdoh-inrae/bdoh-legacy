@@ -4,6 +4,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 
 ## Non publié
 
+### Corrigé
+
+- Le graphique d'une chronique pouvait rester vide, ou ne plus suivre la période, avec l'erreur "this._disposables is null", quand on choisissait une période (dans la bande, par une présélection ou avec les dates) pendant que la précédente se chargeait encore, par exemple juste après l'ouverture de la page. La réponse en retard est désormais ignorée, et le graphique montre la dernière période demandée. Le défaut venait de l'ancien BDOH, où il fallait cliquer deux fois de suite sur "Visualiser". La bande et l'affichage dès l'ouverture le rendaient bien plus fréquent.
+
 ## 0.10.3 - 2026-11-30
 
 Les barèmes techniques une seule fois dans la page des transformations, et la page qui dit pour quelles unités un barème est proposé.
