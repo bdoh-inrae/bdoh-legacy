@@ -4,6 +4,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 
 ## Non publié
 
+## 0.10.4 - 2026-12-03
+
+Le graphique d'une chronique ne se fige plus quand on change de période pendant un chargement.
+
 ### Corrigé
 
 - Le graphique d'une chronique pouvait rester vide, ou ne plus suivre la période, avec l'erreur "this._disposables is null", quand on choisissait une période (dans la bande, par une présélection ou avec les dates) pendant que la précédente se chargeait encore, par exemple juste après l'ouverture de la page. La réponse en retard est désormais ignorée, et le graphique montre la dernière période demandée. Le défaut venait de l'ancien BDOH, où il fallait cliquer deux fois de suite sur "Visualiser". La bande et l'affichage dès l'ouverture le rendaient bien plus fréquent.
