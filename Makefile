@@ -22,7 +22,7 @@ ENCORE = docker run --rm --network none --user $(HOST_UID):$(HOST_GID) -e HOME=/
 	-v $(CURDIR):/var/www/bdoh bdoh-app node_modules/.bin/encore
 DB_CONTAINER = $(if $(filter new,$(SERVER)),bdoh-db,bdoh-reference-db)
 
-.PHONY: help app-install assets start stop composer phpstan browser-check anonymize db db-small inspect fingerprint migrate reference-app reference-start reference-stop reference-base reference-17-start mail-start worker-start test-kit test-contacts vm-deps vm-env vm-build vm-db vm-anubis vm-apache vm-certificate vm-mail vm-mail-test vm-worker vm-backup vm-update vm-merge-othu vm-unmerge-othu vm-status merge-othu
+.PHONY: help app-install assets start stop composer phpstan browser-check anonymize db db-small inspect fingerprint migrate reference-app reference-start reference-stop reference-base reference-17-start mail-start worker-start test-kit test-contacts vm-deps vm-env vm-build vm-db vm-anubis vm-apache vm-certificate vm-mail vm-mail-test vm-worker vm-backup vm-update vm-merge-othu vm-unmerge-othu vm-status merge-othu release
 
 help: ## Liste les commandes
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-19s %s\n", $$1, $$2}'
@@ -104,6 +104,14 @@ reference-17-start: ## L'ancien code sur le serveur du nouveau BDOH : http://172
 
 mail-start: ## Retient les courriels du développement, ancien et nouveau : http://172.30.26.25:8025/
 	$(NEW) --profile mail up -d mailpit
+
+# La page GitHub d'une version, une fois son tag poussé : sans elle, l'accueil du dépôt montre une version ancienne.
+release: ## Page GitHub d'une version taguée et poussée, notes tirées de CHANGELOG.md : make release V=vX.Y.Z
+	@test -n "$(V)" || { echo 'make release V=vX.Y.Z'; exit 1; }
+	@v='$(patsubst v%,%,$(V))'; \
+	notes=$$(awk -v v="$$v" '/^## /{p = index($$0, "## " v " ") == 1; next} p' CHANGELOG.md); \
+	test -n "$$notes" || { echo "Aucune section $$v dans CHANGELOG.md"; exit 1; }; \
+	printf '%s\n' "$$notes" | gh release create "v$$v" --verify-tag --title "$$v" --notes-file - --latest
 
 # --- Sur la VM, en root, dans le dossier de l'instance (/var/www/bdoh-prod, un clone
 # du dépôt) : sudo make vm-…. L'ordre et ce qu'il faut regarder entre deux : dev/deploy/README.md.
