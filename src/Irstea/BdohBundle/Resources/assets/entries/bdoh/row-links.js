@@ -32,12 +32,31 @@ function mark(row) {
 
 // Dès le chargement, puis à chaque dessin d'un tableau (DataTables crée les en-têtes de station en dessinant) ; au
 // survol, pour ce qui serait apparu entre-temps. Les lignes intérieures d'abord : une ligne qui contient une ligne
-// reconnue ne l'est pas elle-même.
-const markAll = (root) => $(root).find(ROWS).get().reverse().forEach((row) => {
-    if (!$(row).find('[data-row-link="yes"]').length) {
-        mark(row);
-    }
-});
+// reconnue ne l'est pas elle-même. Toutes les lignes se lisent avant qu'aucune ne s'écrive : lire offsetParent après
+// une écriture fait recalculer toute la page au navigateur, à chaque ligne (13,5 s au lieu de 3 pour les 1 223
+// chroniques de l'OSR, 2026-12-03).
+const markAll = (root) => {
+    const holders = new Set();  // les lignes qui contiennent une ligne reconnue, dans ce passage
+    const found = [];
+    $(root).find(ROWS).get().reverse().forEach((row) => {
+        if (holders.has(row) || $(row).find('[data-row-link="yes"]').length) {
+            return;
+        }
+        const link = row.dataset.rowLink === 'yes' ? null : viewLink(row);
+        if (row.dataset.rowLink === 'yes' || link) {
+            if (link) {
+                found.push([row, link]);
+            }
+            for (let parent = row.parentElement; parent; parent = parent.parentElement) {
+                holders.add(parent);
+            }
+        }
+    });
+    found.forEach(([row, link]) => {
+        row.dataset.rowLink = 'yes';
+        link.classList.add('row-link-view');
+    });
+};
 $(() => markAll(document));
 $(document).on('draw.dt', (event) => markAll(event.target));
 

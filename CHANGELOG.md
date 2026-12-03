@@ -4,6 +4,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 
 ## Non publié
 
+### Corrigé
+
+- La recherche d'un grand observatoire mettait de longues secondes à s'afficher : 13,5 s pour les 1 223 chroniques de l'OSR sur le poste de développement, contre 3 s dans l'ancien BDOH. Le script qui rend les lignes cliquables relisait la mise en page de toute la page à chaque ligne. Il lit désormais toutes les lignes avant d'en marquer aucune : 3,7 s, et les mêmes lignes cliquables.
+
 ## 0.10.4 - 2026-12-03
 
 Le graphique d'une chronique ne se fige plus quand on change de période pendant un chargement.
