@@ -41,4 +41,5 @@ Chaque étape se vérifie avant la suivante. Les passes de `compare.py` et `make
 
 ## Suivi
 
+- 2026-12-03, nuit, **étape 1, la durée des liens** : la marque `<jeton>.anon` posée avant la tâche, `ExportFiles` qui en tire une heure ou 7 jours, et le nettoyage des deux sortes ; la page d'attente dit le temps qui reste en minutes plutôt qu'une heure exacte, que le site, en UTC, écrirait une heure trop tôt pour la France. Les textes de l'aide et de la page, en français et en anglais. Essayé sur une copie de `bdoh_small` (`bdoh_try`) : la marque posée, "encore 60 minutes" à la fin, le lien expiré deux heures après (l'archive répond 404), l'archive et sa marque retirées par l'export suivant, qui garde les siennes. Les passes viennent à la fin du lot : `state` attend encore l'ancienne clé `status.keep(%days%)`.
 - 2026-12-03, soir : ouvert, sur les décisions de Lou et la variante C des maquettes. Rien n'est codé.

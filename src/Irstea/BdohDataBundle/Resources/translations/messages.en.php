@@ -56,7 +56,7 @@ $export = [
     <ul>
         <li>only one time series can be downloaded at a time</li>
         <li>the period no longer depends on the time step: the whole time series can be requested at once, within the volume limit described below</li>
-        <li>data are downloaded through a link, valid for 7 days; with an account, this link also arrives by e-mail</li>
+        <li>data are downloaded through a link, valid for one hour after the export ends without an account, and for 7 days with an account, where it also arrives by e-mail</li>
         <li>the options for fixed time step calculation are: (i) for linear interpolation, a time step between 1 and 1440 minutes; (ii) for mean and sum calculations, one of the time steps available in the drop-down list. The interpolated values start at a round time. Option “\u{a0}event\u{a0}” calculates the mean or sum of the values in the time range of the event (1 output value).</li>
     </ul>
     <li>One separate file is downloaded for each time series.</li>
@@ -89,11 +89,13 @@ HELP
             'waiting'           => 'Your download is waiting for its turn. This page updates itself; you can also keep it and come back later.',
             'running'           => 'Your download is underway. This page updates itself; you can also keep it and come back later.',
             'finished(%days%)'  => 'Your download is ready. This link remains valid for %days% days.',
+            // Without an account, one hour after the export ends (Lou, 2026-12-03; ExportFiles)
+            'finishedAnonymous' => '[0,1] Your download is ready. Without an account, this link remains valid for one hour after the export ends: one more minute. | ]1,Inf] Your download is ready. Without an account, this link remains valid for one hour after the export ends: %count% more minutes.',
             'download'          => 'Download',
             'failed'            => 'This download could not be done. You can try again, or write to the managers of the observatory.',
             'expired'           => 'This link has expired: the file has been removed. Request this download again.',
             // Without an account, nothing else than this address leads to the download (Lou, 2026-11-16)
-            'keep(%days%)'      => 'Keep the address of this page, as a bookmark or by copying it: without an account, it is what leads to your download, until %days% days after it is done.',
+            'keepAnonymous'     => 'Keep the address of this page, as a bookmark or by copying it: without an account, it is what leads to your download, until one hour after it is done.',
         ],
         'error'        => [
             'abort'                               => 'For technical reasons, the download could not be done.',

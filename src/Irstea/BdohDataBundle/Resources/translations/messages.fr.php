@@ -56,7 +56,7 @@ $export = [
     <ul>
         <li>on ne peut exporter qu'une chronique à la fois</li>
         <li>la période ne dépend plus du pas de temps : toute la chronique peut se demander d'un coup, dans la limite de volume décrite plus bas</li>
-        <li>le fichier se télécharge par un lien, valable 7 jours ; avec un compte, ce lien arrive aussi par e-mail</li>
+        <li>le fichier se télécharge par un lien, valable une heure après la fin de l'export sans compte, et 7 jours avec un compte, où il arrive aussi par e-mail</li>
         <li>Les options pour l'export à pas de temps fixe sont : (i) pour l'export avec interpolation linéaire, un pas de temps compris entre 1 et 1440 minutes ; (ii) pour l'export avec calcul de moyenne ou cumul, un des pas de temps proposés dans la liste déroulante. L'export commence à une heure ronde. L'option «\u{a0}événement\u{a0}» calcule la moyenne ou le cumul sur toute la durée de l'événement (1 seule valeur résultat).</li>
     </ul>
     <li>On exporte un fichier par chronique.</li>
@@ -89,11 +89,13 @@ HELP
             'waiting'           => "Votre export attend son tour. Cette page se met à jour d'elle-même ; vous pouvez aussi la garder et revenir plus tard.",
             'running'           => "Votre export est en cours. Cette page se met à jour d'elle-même ; vous pouvez aussi la garder et revenir plus tard.",
             'finished(%days%)'  => 'Votre export est prêt. Ce lien reste valable %days% jours.',
+            // Sans compte, une heure après la fin de l'export (Lou, 2026-12-03 ; ExportFiles)
+            'finishedAnonymous' => "[0,1] Votre export est prêt. Sans compte, ce lien reste valable une heure après la fin de l'export : encore une minute. | ]1,Inf] Votre export est prêt. Sans compte, ce lien reste valable une heure après la fin de l'export : encore %count% minutes.",
             'download'          => 'Télécharger',
             'failed'            => "Cet export n'a pas pu se faire. Vous pouvez réessayer, ou écrire aux gestionnaires de l'observatoire.",
             'expired'           => 'Ce lien a expiré : le fichier a été retiré. Demandez de nouveau cet export.',
             // Sans compte, rien d'autre que cette adresse ne mène à l'export (Lou, 2026-11-16)
-            'keep(%days%)'      => "Gardez l'adresse de cette page, en marque-page ou en la copiant : sans compte, c'est elle qui mène à votre export, jusqu'à %days% jours après sa fin.",
+            'keepAnonymous'     => "Gardez l'adresse de cette page, en marque-page ou en la copiant : sans compte, c'est elle qui mène à votre export, jusqu'à une heure après sa fin.",
         ],
         'error'        => [
             'abort'                               => "Pour des raisons techniques l'export de mesures n'a pas pu se faire.",

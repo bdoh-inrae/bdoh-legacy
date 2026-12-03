@@ -183,6 +183,11 @@ class ExportController extends Controller
         $timezone = new \DateTimeZone(sprintf('%+03d00', $params['timezone']));
 
         $token = $this->exportFiles->newToken();
+        // Sans compte, le lien vaut une heure après la fin de l'export (ExportFiles) : la marque précède la tâche,
+        // qu'un exécuteur libre peut finir aussitôt
+        if ($user === null) {
+            $this->exportFiles->markAnonymous($token);
+        }
         $job = $this->jobManager->enqueueExport(
             $user,
             $params['exportType'],
@@ -224,11 +229,16 @@ class ExportController extends Controller
             $state = 'failed';
         }
 
+        // Sans compte, le temps qui reste au lien, en minutes entamées (ExportFiles)
+        $anonymous = $this->exportFiles->isAnonymous($token);
+        $expiresAt = $this->exportFiles->expiresAt($token);
         $response = $this->render('@IrsteaBdohConsult/Export/status.html.twig', [
-            'id'       => $id,
-            'token'    => $token,
-            'state'    => $state,
-            'keepDays' => ExportFiles::KEEP_DAYS,
+            'id'          => $id,
+            'token'       => $token,
+            'state'       => $state,
+            'keepDays'    => ExportFiles::KEEP_DAYS,
+            'anonymous'   => $anonymous,
+            'minutesLeft' => $expiresAt === null ? null : max(1, (int) ceil(($expiresAt - time()) / 60)),
         ]);
         if ($state === 'running' || $state === 'waiting') {
             $response->headers->set('Refresh', '10');
