@@ -729,7 +729,7 @@ RULES = [
     Rule('state', 'étapes', CSV_FORMAT, lines=CSV_OPTION),
     Rule('state', 'étapes', GRAPH, lines=(
         RX(rf'\+D div data-hint=.+ data-title=.+ data-url={OBS}/chronique/\d+/overview'), *FIVE_YEARS, *DATE_TIP,
-        *STATUS_LINE)),
+        *STATUS_LINE), masks=((r'^(D div data-chronique-id=.*) data-max-points=\d+(?= data-measure-url=)', r'\1'),)),
     # L'export en moyenne d'une chronique discontinue, que state demande par le formulaire : l'ancien s'arrête sur une
     # erreur fatale (255), le nouveau sur le code 1 ; un export qui réussit (0) d'un côté seulement reste un écart
     Rule('state', 'jms_jobs', 'Export en moyenne d’une chronique discontinue', masks=(

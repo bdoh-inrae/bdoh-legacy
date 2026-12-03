@@ -579,6 +579,8 @@ EXPORT_WIDGETS = re.compile(r'(?:<!-- The modal for Terms Of Uses -->.*?)?<!-- L
                             r'<!-- END_The modal for export -->|<button class="graph-export-button.*?</button>', re.S)
 EXPORT_TERMS = re.compile(r'<!-- Link which triggers the modal for Terms of Uses -->.*?<!-- Submit and close buttons -->', re.S)
 EXPORT_HELP = re.compile(r'<div class="export-help-content">.*?</div>', re.S)
+# Les étiquettes des chroniques de la fenêtre d'export (2026-12-03) répètent sa liste, cachée mais comparée
+EXPORT_CHIPS = re.compile(r'<div class="export-chips">.*?</div>', re.S)
 EXPORT_ARCHIVE = re.compile(r'--write-to\s+\S+\.zip\s*')  # le chemin de l'archive, dans les pages de suivi des tâches
 EXPORT_MARK = b'<!-- Link which triggers the modal for export -->'
 # L'onglet des gestionnaires de l'accueil d'un observatoire (Lou, 2026-11-16), que l'ancien montrait sur sa page de
@@ -607,7 +609,7 @@ def page_lines(site, status, headers, body, strip_export=False, strip_managers=T
         text = CITATION_BLOCK.sub('', text)
         text = USAGE_BLOCK.sub('', text)
         text = EXPORT_WIDGETS.sub('', text) if strip_export else text
-        parser.feed(EXPORT_ARCHIVE.sub('', EXPORT_HELP.sub('', EXPORT_TERMS.sub('', text))))
+        parser.feed(EXPORT_ARCHIVE.sub('', EXPORT_CHIPS.sub('', EXPORT_HELP.sub('', EXPORT_TERMS.sub('', text)))))
         parser.flush()
         # Un script et une feuille que l'administration de l'ancien chargeait pour rien (dev/differences.md)
         lines += [line for line in parser.lines if not re.match(r'(S|L stylesheet) /assets/(locales/|admin/measure-import\.css)', line)]
@@ -2480,13 +2482,14 @@ def open_data_checks(side, console, runner, base, checks):
     status, _, body = anonymous.get(f'/{slug}/{station}/{code}')
     check('fenêtre d’export d’une chronique visible, sans compte, avec la licence',
           status == 200 and EXPORT_MARK in body and b'export-licence' in body and b'name="termsOfUses"' not in body and b'graph-export-button' in body, f'statut {status}')
-    # Sans compte, la fenêtre dit ce qu'un compte apporte, et mène à l'inscription et à la connexion (Lou, 2026-11-16)
-    invited = lambda body: b'class="export-account"' in body and f'href="/{slug}/user/new"'.encode() in body and f'href="/{slug}/login"'.encode() in body
+    # Sans compte, la fenêtre dit ce qu'un compte apporte, mène à la connexion, et propose « Exporter et créer un
+    # compte » (Lou, 2026-11-16 et 2026-12-03 ; dev/plans/2026-12-03_account-invitation.md)
+    invited = lambda body: b'class="export-invite' in body and b'name="account"' in body and f'href="/{slug}/login"'.encode() in body
     check('fenêtre d’export sans compte, ce qu’un compte apporte', invited(body))
     status, _, body = manager.get(f'/{hidden_slug}/{hidden_station}/{hidden_code}')
     check('fenêtre d’export d’une chronique cachée, avec le droit, avec ses conditions',
           status == 200 and b'name="termsOfUses"' in body and b'export-licence' not in body, f'statut {status}')
-    check('fenêtre d’export avec un compte, sans invitation', b'export-account' not in body)
+    check('fenêtre d’export avec un compte, sans invitation', b'export-invite' not in body and b'name="account"' not in body)
     check('page d’une chronique cachée, compte sans droit', Client(side, stranger, hidden_slug).get(f'/{hidden_slug}/{hidden_station}/{hidden_code}')[0] == 403)
 
     # Sans compte : une chronique visible, par son lien
@@ -2498,11 +2501,16 @@ def open_data_checks(side, console, runner, base, checks):
     job, token = found.groups()
     page = f'/{slug}/mesure/export/{job}/{token}'
     status, headers, body = anonymous.get(page)
-    check('page de suivi, en attente, qui se recharge', status == 200 and headers.get('Refresh'), f'statut {status}')
-    # Sans compte, seule l'adresse de cette page mène à l'export : elle le dit, avec sa durée (Lou, 2026-11-16)
-    check('page de suivi, sans compte : garder son adresse, 7 jours',
-          'Gardez l\'adresse de cette page' in html.unescape(body.decode('utf-8', 'replace')) and b'7 jours' in body)
-    check('page de suivi, sans compte : ce qu’un compte apporte', invited(body))
+    # Elle se met à jour par un script, qui n'efface pas le formulaire d'inscription ; sans JavaScript, <noscript>
+    # la recharge (dev/plans/2026-12-03_account-invitation.md)
+    check('page de suivi, en attente, qui se met à jour', status == 200 and not headers.get('Refresh')
+          and b'<noscript><meta http-equiv="refresh" content="10"></noscript>' in body and b'export-status.js' in body, f'statut {status}')
+    # Sans compte, seule l'adresse de cette page mène à l'export, une heure après sa fin : elle le dit
+    text = html.unescape(body.decode('utf-8', 'replace'))
+    check('page de suivi, sans compte : y revenir par son adresse, une heure',
+          'y revenir plus tard par son adresse' in text and 'une heure après la fin de l\'export' in text)
+    check('page de suivi, sans compte : ce qu’un compte apporte, et son formulaire',
+          b'class="export-invite"' in body and f'action="{page}/account"'.encode() in body and f'href="/{slug}/login"'.encode() in body)
     check('archive pas encore prête', anonymous.get(f'{page}/file')[0] == 404)
     drain(console, runner, base)
     status, headers, body = anonymous.get(page)
@@ -2521,6 +2529,48 @@ def open_data_checks(side, console, runner, base, checks):
     check('chronique visible, Licence Ouverte française et anglaise, sans les conditions',
           has(archive, 'Licence-Ouverte-2.0-fr.pdf') and has(archive, 'Open-Licence-2.0-en.pdf') and not has(archive, 'Conditions'), str(names(archive)))
     check('export sans compte noté dans l’historique', int(logged()) > int(logged_before), f'{logged_before} puis {logged()}')
+
+    # Sans compte, le lien vaut une heure après la fin de l'export, marqué à côté de l'archive (ExportFiles)
+    exports_dir = Path(__file__).resolve().parents[2] / 'var' / 'exports'
+    check('export sans compte, marqué', (exports_dir / f'{token}.anon').is_file())
+    two_hours_ago = time.time() - 7200
+    os.utime(exports_dir / f'{token}.zip', (two_hours_ago, two_hours_ago))
+    status, _, body = anonymous.get(page)
+    check('lien sans compte, échu une heure après la fin de l’export', status == 200
+          and 'Ce lien a expiré' in html.unescape(body.decode('utf-8', 'replace')) and anonymous.get(f'{page}/file')[0] == 404)
+    # L'archive reprend son heure : le prochain export la retirerait, et « lien échu », plus bas, la vieillit à son tour
+    os.utime(exports_dir / f'{token}.zip')
+
+    # Le compte créé depuis la page d'attente : l'export le rejoint, son lien vaut 7 jours, ses lignes d'historique
+    # prennent le compte, et son lien part par courriel (ExportController::accountAction)
+    inbox = lambda: json.loads(urllib.request.urlopen(MAILPIT + '/api/v1/messages', timeout=60).read())['messages']
+    visitor = Client(side, None, slug)
+    status, headers, _ = export(visitor, slug, visible, account='1')
+    found = re.search(r'/mesure/export/(\d+)/([0-9a-f]{32})\?account=1$', headers.get('Location', ''))
+    check('« Exporter et créer un compte », vers la page d’attente', status == 302 and found, f"statut {status}, {headers.get('Location')}")
+    if found:
+        job2, token2 = found.groups()
+        page2 = f'/{slug}/mesure/export/{job2}/{token2}'
+        _, _, body = visitor.get(page2 + '?account=1')
+        csrf = re.search(rb'name="irstea_bdohsecuritybundle_newutilisateurtype\[_token\]"[^>]*value="([^"]+)"', body)
+        check('page d’attente, formulaire d’inscription ouvert', csrf is not None and b'data-signup-form hidden' not in body)
+        field = lambda name: f'irstea_bdohsecuritybundle_newutilisateurtype[{name}]'
+        address = f'attente-{job2}@compare.invalid'
+        category = query(base, 'SELECT min(id) FROM categorie', NEW_SERVER)[0][0]
+        status, headers, _ = visitor.get(f'{page2}/account', urllib.parse.urlencode({
+            field('email'): address, field('prenom'): 'Camille', field('nom'): 'Attente', field('organisme'): 'Organisme essai',
+            field('categorie'): category, field('_token'): csrf.group(1).decode() if csrf else ''}).encode(), {'Referer': side.url + page2})
+        check('compte créé depuis la page d’attente', status == 302 and headers.get('Location', '').endswith(page2), f'statut {status}')
+        check('export rattaché au compte, sa marque changée',
+              (exports_dir / f'{token2}.owner').is_file() and not (exports_dir / f'{token2}.anon').is_file())
+        drain(console, runner, base)
+        author = query(base, f"""SELECT DISTINCT coalesce(u.email, '') FROM historique h LEFT JOIN utilisateur u ON u.id = h.auteur_id
+            JOIN jms_jobs j ON j.id = {job2} WHERE h.dtype = 'donneesExport'
+             AND h.date BETWEEN j.startedat - interval '1 second' AND j.closedat + interval '1 second'""", NEW_SERVER)
+        check('historique : l’export rattaché prend le compte', author == [[address]], str(author))
+        check('lien de l’export rattaché, par courriel', any(m['To'][0]['Address'] == address and 'Export' in m['Subject'] for m in inbox()))
+        text = html.unescape(visitor.get(page2)[2].decode('utf-8', 'replace'))
+        check('page d’attente : compte créé, lien de 7 jours', 'Compte créé' in text and 'Ce lien reste valable 7 jours' in text)
 
     # Le même fichier qu'avec un compte, dont le lien arrive par courriel
     mails = lambda: json.loads(urllib.request.urlopen(MAILPIT + '/api/v1/messages', timeout=60).read())['messages']

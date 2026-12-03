@@ -482,5 +482,9 @@ a.row-link-view:not(:focus) {
         .btn + .btn { margin-left: 0; }
         .btn-link { color: @text-color; }
         .export-login { margin-right: auto; font-size: 13px; }
+        // « Fermer », « Exporter », puis « Exporter et créer un compte » (Lou, 2026-12-03)
+        .export-close { order: 1; }
+        .export-submit { order: 2; }
+        button[name="account"] { order: 3; }
     }
 }

@@ -200,6 +200,7 @@
 
                 <!-- Modal footer -->
                 <div class="modal-footer export-footer">
+                    <!-- Link which triggers the modal for Terms of Uses -->
                     <div class="form-group">
                         {% if hasHiddenChronique %}
                         <div>
@@ -218,14 +219,16 @@
                         </div>
                     </div>
 
+                    <!-- Submit and close buttons -->
                     {#- Sans compte, deux envois : « Exporter », discret, et « Exporter et créer un compte », mis en avant, qui
-                     # ouvre le formulaire d'inscription sur la page d'attente. Connecté, « Exporter » seul. #}
+                     # ouvre le formulaire d'inscription sur la page d'attente. Connecté, « Exporter » seul. « Exporter » puis
+                     # « Fermer » dans la page, comme l'ancien ; « Fermer » s'affiche avant (appearance.less, order). #}
                     <div class="export-actions">
                         {%- if not app.user %}
                         <span class="export-login">{{ 'measure.export.invite.login'|trans({'%login%': path(accountRoute('login'))})|raw }}</span>
                         {%- endif %}
-                        <button type="button" class="btn btn-link" data-dismiss="modal" aria-hidden="true">{{ 'close'|trans }}</button>
-                        {{ submit('export'|trans, app.user ? 'btn btn-primary' : 'btn btn-default') }}
+                        {{ submit('export'|trans, app.user ? 'btn btn-primary export-submit' : 'btn btn-default export-submit') }}
+                        <button type="button" class="btn btn-link export-close" data-dismiss="modal" aria-hidden="true">{{ 'close'|trans }}</button>
                         {%- if not app.user %}
                         <button type="submit" name="account" value="1" class="btn btn-primary">{{ 'measure.export.invite.exportAndCreate'|trans }}</button>
                         {%- endif %}
