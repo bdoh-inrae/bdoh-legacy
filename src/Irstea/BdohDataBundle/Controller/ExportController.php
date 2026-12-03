@@ -11,6 +11,11 @@ use Irstea\BdohBundle\Manager\JobManagerInterface;
 use Irstea\BdohDataBundle\Entity\Chronique;
 use Irstea\BdohDataBundle\Entity\PasEchantillonnage;
 use Irstea\BdohDataBundle\Exporter\Measure\ExportFiles;
+use Irstea\BdohSecurityBundle\Entity\Utilisateur;
+use Irstea\BdohSecurityBundle\Form\NewUtilisateurType;
+use Irstea\BdohSecurityBundle\Security\AccountCreator;
+use Doctrine\DBAL\ArrayParameterType;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Irstea\BdohBundle\Job\Job;
 use Symfony\Bridge\Doctrine\Form\Type\EntityType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -203,7 +208,8 @@ class ExportController extends Controller
 
         // Un visiteur sans compte n'a ni courriel ni page des tâches : il suit son export par ce lien
         if ($user === null) {
-            return $this->redirectToRoute('bdoh_data_measure_export_status', ['id' => $job->getId(), 'token' => $token]);
+            return $this->redirectToRoute('bdoh_data_measure_export_status', ['id' => $job->getId(), 'token' => $token]
+                + ($params['account'] ? ['account' => 1] : []));
         }
 
         $this->reportJobToUser($request, $job);
@@ -212,13 +218,121 @@ class ExportController extends Controller
     }
 
     /**
-     * L'état d'un export, par son lien.
+     * L'état d'un export, par son lien : ce qui est exporté, où il en est, et l'archive une fois prête. La page ne se
+     * recharge plus d'elle-même (en-tête Refresh), ce qui effacerait le formulaire d'inscription qu'elle porte : un
+     * script n'en remplace que l'encadré de l'export, et <noscript> garde le rechargement sans JavaScript
+     * (dev/plans/2026-12-03_account-invitation.md).
      */
     #[Route('/mesure/export/{id}/{token}', name: 'bdoh_data_measure_export_status', requirements: ['id' => '\\d{1,18}', 'token' => '[0-9a-f]{32}'], methods: ['GET'])]
-    public function statusAction(int $id, string $token): Response
+    public function statusAction(Request $request, int $id, string $token): Response
     {
         $job = $this->findExportJob($id, $token);
 
+        return $this->renderStatus($request, $job, $id, $token, $this->signupForm($request, $id, $token));
+    }
+
+    /**
+     * Le compte créé depuis la page d'attente d'un export sans compte, qui rejoint ce compte (attachExport). Une erreur
+     * rend la page d'attente avec le formulaire et ses erreurs ; le compte créé, la page d'attente le dit.
+     */
+    #[Route('/mesure/export/{id}/{token}/account', name: 'bdoh_data_measure_export_account', requirements: ['id' => '\\d{1,18}', 'token' => '[0-9a-f]{32}'], methods: ['POST'])]
+    public function accountAction(Request $request, int $id, string $token, AccountCreator $accountCreator, RateLimiterFactoryInterface $signupIpLimiter): Response
+    {
+        $job = $this->findExportJob($id, $token);
+        $status = ['id' => $id, 'token' => $token];
+        $form = $this->signupForm($request, $id, $token);
+        if ($form === null) {
+            return $this->redirectToRoute('bdoh_data_measure_export_status', $status);
+        }
+
+        // Comme l'inscription : chaque envoi compte, en nombre limité par adresse IP
+        if (!$signupIpLimiter->create($request->getClientIp())->consume()->isAccepted()) {
+            $request->getSession()->getFlashBag()->add('error', $this->getTranslator()->trans('security.tooManyRequests'));
+
+            return $this->renderStatus($request, $job, $id, $token, $form, Response::HTTP_TOO_MANY_REQUESTS);
+        }
+
+        $form->handleRequest($request);
+        if (!$form->isSubmitted() || !$form->isValid()) {
+            return $this->renderStatus($request, $job, $id, $token, $form);
+        }
+
+        /** @var Utilisateur $user */
+        $user = $form->getData();
+        $chroniques = $this->chroniquesOf($job);
+        $accountCreator->create(
+            $user,
+            $chroniques ? $chroniques[0]->getObservatoire() : null,
+            $this->generateUrl('bdoh_data_measure_export_status', $status, UrlGeneratorInterface::ABSOLUTE_URL)
+        );
+        $this->attachExport($job, $token, $user);
+        $request->getSession()->getFlashBag()->add('success', $this->getTranslator()->trans('measure.export.status.accountCreated'));
+
+        return $this->redirectToRoute('bdoh_data_measure_export_status', $status);
+    }
+
+    /**
+     * Le formulaire d'inscription de la page d'attente, pour un visiteur sans compte devant un export sans compte qui
+     * n'a pas encore rejoint de compte ; null sinon.
+     */
+    private function signupForm(Request $request, int $id, string $token): ?FormInterface
+    {
+        if ($this->getUser() !== null || !$this->exportFiles->isAnonymous($token)) {
+            return null;
+        }
+
+        return $this->createForm(NewUtilisateurType::class, new Utilisateur(), [
+            'locale' => $request->getSession()->get('_locale') ?? 'fr',
+            'action' => $this->generateUrl('bdoh_data_measure_export_account', ['id' => $id, 'token' => $token]),
+        ]);
+    }
+
+    /**
+     * L'export sans compte d'un jeton rejoint le compte créé depuis sa page d'attente : son lien vaut 7 jours, et ses
+     * lignes d'historique prennent ce compte, pour les statistiques des gestionnaires. Une tâche qui attend ou se fait
+     * les écrira à sa fin avec ce compte, d'après la marque (AbstractExportCommand). Finie, ses lignes, écrites entre
+     * son début et sa fin, prennent le compte ici : la file n'exécute qu'un export à la fois, si bien que dans cette
+     * fenêtre, les lignes sans auteur de ses chroniques sont les siennes. Une tâche qui finit entre-temps est rattrapée
+     * par l'une ou l'autre voie, qui ne touchent toutes deux que des lignes sans auteur.
+     */
+    private function attachExport(Job $job, string $token, Utilisateur $user): void
+    {
+        $this->exportFiles->claim($token, $user->getId());
+        $this->getEm()->refresh($job);
+        if (!$job->isFinished() || $job->getStartedAt() === null) {
+            return;
+        }
+        $this->getEm()->getConnection()->executeStatement(
+            "UPDATE historique SET auteur_id = :user WHERE dtype = 'donneesExport' AND auteur_id IS NULL
+               AND date BETWEEN :start AND :end AND chronique_id IN (:chroniques)",
+            [
+                'user'       => $user->getId(),
+                'start'      => (clone $job->getStartedAt())->modify('-1 second')->format('Y-m-d H:i:s'),
+                'end'        => (clone ($job->getClosedAt() ?? new \DateTime()))->modify('+1 second')->format('Y-m-d H:i:s'),
+                'chroniques' => $this->chroniqueIdsOf($job),
+            ],
+            ['chroniques' => ArrayParameterType::INTEGER]
+        );
+    }
+
+    /**
+     * Les chroniques d'une tâche d'export qui existent encore : une chronique supprimée depuis ne se retrouve plus.
+     *
+     * @return Chronique[]
+     */
+    private function chroniquesOf(Job $job): array
+    {
+        return array_values(array_filter(array_map(
+            fn (int $chroniqueId) => $this->getEm()->find(Chronique::class, $chroniqueId),
+            $this->chroniqueIdsOf($job)
+        )));
+    }
+
+    /**
+     * La page d'attente d'un export, avec le formulaire d'inscription s'il y a lieu (signupForm).
+     */
+    private function renderStatus(Request $request, Job $job, int $id, string $token, ?FormInterface $form, int $code = Response::HTTP_OK): Response
+    {
         if ($job->isFinished()) {
             $state = $this->exportFiles->isAvailable($token) ? 'finished' : 'expired';
         } elseif ($job->isRunning()) {
@@ -229,22 +343,40 @@ class ExportController extends Controller
             $state = 'failed';
         }
 
+        $chroniques = $this->chroniquesOf($job);
+        $arguments = $this->exportArguments($job);
+        $step = null;
+        if ($arguments['type'] === 'instantaneous' && $arguments['step'] !== null) {
+            $step = $this->getTranslator()->trans('measure.export.status.minutes', ['%count%' => (int) $arguments['step']]);
+        } elseif ($arguments['step'] !== null
+            && ($pas = $this->getEm()->find(PasEchantillonnage::class, (int) $arguments['step'])) !== null) {
+            $step = $this->isLocaleEn() ? $pas->getLibelleEn() : $pas->getLibelle();
+        }
+        $timezone = trim($arguments['options']['timezone'] ?? '', "'");
+
         // Sans compte, le temps qui reste au lien, en minutes entamées (ExportFiles)
-        $anonymous = $this->exportFiles->isAnonymous($token);
         $expiresAt = $this->exportFiles->expiresAt($token);
-        $response = $this->render('@IrsteaBdohConsult/Export/status.html.twig', [
+
+        return $this->render('@IrsteaBdohConsult/Export/status.html.twig', [
             'id'          => $id,
             'token'       => $token,
             'state'       => $state,
+            'chroniques'  => $chroniques,
+            'type'        => $arguments['type'],
+            'step'        => $step,
+            'begin'       => $arguments['begin'] ? new \DateTime($arguments['begin']) : null,
+            'end'         => $arguments['end'] ? new \DateTime($arguments['end']) : null,
+            'timezone'    => $timezone === '' || $timezone === '+00:00' ? '' : $timezone,
+            'format'      => ucfirst($arguments['options']['format'] ?? 'bdoh'),
+            'size'        => $state === 'finished' ? $this->humanSize(filesize($this->exportFiles->path($token))) : null,
             'keepDays'    => ExportFiles::KEEP_DAYS,
-            'anonymous'   => $anonymous,
+            'anonymous'   => $this->exportFiles->isAnonymous($token),
             'minutesLeft' => $expiresAt === null ? null : max(1, (int) ceil(($expiresAt - time()) / 60)),
-        ]);
-        if ($state === 'running' || $state === 'waiting') {
-            $response->headers->set('Refresh', '10');
-        }
-
-        return $response;
+            // Venu par « Exporter et créer un compte », ou le formulaire renvoyé avec ses erreurs : il s'ouvre
+            'withAccount' => $request->query->getBoolean('account') || ($form !== null && $form->isSubmitted()),
+            'signupForm'  => $form?->createView(),
+            'owned'       => $this->exportFiles->ownerOf($token) !== null,
+        ], new Response('', $code));
     }
 
     /**
@@ -287,20 +419,9 @@ class ExportController extends Controller
     private function archiveName(Job $job, array $chroniques): string
     {
         $safe = fn (string $text) => trim(preg_replace('/[^A-Za-z0-9-]+/', '-', $text), '-') ?: 'x';
-        $type = substr($job->getCommand(), strlen('bdoh:export:'));
-        $positional = [];
-        $options = [];
-        $args = array_map('strval', $job->getArgs());
-        foreach ($args as $k => $argument) {
-            if (str_starts_with($argument, '--')) {
-                $options[substr($argument, 2)] = $args[$k + 1] ?? '';
-            } elseif (!$options) {
-                $positional[] = $argument;
-            }
-        }
+        ['type' => $type, 'step' => $value, 'begin' => $begin, 'end' => $end, 'options' => $options] = $this->exportArguments($job);
         $step = null;
-        if ($type !== 'identical' && $positional) {
-            $value = array_shift($positional);
+        if ($value !== null) {
             if ($type === 'instantaneous') {
                 $step = (int) $value . 'min';
             } elseif (($pas = $this->getEm()->find(PasEchantillonnage::class, (int) $value)) !== null) {
@@ -320,10 +441,46 @@ class ExportController extends Controller
             $parts[] = 'step-' . $safe($step);
         }
         $parts[] = 'format-' . $safe($options['format'] ?? 'bdoh');
-        $parts[] = 'period-' . $date($positional[0] ?? null) . '-' . $date($positional[1] ?? null);
+        $parts[] = 'period-' . $date($begin) . '-' . $date($end);
         $parts[] = 'on-' . ($job->getClosedAt() ?? $job->getCreatedAt() ?? new \DateTime())->format('Ymd');
 
         return implode('_', $parts) . '.zip';
+    }
+
+    /**
+     * La taille d'une archive, pour la page d'attente : « 1,2 Mo », « 340 ko » (« 1.2 MB » en anglais).
+     */
+    private function humanSize(int $bytes): string
+    {
+        $en = $this->isLocaleEn();
+        [$value, $unit] = $bytes >= 1048576 ? [$bytes / 1048576, $en ? 'MB' : 'Mo'] : [max(1, $bytes / 1024), $en ? 'kB' : 'ko'];
+
+        return number_format($value, $value < 10 ? 1 : 0, $en ? '.' : ',', $en ? ',' : "\u{a0}") . "\u{a0}" . $unit;
+    }
+
+    /**
+     * Ce que dit une tâche d'export : son type, son pas (les minutes d'une interpolation, l'identifiant du pas d'une
+     * moyenne ou d'un cumul), le début, la fin et ses options. Ses arguments valent [pas de temps,] début, fin,
+     * chroniques…, options.
+     *
+     * @return array{type: string, step: ?string, begin: ?string, end: ?string, options: array<string, string>}
+     */
+    private function exportArguments(Job $job): array
+    {
+        $type = substr($job->getCommand(), strlen('bdoh:export:'));
+        $positional = [];
+        $options = [];
+        $args = array_map('strval', $job->getArgs());
+        foreach ($args as $k => $argument) {
+            if (str_starts_with($argument, '--')) {
+                $options[substr($argument, 2)] = $args[$k + 1] ?? '';
+            } elseif (!$options) {
+                $positional[] = $argument;
+            }
+        }
+        $step = $type !== 'identical' && $positional ? array_shift($positional) : null;
+
+        return ['type' => $type, 'step' => $step, 'begin' => $positional[0] ?? null, 'end' => $positional[1] ?? null, 'options' => $options];
     }
 
     /**
@@ -506,6 +663,8 @@ class ExportController extends Controller
                 ]
             )
             ->add('termsOfUses', CheckboxType::class, ['required' => false])
+            // « Exporter et créer un compte » (Modal/export.html.twig) : la page d'attente ouvre le formulaire d'inscription
+            ->add('account', CheckboxType::class, ['required' => false])
             ->getForm();
     }
 

@@ -127,7 +127,16 @@ statistics:
         used them. Since then, an export can also be done without an account, and the column of exports without an
         account counts them. A deleted time series counts in this table, no longer in the next one, and its views
         go with it; an export by an account deleted since reads as without an account.
+    downloaders: Who downloads
+    downloadersIntro: >-
+        The organisations and categories of the accounts that downloaded the observatory's data, as the accounts typed
+        them, without the downloads made without an account, over the last three years.
+    csvDownloaders: All years (CSV)
+    noDownloaders: No account has downloaded over the last three years.
     columns:
+        organisation: Organisation
+        category: Category
+        accounts: Accounts
         year: Year
         accounts_created: Accounts created
         stations_created: Stations created

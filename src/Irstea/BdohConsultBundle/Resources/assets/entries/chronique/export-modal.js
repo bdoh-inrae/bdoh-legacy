@@ -190,8 +190,9 @@ $.widget(
             this._showErrors(showFeedback ? errors : {});
 
             const isValid = ! _.some(errors);
+            // Les deux envois sans compte gardent leur style, « Exporter » discret et « Exporter et créer un compte » mis
+            // en avant (dev/plans/2026-12-03_account-invitation.md) : seul leur état change
             this._submit
-                .toggleClass('btn-success', isValid)
                 .attr('disabled', isValid ? null : 'disabled')
                 .prop('disabled', !isValid);
             return isValid;

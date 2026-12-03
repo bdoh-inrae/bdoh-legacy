@@ -1,7 +1,5 @@
 {% extends '@IrsteaBdohSecurity/layout.html.twig' %}
-{% from 'macros.html.twig' import submit, cancelForm, pageTitle %}
-
-{% form_theme form '@IrsteaBdohSecurity/custom_form.html.twig' %}
+{% from 'macros.html.twig' import pageTitle %}
 
 {% block title %}
     {{ pageTitle('security.utilisateur.create.title'|trans) }}
@@ -17,48 +15,27 @@
 {% endblock %}
 
 
+{#- Le même formulaire que la page d'attente d'un export, dans le même encadré ; les informations à côté, en texte
+ # simple plutôt qu'en blocs d'alerte (dev/plans/2026-12-03_account-invitation.md) #}
 {% block main %}
     <div id="security-utilisateur-new">
 
         <h1>{{ 'security.utilisateur.create.title' | trans }}</h1>
 
-
-        <div class="alert alert-info">
-            <h4 class="alert-heading">{{ 'information'|trans }}{{ 'deux_points'|trans }}</h4>
-            <ul>
-                <li>{{ 'security.utilisateur.create.info.isTheFirstStep'|trans|raw }}</li>
-                <li>{{ 'security.utilisateur.create.info.yourIdentifier'|trans|raw }}</li>
-                <li>{{ 'security.utilisateur.create.info.personalData'|trans }}</li>
-            </ul>
+        <div class="export-page">
+            <div class="export-side">
+                <div class="export-invite">
+                    <p>{{ 'measure.export.invite.text'|trans }}</p>
+                    {{ include('@IrsteaBdohSecurity/Utilisateur/_signup-form.html.twig', {form: form, submitLabel: 'security.utilisateur.create.submit'|trans}) }}
+                </div>
+                <p class="export-invite-login"><a href="{{ path(accountRoute('home')) }}">{{ 'cancel'|trans }}</a></p>
+            </div>
+            <div class="export-side signup-info">
+                <p>{{ 'security.utilisateur.create.info.isTheFirstStep'|trans|raw }}</p>
+                <p>{{ 'security.utilisateur.create.info.yourIdentifier'|trans|raw }}</p>
+                <p>{{ 'security.utilisateur.create.info.personalData'|trans }}</p>
+            </div>
         </div>
-
-
-        <form action="{{ path(accountRoute('new')) }}" method="post"
-              class="form-horizontal" {% if form.vars.multipart %}enctype="multipart/form-data"{% endif %}>
-
-            <!-- Login fields -->
-            <div class="alert alert-warning">
-                <h4 class="alert-heading" style="margin-bottom:25px;">{{ 'security.utilisateur.loginInfo'|trans }}</h4>
-                {{ form_row(form.email) }}
-            </div>
-
-            <!-- Identification fields -->
-            <div class="alert alert-warning">
-                <h4 class="alert-heading" style="margin-bottom:25px;">{{ 'security.utilisateur.personalInfo'|trans }}</h4>
-                {{ form_row(form.prenom) }}
-                {{ form_row(form.nom) }}
-                {{ form_row(form.organisme) }}
-                {{ form_row(form.categorie) }}
-            </div>
-
-            {{ form_rest(form) }}
-
-            <div style="display:flex;margin-bottom:10px;">
-                <div>{{ submit('security.utilisateur.create.submit'|trans, 'btn btn-success') }}</div>
-                <div style="margin-left:15px;">{{ cancelForm(accountRoute('home')) }}</div>
-            </div>
-        </form>
-
 
     </div>
 {% endblock main %}

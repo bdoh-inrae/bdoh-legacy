@@ -13,12 +13,14 @@ $user = [
     'security.utilisateur' => [
         'create'                       => [
             'title'       => 'Créer un compte sur BDOH',
+            // Sous le formulaire d'inscription, sur sa page et sur la page d'attente d'un export (2026-12-03)
+            'note'        => 'Le lien de connexion arrive par e-mail. Votre organisme et votre catégorie servent aux statistiques des gestionnaires (<a href="%legal%">données personnelles</a>).',
             'submit'      => 'Créer le compte',
             'isCompleted' => "Votre compte BDOH a bien été créé. Un e-mail vient de vous être envoyé : suivez le lien qu'il contient pour confirmer votre adresse et vous connecter.",
             'info'        => [
                 'isTheFirstStep' => "Le compte que vous allez créer sera valable sur toute l'application BDOH. Les données ouvertes se téléchargent sans compte. Les chroniques en accès restreint sont réservées aux membres de leur observatoire : si vous en êtes membre, vous en demanderez l'accès, une fois connecté, par le formulaire de demande d'accès de l'observatoire, ou auprès d'un de ses gestionnaires.",
                 'yourIdentifier' => "L'<b>adresse e-mail</b> sera votre <u>identifiant de connexion</u> : vous vous connecterez par un lien envoyé à cette adresse, sans mot de passe.",
-                'personalData'   => "Données personnelles : INRAE (147 rue de l'Université, 75338 Paris Cedex 07) traite les informations de votre compte pour le faire fonctionner : la connexion, vos favoris, le lien de vos exports, et vos demandes d'accès, que reçoivent les gestionnaires de l'observatoire concerné. Vous pouvez accéder à ces informations, les faire rectifier ou effacer, et vous opposer à leur traitement, comme le prévoient le règlement (UE) 2016/679 et la loi Informatique et Libertés. Écrivez à bdoh.support@listes.inrae.fr, ou à la déléguée à la protection des données d'INRAE, cil-dpo@inrae.fr. Vous pouvez aussi saisir la CNIL (www.cnil.fr).",
+                'personalData'   => "Données personnelles : INRAE (147 rue de l'Université, 75338 Paris Cedex 07) traite les informations de votre compte pour le faire fonctionner : la connexion, vos favoris, le lien de vos exports, et vos demandes d'accès, que reçoivent les gestionnaires de l'observatoire concerné. Votre organisme et votre catégorie servent aussi aux statistiques que voient ces gestionnaires. Vous pouvez accéder à ces informations, les faire rectifier ou effacer, et vous opposer à leur traitement, comme le prévoient le règlement (UE) 2016/679 et la loi Informatique et Libertés. Écrivez à bdoh.support@listes.inrae.fr, ou à la déléguée à la protection des données d'INRAE, cil-dpo@inrae.fr. Vous pouvez aussi saisir la CNIL (www.cnil.fr).",
             ],
         ],
         'edit'                         => [
@@ -70,11 +72,12 @@ Vous recevez cet e-mail car de nouveaux droits vous ont été attribués sur BDO
                 'step1'        => "Vous avez créé un compte sur BDOH. Il est valable pour toute l'application.",
                 'confirm'      => 'Pour confirmer votre adresse et vous connecter, suivez ce lien, valable 15 minutes et une seule fois :',
                 'confirmLater' => 'Passé ce délai, demandez un nouveau lien depuis la page de connexion de BDOH.',
+                'export(%days%)' => "Votre export vous attend aussi à cette adresse, avec son lien gardé %days% jours :",
                 'portal'       => "Choisissez votre observatoire sur l'accueil de BDOH : vous y trouverez sa demande d'accès et ses gestionnaires",
                 // Sans chronique réservée dans l'observatoire, le courriel ne dit que ceci (Lou, 2026-11-19)
                 'openOnly'     => 'Les données ouvertes se téléchargent sans compte.',
                 'step2'        => "Les données ouvertes se téléchargent sans compte. Les chroniques en accès restreint sont réservées aux membres de leur observatoire : si vous en êtes membre, vous en demanderez l'accès, une fois connecté, par le formulaire de demande d'accès de l'observatoire, ou auprès d'un de ses gestionnaires :",
-                'step3'        => "INRAE (147 rue de l'Université, 75338 Paris Cedex 07) traite les informations de votre compte pour le faire fonctionner : la connexion, vos favoris, le lien de vos exports, et vos demandes d'accès, que reçoivent les gestionnaires de l'observatoire concerné. Vous pouvez accéder à ces informations, les faire rectifier ou effacer, et vous opposer à leur traitement, comme le prévoient le règlement (UE) 2016/679 et la loi Informatique et Libertés.",
+                'step3'        => "INRAE (147 rue de l'Université, 75338 Paris Cedex 07) traite les informations de votre compte pour le faire fonctionner : la connexion, vos favoris, le lien de vos exports, et vos demandes d'accès, que reçoivent les gestionnaires de l'observatoire concerné. Votre organisme et votre catégorie servent aussi aux statistiques que voient ces gestionnaires. Vous pouvez accéder à ces informations, les faire rectifier ou effacer, et vous opposer à leur traitement, comme le prévoient le règlement (UE) 2016/679 et la loi Informatique et Libertés.",
                 'step4'        => "Écrivez à bdoh.support@listes.inrae.fr, ou à la déléguée à la protection des données d'INRAE, cil-dpo@inrae.fr. Vous pouvez aussi saisir la CNIL (www.cnil.fr).",
             ],
             'title' => 'Bienvenue sur BDOH',

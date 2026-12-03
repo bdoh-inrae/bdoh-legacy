@@ -300,3 +300,187 @@ a.row-link-view:not(:focus) {
 .breadcrumb > li + li::before {
     content: "\203A\00a0";
 }
+
+/******************************************************************************
+ * L'invitation à créer un compte, dans la fenêtre d'export et sur la page d'attente (Export/status.html.twig), et la
+ * page d'attente elle-même (dev/plans/2026-12-03_account-invitation.md) : un encadré pâle de la couleur du thème,
+ * un filet à gauche ; ce qu'un compte apporte en liste, une ligne chacun, ses icônes alignées.
+ */
+.icon-mail { .bdoh-icon(mail); }
+.icon-schedule { .bdoh-icon(schedule); }
+.icon-star-line { .bdoh-icon(star); }
+.icon-download { .bdoh-icon(download); }
+.icon-mail, .icon-schedule, .icon-star-line, .icon-download { display: inline-block; width: 18px; height: 18px; flex: none; }
+.export-invite {
+    background: @tintColor;
+    border-left: 3px solid @inkColor;
+    border-radius: @border-radius-small;
+    padding: 14px 16px;
+    h2 { font-size: 16px; margin: 0 0 6px; color: @inkColor; font-weight: 700; }
+    p { margin: 0 0 10px; line-height: 1.45; }
+}
+.export-benefits {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+    font-size: 13px;
+    color: @inkColor;
+    li {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        line-height: 1.35;
+        margin: 0 0 7px;
+        background: none;
+        padding: 0;
+    }
+    li:last-child { margin-bottom: 0; }
+}
+.export-invite-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 14px;
+    margin: 16px 0 0 !important;
+    font-size: 13px;
+}
+// La page d'attente : l'export à gauche, l'invitation à droite, l'une sous l'autre sur un téléphone
+.export-page {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 32px;
+    margin-top: 8px;
+    @media (max-width: 600px) { gap: 20px; }
+}
+.export-card {
+    flex: 7 1 420px;
+    max-width: 720px;
+    border: 1px solid @lineColor;
+    border-radius: @border-radius-large;
+    padding: 20px 24px;
+    h2 { font-size: 17px; margin: 0 0 10px; color: @inkColor; font-weight: 700; }
+    .export-what { margin: 0 0 18px; line-height: 1.6; }
+    .export-note { font-size: 12.5px; color: #6b7378; line-height: 1.45; }
+    .export-download { display: flex; align-items: center; gap: 12px; margin: 0 0 8px; }
+    .export-back { margin: 16px 0 0; }
+}
+.export-side { flex: 5 1 320px; }
+// Les trois étapes d'un export : faites, en cours (le symbole de chargement), à venir
+.export-steps {
+    display: flex;
+    list-style: none;
+    padding: 0;
+    margin: 6px 0 18px;
+    li {
+        position: relative;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        color: #6b7378;
+        background: none;
+        padding: 0;
+    }
+    // Le trait qui relie une étape à la précédente
+    li + li::before {
+        content: "";
+        position: absolute;
+        top: 13px;
+        right: 50%;
+        width: calc(100% - 30px);
+        margin-right: 15px;
+        height: 2px;
+        background: #c5cfd2;
+    }
+    li.done + li::before { background: @inkColor; }
+    .export-step-mark {
+        width: 26px;
+        height: 26px;
+        border-radius: 50%;
+        border: 2px solid #c5cfd2;
+        background: #fff;
+    }
+    li.done, li.now { color: @inkColor; font-weight: 600; }
+    li.done .export-step-mark {
+        border-color: @inkColor;
+        background: @inkColor url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 -960 960 960'%3E%3Cpath fill='white' d='M378-246 154-470l43-43 181 181 384-384 43 43-427 427Z'/%3E%3C/svg%3E") center / 16px no-repeat;
+    }
+    li.now .export-step-mark {
+        border-color: @inkColor;
+        border-top-color: transparent;
+        animation: bdoh-spinner-turn 1.4s linear infinite;
+    }
+}
+@media (prefers-reduced-motion: reduce) { .export-steps li.now .export-step-mark { animation: none; } }
+// Le formulaire d'inscription (Utilisateur/_signup-form.html.twig), sur sa page et sur la page d'attente : deux champs
+// par ligne, de l'air entre le bouton et la note dessous (Lou, 2026-12-03)
+.signup-form {
+    margin-top: 4px;
+    .signup-row {
+        display: flex;
+        gap: 10px;
+        > .form-group { flex: 1; min-width: 0; margin-bottom: 10px; }
+    }
+    label { font-weight: 600; font-size: 13px; margin-bottom: 3px; }
+    .signup-note { margin: 14px 0 0; font-size: 12.5px; color: #6b7378; line-height: 1.45; }
+}
+.export-invite-login { margin: 8px 0 0; font-size: 13px; }
+.signup-info p { font-size: 13px; line-height: 1.5; color: #4a5155; }
+// La fenêtre d'export (Modal/export.html.twig), plus compacte et plus large : le format et le type d'export sur une
+// ligne, la période dans le fuseau à côté du fuseau, les chroniques en étiquettes, l'aide en icône, puis l'invitation,
+// le texte à gauche et ce qu'un compte apporte à droite, et le pied (dev/plans/2026-12-03_account-invitation.md)
+@media (min-width: 768px) { .export-modal .modal-dialog { width: 720px; } }
+.export-modal {
+    .modal-body { padding-bottom: 6px; }
+    .modal-body .form-group { margin-bottom: 12px; }
+    .export-help-link { margin: 4px 10px 0 0; color: @inkColor; }
+    .export-pair {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        select { flex: 1 1 0; min-width: 0; }
+        label { margin: 0; white-space: nowrap; }
+        @media (max-width: 600px) { flex-wrap: wrap; select { flex-basis: 100%; } }
+    }
+    .export-timezone {
+        display: flex;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 4px 12px;
+        .input-group { width: 150px; flex: none; }
+        // Le bloc des erreurs, vide le plus souvent, sous la ligne plutôt qu'entre le fuseau et sa période
+        .error-report { order: 3; flex-basis: 100%; margin: 0; }
+    }
+    .export-range { color: #6b7378; font-size: 12.5px; line-height: 1.35; }
+    .export-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
+    .export-chip { padding: 3px 10px; border: 1px solid @lineColor; border-radius: @border-radius-small; font-size: 13px; }
+    .export-invite { margin: 6px 0 4px; padding: 12px 16px; }
+    .export-invite h2 { font-size: 15px; margin-bottom: 4px; }
+    .export-invite p { margin: 0; }
+    .export-invite-cols {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 24px;
+        align-items: center;
+        @media (max-width: 600px) { grid-template-columns: 1fr; gap: 10px; }
+    }
+    .export-footer {
+        text-align: left;
+        .form-group { margin-bottom: 10px; }
+        .export-licence { font-size: 12.5px; color: #6b7378; line-height: 1.4; }
+        .export-licence a { color: #6b7378; text-decoration: underline; }
+    }
+    .export-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        flex-wrap: wrap;
+        gap: 8px;
+        .btn + .btn { margin-left: 0; }
+        .btn-link { color: @text-color; }
+        .export-login { margin-right: auto; font-size: 13px; }
+    }
+}

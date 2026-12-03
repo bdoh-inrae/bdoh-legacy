@@ -38,12 +38,17 @@ class StatisticsController extends Controller
         $all = $canSeeAll && $request->query->getBoolean('all');
         $observatoire = $all ? null : $this->getCurrentObservatoire();
 
+        $en = $this->isLocaleEn();
         $table = $request->query->get('csv');
-        if ($table === 'years' || $table === 'series') {
-            $rows = $table === 'years' ? $this->usage->byYear($observatoire) : $this->usage->bySeriesAndYear($observatoire);
+        if (\in_array($table, ['years', 'series', 'downloaders'], true)) {
+            $rows = match ($table) {
+                'years'       => $this->usage->byYear($observatoire),
+                'series'      => $this->usage->bySeriesAndYear($observatoire),
+                'downloaders' => $this->usage->downloadersByYear($observatoire, $en),
+            };
 
             return $this->csv($rows, sprintf('BDOH-statistics_%s_%s_on-%s.csv', $observatoire ? 'obs-' . $observatoire->getSlug() : 'all',
-                $table === 'years' ? 'by-year' : 'by-series-and-year', date('Ymd')));
+                ['years' => 'by-year', 'series' => 'by-series-and-year', 'downloaders' => 'downloaders-by-year'][$table], date('Ymd')));
         }
 
         // Par chronique, le total de toutes les années : le détail par année est dans le CSV
@@ -63,6 +68,11 @@ class StatisticsController extends Controller
             'all'       => $all,
             'canSeeAll' => $canSeeAll,
             'columns'   => array_keys(Usage::YEAR_COLUMNS),
+            // Qui télécharge : les trois dernières années sur la page, toutes dans le CSV
+            'downloaders' => array_values(array_filter(
+                $this->usage->downloadersByYear($observatoire, $en),
+                fn (array $row) => $row['year'] > (int) date('Y') - 3
+            )),
         ]);
     }
 

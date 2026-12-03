@@ -75,6 +75,25 @@ HELP
         // dev/plans/2026-11-16_reopening.md, point 4)
         'account'      => 'Avec un compte, le lien de l\'export arrive par e-mail, et vos favoris s\'exportent d\'un coup : <a href="%register%">créer un compte</a> ou <a href="%login%">se connecter</a>.',
         'accountFull'  => 'Avec un compte, le lien de l\'export arrive par e-mail, et vos chroniques se gardent en favoris, rangées par étiquettes, pour les exporter d\'un coup : <a href="%register%">créer un compte</a> ou <a href="%login%">se connecter</a>.',
+        // L'invitation à créer un compte, dans la fenêtre d'export et sur la page d'attente, sans chiffre d'usage
+        // (Lou, 2026-12-03 ; dev/plans/2026-12-03_account-invitation.md)
+        'invite'       => [
+            'question'        => 'Exporter avec un compte ?',
+            'title'           => 'Créer un compte ?',
+            'text'            => "Un compte aide les gestionnaires à mieux connaître l'intérêt porté à leurs données, pour orienter leurs projets et faire vivre l'observatoire.",
+            'mail'            => "Le lien de l'export par e-mail",
+            'keep(%days%)'    => "Le lien gardé %days% jours, au lieu d'une heure",
+            'favorites'       => "Vos favoris, exportés d'un coup",
+            'volume'          => 'Des exports dix fois plus gros',
+            'create'          => 'Créer un compte',
+            'login'           => 'Déjà un compte ? <a href="%login%">Se connecter</a>',
+            'exportAndCreate' => 'Exporter et créer un compte',
+            'formTitle'       => "Votre compte, pendant que l'export se prépare",
+            'formTitleDone'   => 'Créer votre compte',
+            'submit'          => 'Créer mon compte',
+            'ownedTitle'      => 'Compte créé',
+            'owned(%days%)'   => "Le lien de connexion vous attend dans vos e-mails. Cet export compte désormais pour votre compte, et son lien reste valable %days% jours.",
+        ],
         // Le volume d'une demande et ses deux seuils (ExportController, réglés dans l'environnement ; Lou, 2026-11-16)
         'tooHeavy'     => "Cet export compte %volume% %what% : sans compte, la limite est de %max%. Connectez-vous (le lien de l'export arrive alors par e-mail), ou réduisez la période, le nombre de chroniques, ou augmentez le pas de temps.",
         'tooLarge'     => "Cet export compte %volume% %what% : la limite est de %max% par demande, pour que la file des exports reste disponible à tous. Réduisez la période, le nombre de chroniques, ou augmentez le pas de temps, quitte à exporter en plusieurs fois.",
@@ -86,16 +105,25 @@ HELP
         'busy'         => "La file des exports est chargée : réessayez plus tard, ou connectez-vous.",
         'status'       => [
             'title'             => 'Export de chroniques',
-            'waiting'           => "Votre export attend son tour. Cette page se met à jour d'elle-même ; vous pouvez aussi la garder et revenir plus tard.",
-            'running'           => "Votre export est en cours. Cette page se met à jour d'elle-même ; vous pouvez aussi la garder et revenir plus tard.",
+            'waiting'           => "Votre export attend son tour. Cette page se met à jour d'elle-même, et vous pouvez y revenir plus tard par son adresse.",
+            'running'           => "L'export se prépare. Cette page se met à jour d'elle-même, et vous pouvez y revenir plus tard par son adresse.",
             'finished(%days%)'  => 'Votre export est prêt. Ce lien reste valable %days% jours.',
             // Sans compte, une heure après la fin de l'export (Lou, 2026-12-03 ; ExportFiles)
-            'finishedAnonymous' => "[0,1] Votre export est prêt. Sans compte, ce lien reste valable une heure après la fin de l'export : encore une minute. | ]1,Inf] Votre export est prêt. Sans compte, ce lien reste valable une heure après la fin de l'export : encore %count% minutes.",
+            'finishedAnonymous' => "[0,1] Sans compte, ce lien reste valable une heure après la fin de l'export : encore une minute. Avec un compte, %days% jours, et il arrive par e-mail. | ]1,Inf] Sans compte, ce lien reste valable une heure après la fin de l'export : encore %count% minutes. Avec un compte, %days% jours, et il arrive par e-mail.",
+            'linkAnonymous(%days%)' => "Sans compte, son lien restera valable une heure après la fin de l'export. Avec un compte, %days% jours, et il arrive par e-mail.",
+            // La page d'attente remise en forme (dev/plans/2026-12-03_account-invitation.md)
+            'accountCreated'    => 'Compte créé : le lien de connexion vous attend dans vos e-mails.',
+            'card'              => 'Votre export',
+            'steps'             => ['waiting' => 'Demandé', 'running' => 'En cours', 'finished' => 'Prêt'],
+            'chroniques'        => '[0,1] %count% chronique | ]1,Inf] %count% chroniques',
+            'period'            => 'Du %begin% au %end%',
+            'minutes'           => '[0,1] pas de %count% minute | ]1,Inf] pas de %count% minutes',
+            'downloadArchive'   => "Télécharger l'archive",
+            'back'              => ['chronique' => 'Retour à la chronique', 'favorites' => 'Retour à mes favoris', 'observatory' => "Retour à l'observatoire"],
             'download'          => 'Télécharger',
             'failed'            => "Cet export n'a pas pu se faire. Vous pouvez réessayer, ou écrire aux gestionnaires de l'observatoire.",
             'expired'           => 'Ce lien a expiré : le fichier a été retiré. Demandez de nouveau cet export.',
             // Sans compte, rien d'autre que cette adresse ne mène à l'export (Lou, 2026-11-16)
-            'keepAnonymous'     => "Gardez l'adresse de cette page, en marque-page ou en la copiant : sans compte, c'est elle qui mène à votre export, jusqu'à une heure après sa fin.",
         ],
         'error'        => [
             'abort'                               => "Pour des raisons techniques l'export de mesures n'a pas pu se faire.",

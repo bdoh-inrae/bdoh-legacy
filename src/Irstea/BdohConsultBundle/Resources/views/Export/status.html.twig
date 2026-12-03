@@ -1,32 +1,136 @@
 {% extends '@IrsteaBdohConsult/layout.html.twig' %}
 
-{# L'état d'un export, par son lien : un visiteur sans compte n'a ni courriel ni page des tâches. #}
+{#- L'état d'un export, par son lien : un visiteur sans compte n'a ni courriel ni page des tâches. À gauche, l'export :
+ # ce qui est exporté, où il en est, puis l'archive ; à droite, sans compte, l'invitation à en créer un
+ # (dev/plans/2026-12-03_account-invitation.md). Seul l'encadré de l'export se met à jour (js/export-status.js). -#}
+{%- import '@IrsteaBdohConsult/macros.html.twig' as macros -%}
+{%- set single = chroniques|length == 1 ? chroniques|first : null -%}
+{%- set pending = state in ['waiting', 'running'] -%}
+
+{% block htmlmeta %}
+    {{ parent() }}
+    {%- if pending %}
+    <noscript><meta http-equiv="refresh" content="10"></noscript>
+    {%- endif %}
+{% endblock %}
+
 {% block title %}{{ "measure.export.status.title"|trans }}{% endblock %}
+
+{% block javascripts %}
+    {{ parent() }}
+    <script src="{{ asset('bundles/irsteabdohconsult/js/export-status.js') }}" defer></script>
+{% endblock %}
+
+{#- Jusqu'à la chronique exportée, ou aux favoris d'où part un export de plusieurs chroniques (Lou, 2026-12-03) #}
+{% block breadcrumb %}
+    <ul class="breadcrumb">
+        {% from 'macros.html.twig' import breadcrumbRoot %}{{ breadcrumbRoot() }}
+        {%- if single %}
+        <li><a href="{{ path('bdoh_consult_advancedSearch') }}">{{ 'advancedSearch'|trans }}</a></li>
+        <li>{{ macros.station_view(single.station, single.station.nom, 'text') }}</li>
+        <li><a href="{{ path('bdoh_consult_chronique', {'station': single.station.code, 'chronique': single.code}) }}">{{ single.code }}</a></li>
+        {%- elseif app.user %}
+        <li><a href="{{ path('bdoh_portal_favorites') }}">{{ 'favorite.title'|trans }}</a></li>
+        {%- endif %}
+        <li class="active">{{ 'measure.export.status.title'|trans }}</li>
+    </ul>
+{% endblock %}
 
 {% block main %}
     <h1>{{ 'measure.export.status.title'|trans }}</h1>
 
-    {% if state == 'finished' %}
-        {%- if anonymous %}
-        <p>{{ 'measure.export.status.finishedAnonymous'|trans({'%count%': minutesLeft}) }}</p>
-        {%- else %}
-        <p>{{ 'measure.export.status.finished(%days%)'|trans({'%days%': keepDays}) }}</p>
+    <div class="export-page">
+        <div class="export-card" id="export-card" data-state="{{ state }}" aria-live="polite">
+            <h2>{{ 'measure.export.status.card'|trans }}</h2>
+            <p class="export-what">
+                {%- if single %}
+                <b>{{ single.station.code }} / {{ single.code }}</b>, {{ (app.request.locale[:2] == 'en' and single.parametre.nomEn) ? single.parametre.nomEn : single.parametre.nom }}, {{ single.observatoire.nom }}
+                {%- elseif chroniques %}
+                <b>{{ 'measure.export.status.chroniques'|trans({'%count%': chroniques|length}) }}</b>, {{ (chroniques|first).observatoire.nom }}
+                {%- endif %}
+                <br><span class="text-muted">
+                    {%- if begin and end %}{{ 'measure.export.status.period'|trans({'%begin%': begin|date('d/m/Y H:i', 'UTC'), '%end%': end|date('d/m/Y H:i', 'UTC')}) }} (UTC{{ timezone }}) · {% endif -%}
+                    {{ ('export.' ~ format)|trans }} · {{ ('historique.exportTypes.' ~ type)|trans|lower }}{% if step %}, {{ step }}{% endif -%}
+                </span>
+            </p>
+
+            {%- if state in ['waiting', 'running', 'finished'] %}
+            {%- set reached = {'waiting': 1, 'running': 1, 'finished': 3}[state] %}
+            <ol class="export-steps">
+                {%- for step in ['waiting', 'running', 'finished'] %}
+                <li class="{{ loop.index0 < reached ? 'done' : (loop.index0 == reached ? 'now' : '') }}">
+                    <span class="export-step-mark" aria-hidden="true"></span>{{ ('measure.export.status.steps.' ~ step)|trans }}
+                </li>
+                {%- endfor %}
+            </ol>
+            {%- endif %}
+
+            {%- if state == 'finished' %}
+            <p class="export-download">
+                <a class="btn btn-default" href="{{ path('bdoh_data_measure_export_file', {id: id, token: token}) }}">
+                    <i class="icon-download" aria-hidden="true"></i>&ensp;{{ 'measure.export.status.downloadArchive'|trans }}
+                </a>
+                <span class="text-muted">ZIP, {{ size }}</span>
+            </p>
+            <p class="export-note">
+                {%- if anonymous %}
+                {{- 'measure.export.status.finishedAnonymous'|trans({'%count%': minutesLeft, '%days%': keepDays}) -}}
+                {%- else %}
+                {{- 'measure.export.status.finished(%days%)'|trans({'%days%': keepDays}) -}}
+                {%- endif -%}
+            </p>
+            {%- elseif pending %}
+            <p>{{ ('measure.export.status.' ~ state)|trans }}</p>
+            {%- if anonymous %}
+            <p class="export-note">{{ 'measure.export.status.linkAnonymous(%days%)'|trans({'%days%': keepDays}) }}</p>
+            {%- endif %}
+            {%- else %}
+            <p>{{ ('measure.export.status.' ~ state)|trans }}</p>
+            {%- endif %}
+
+            {%- if not pending %}
+            <p class="export-back">
+                {%- if single %}
+                <a href="{{ path('bdoh_consult_chronique', {'station': single.station.code, 'chronique': single.code}) }}">{{ 'measure.export.status.back.chronique'|trans }}</a>
+                {%- elseif app.user %}
+                <a href="{{ path('bdoh_portal_favorites') }}">{{ 'measure.export.status.back.favorites'|trans }}</a>
+                {%- elseif chroniques %}
+                <a href="{{ path('bdoh_home') }}">{{ 'measure.export.status.back.observatory'|trans }}</a>
+                {%- endif %}
+            </p>
+            {%- endif %}
+        </div>
+
+        {#- Sans compte, devant un export sans compte : l'invitation, et le formulaire d'inscription, ouvert d'emblée après
+         # « Exporter et créer un compte » ou au clic sur « Créer un compte » (js/export-status.js ; sans JavaScript, le
+         # bouton mène à la page d'inscription). Le compte créé, l'export le rejoint et la page le dit. #}
+        {%- if owned and not app.user %}
+        <div class="export-side">
+            <div class="export-invite">
+                <h2>{{ 'measure.export.invite.ownedTitle'|trans }}</h2>
+                <p>{{ 'measure.export.invite.owned(%days%)'|trans({'%days%': keepDays}) }}</p>
+            </div>
+        </div>
+        {%- elseif signupForm %}
+        <div class="export-side">
+            <div class="export-invite" data-signup>
+                <h2 data-open-title="{{ (pending ? 'measure.export.invite.formTitle' : 'measure.export.invite.formTitleDone')|trans }}">
+                    {{- (withAccount ? (pending ? 'measure.export.invite.formTitle' : 'measure.export.invite.formTitleDone') : 'measure.export.invite.title')|trans -}}
+                </h2>
+                <p>{{ 'measure.export.invite.text'|trans }}</p>
+                <div data-signup-closed{% if withAccount %} hidden{% endif %}>
+                    {{ include('@IrsteaBdohConsult/Export/_benefits.html.twig') }}
+                    <p class="export-invite-actions">
+                        <a class="btn btn-primary" href="{{ path(accountRoute('new')) }}" data-signup-open>{{ 'measure.export.invite.create'|trans }}</a>
+                        <span>{{ 'measure.export.invite.login'|trans({'%login%': path(accountRoute('login'))})|raw }}</span>
+                    </p>
+                </div>
+                <div data-signup-form{% if not withAccount %} hidden{% endif %}>
+                    {{ include('@IrsteaBdohSecurity/Utilisateur/_signup-form.html.twig', {form: signupForm, submitLabel: 'measure.export.invite.submit'|trans}) }}
+                </div>
+            </div>
+            <p class="export-invite-login" data-signup-form{% if not withAccount %} hidden{% endif %}>{{ 'measure.export.invite.login'|trans({'%login%': path(accountRoute('login'))})|raw }}</p>
+        </div>
         {%- endif %}
-        <p>
-            <a class="btn btn-info" href="{{ path('bdoh_data_measure_export_file', {id: id, token: token}) }}">
-                <i class="glyphicon glyphicon-download"></i>&nbsp;{{ 'measure.export.status.download'|trans }}
-            </a>
-        </p>
-    {% else %}
-        <p>{{ ('measure.export.status.' ~ state)|trans }}</p>
-    {% endif %}
-    {#- Sans compte, seule l'adresse de cette page mène à l'export, une heure après sa fin : le dire
-        (Lou, 2026-11-16 et 2026-12-03 ; dev/plans/2026-12-03_account-invitation.md) #}
-    {% if state in ['waiting', 'running', 'finished'] and anonymous %}
-        <p class="export-status-keep">{{ 'measure.export.status.keepAnonymous'|trans }}</p>
-    {% endif %}
-    {#- Et ce qu'un compte apporte (point 4 du même plan) #}
-    {% if not app.user %}
-        <p class="export-account">{{ 'measure.export.accountFull'|trans({'%register%': path(accountRoute('new')), '%login%': path(accountRoute('login'))})|raw }}</p>
-    {% endif %}
+    </div>
 {% endblock %}

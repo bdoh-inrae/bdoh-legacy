@@ -1,0 +1,22 @@
+{#- Le formulaire d'inscription, le même sur la page d'inscription et sur la page d'attente d'un export
+ # (dev/plans/2026-12-03_account-invitation.md) : l'adresse, puis le prénom et le nom, l'organisme et la catégorie, deux
+ # par ligne, et en petit ce que deviennent ces informations. Les noms des champs sont ceux de l'ancien.
+ # Reçoit form, et submitLabel. -#}
+{% form_theme form '@IrsteaBdohSecurity/custom_form.html.twig' '@IrsteaBdohSecurity/Utilisateur/_signup-theme.html.twig' %}
+<form action="{{ form.vars.action ?: path(accountRoute('new')) }}" method="post" class="signup-form">
+    {{ form_errors(form) }}
+    {%- for row in [[form.email], [form.prenom, form.nom], [form.organisme, form.categorie]] %}
+    <div class="signup-row">
+        {%- for field in row %}
+        <div class="form-group{% if field.vars.errors|length %} has-error{% endif %}">
+            {{ form_label(field) }}
+            {{ form_widget(field, {'attr': {'class': 'form-control'}}) }}
+            {{ form_errors(field) }}
+        </div>
+        {%- endfor %}
+    </div>
+    {%- endfor %}
+    {{ form_rest(form) }}
+    <button type="submit" class="btn btn-primary">{{ submitLabel }}</button>
+    <p class="signup-note">{{ 'security.utilisateur.create.note'|trans({'%legal%': path('bdoh_legal')})|raw }}</p>
+</form>

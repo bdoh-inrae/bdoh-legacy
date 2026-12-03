@@ -12,9 +12,10 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * se lit dans les arguments de la tâche qui écrit l'archive : aucune table de plus (CLAUDE.md, structure de la base
  * gardée).
  *
- * Un export sans compte porte une marque à côté de son archive, <jeton>.anon, posée à la demande et retirée s'il
- * rejoint un compte (dev/plans/2026-12-03_account-invitation.md). Une marque plutôt qu'un autre nom d'archive : le
- * chemin passé à la tâche (--write-to) ne change jamais, même pendant qu'elle écrit.
+ * Un export sans compte porte une marque à côté de son archive, <jeton>.anon, posée à la demande. S'il rejoint le
+ * compte créé depuis sa page d'attente, elle laisse la place à <jeton>.owner, qui porte l'identifiant de ce compte :
+ * la tâche la lit à sa fin si elle se faisait encore (dev/plans/2026-12-03_account-invitation.md). Des marques plutôt
+ * qu'un autre nom d'archive : le chemin passé à la tâche (--write-to) ne change jamais, même pendant qu'elle écrit.
  */
 class ExportFiles
 {
@@ -25,6 +26,8 @@ class ExportFiles
     public const KEEP_ANONYMOUS_SECONDS = 3600;
 
     private const MARK = '.anon';
+
+    private const OWNER = '.owner';
 
     public function __construct(
         #[Autowire('%kernel.project_dir%/var/exports')] private string $directory,
@@ -54,11 +57,26 @@ class ExportFiles
     }
 
     /**
-     * L'export rejoint un compte : son lien vaut désormais KEEP_DAYS jours.
+     * L'export sans compte d'un jeton rejoint un compte : son lien vaut désormais KEEP_DAYS jours, et la tâche, si elle
+     * se fait encore, lit le compte à sa fin.
      */
-    public function claim(string $token): void
+    public function claim(string $token, int $userId): void
     {
+        $this->ensureDirectory();
+        if (file_put_contents($this->directory . '/' . $token . self::OWNER, (string) $userId) === false) {
+            throw new \RuntimeException('Impossible de noter le compte de ' . $this->path($token));
+        }
         @unlink($this->mark($token));
+    }
+
+    /**
+     * Le compte qu'un export sans compte a rejoint, ou null.
+     */
+    public function ownerOf(string $token): ?int
+    {
+        $owner = $this->directory . '/' . $token . self::OWNER;
+
+        return is_file($owner) ? (int) file_get_contents($owner) : null;
     }
 
     public function isAnonymous(string $token): bool
@@ -103,13 +121,14 @@ class ExportFiles
             if (filemtime($file) < time() - $this->keep($token)) {
                 @unlink($file);
                 if (str_ends_with($file, '.zip')) {
-                    $this->claim($token);
+                    @unlink($this->mark($token));
+                    @unlink($this->directory . '/' . $token . self::OWNER);
                 }
             } else {
                 $files[$file] = filemtime($file);
             }
         }
-        foreach (glob($this->directory . '/*' . self::MARK) ?: [] as $mark) {
+        foreach (array_merge(glob($this->directory . '/*' . self::MARK) ?: [], glob($this->directory . '/*' . self::OWNER) ?: []) as $mark) {
             if (filemtime($mark) < time() - self::KEEP_DAYS * 86400) {
                 @unlink($mark);
             }

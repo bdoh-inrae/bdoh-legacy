@@ -4,6 +4,7 @@
 
 namespace Irstea\BdohDataBundle\Command;
 
+use Doctrine\DBAL\ArrayParameterType;
 use Irstea\BdohDataBundle\Entity\Observatoire;
 use Irstea\BdohDataBundle\Exporter\Measure\ExportFiles;
 use Irstea\BdohDataBundle\Entity\Chronique;
@@ -154,11 +155,40 @@ abstract class AbstractExportCommand extends Command
             throw new \RuntimeException($e->getMessage(), 0, $e);
         }
 
+        // Un export sans compte qui a rejoint, pendant qu'il attendait ou se faisait, le compte créé depuis sa page
+        // d'attente (ExportFiles::claim) : ses lignes d'historique prennent ce compte, et son lien part à ce compte
+        // comme à tout export d'un compte (dev/plans/2026-12-03_account-invitation.md)
+        if ($user === null && $jobId !== null && ($ownerId = $this->exportFiles->ownerOf(basename($archivePath, '.zip'))) !== null
+            && ($owner = $this->doctrine->getManager()->find(Utilisateur::class, $ownerId)) !== null) {
+            $this->attributeHistory($owner, $parameters['date'], $chroniques);
+            $user = $owner;
+        }
+
         if ($user !== null) {
             return 1 - $this->sendLink($archivePath, (int) $jobId, $user, $chroniques, $parameters['observatoire']);
         }
 
         return 0;
+    }
+
+    /**
+     * Les lignes d'historique de cet export, écrites sans auteur depuis son début, prennent le compte qu'il a rejoint :
+     * la file n'exécute qu'un export à la fois, et ExportController::attachExport fait de même pour un export fini.
+     *
+     * @param Chronique[] $chroniques
+     */
+    private function attributeHistory(Utilisateur $owner, \DateTime $start, array $chroniques): void
+    {
+        $this->doctrine->getConnection()->executeStatement(
+            "UPDATE historique SET auteur_id = :user WHERE dtype = 'donneesExport' AND auteur_id IS NULL
+               AND date >= :start AND chronique_id IN (:chroniques)",
+            [
+                'user'       => $owner->getId(),
+                'start'      => (clone $start)->modify('-1 second')->format('Y-m-d H:i:s'),
+                'chroniques' => array_map(fn ($chronique) => $chronique->getId(), $chroniques),
+            ],
+            ['chroniques' => ArrayParameterType::INTEGER]
+        );
     }
 
     /**

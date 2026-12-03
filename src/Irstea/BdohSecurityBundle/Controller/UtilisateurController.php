@@ -16,6 +16,7 @@ use Irstea\BdohSecurityBundle\Entity\RoleChronique;
 use Irstea\BdohSecurityBundle\Entity\RoleObservatoire;
 use Irstea\BdohSecurityBundle\Entity\RoleSite;
 use Irstea\BdohSecurityBundle\Entity\Utilisateur;
+use Irstea\BdohSecurityBundle\Security\AccountCreator;
 use Irstea\BdohSecurityBundle\Security\AccountRoutes;
 use Irstea\BdohSecurityBundle\Form\EditUtilisateurType;
 use Irstea\BdohSecurityBundle\Form\NewUtilisateurType;
@@ -54,7 +55,7 @@ class UtilisateurController extends Controller
      * @return \Symfony\Component\HttpFoundation\Response
      */
     #[Route('/new', name: 'bdoh_security_utilisateur_new', methods: ['GET', 'POST'])]
-    public function newAction(Request $request, LoginLinkHandlerInterface $loginLinkHandler, RateLimiterFactoryInterface $signupIpLimiter)
+    public function newAction(Request $request, AccountCreator $accountCreator, RateLimiterFactoryInterface $signupIpLimiter)
     {
         // si l'utilisateur est déjà identifié on le redirige sur la page d'édition de son compte (l'accueil, sur le
         // portail, qui n'en a pas)
@@ -78,41 +79,7 @@ class UtilisateurController extends Controller
             $form->handleRequest($request);
 
             if ($form->isSubmitted() && $form->isValid()) {
-                // Pas de mot de passe : on se connecte par un lien (la colonne n'accepte pas NULL)
-                $user->setPassword('');
-                $user->setSalt('');
-                // En attente de la confirmation de l'adresse, que donne la première connexion
-                $user->setConfirmationToken(Utilisateur::AWAITING_CONFIRMATION);
-
-                // Persists the new user
-                $em = $this->getEm();
-                $em->persist($user);
-                $em->flush();
-
-                // Le courriel de bienvenue porte le premier lien de connexion, qui confirme l'adresse (créé sans
-                // la requête, qui ferait perdre au routeur l'observatoire courant). Aucun courriel aux gestionnaires
-                // (Lou, 2026-11-12) : la demande d'accès les prévient.
-                $messageUtilisateur = (new Email())
-                    ->subject($this->get('translator')->trans('security.utilisateur.newMailUtilisateur.title'))
-                    ->from('bdoh@inrae.fr')
-                    ->to($user->getEmail())
-                    ->html(
-                        $this->renderView(
-                            '@IrsteaBdohSecurity/Utilisateur/mailNewUtilisateur.txt.twig',
-                            ['user' => $user, 'loginLink' => $loginLinkHandler->createLoginLink($user)->getUrl()]
-                        )
-                    );
-
-                $this->mailer->send($messageUtilisateur);
-
-                $this->container->get('irstea_bdoh_logger.logger')
-                    ->createHistoriqueAdministrationUtilisateur(
-                        $user,
-                        new \DateTime(),
-                        $this->container->get('irstea_bdoh.manager.observatoire')->getCurrent(),
-                        'historique.actions.UtilisateurCreate',
-                        $user
-                    );
+                $accountCreator->create($user, $this->container->get('irstea_bdoh.manager.observatoire')->getCurrent());
 
                 // Redirects to login form, with a success message
                 $this->getSession()->getFlashBag()->add('success', $this->get('translator')->trans('security.utilisateur.create.isCompleted'));

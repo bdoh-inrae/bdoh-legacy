@@ -43,8 +43,9 @@
             <div class="modal-header">
                 <button type="button" class="close" data-dismiss="modal" aria-label="Close"><span
                         aria-hidden="true">&times;</span></button>
-                <a class="btn pull-right" data-toggle="modal" href="#chronique-export-help">
-                    {{ 'measure.export.help'|trans }}
+                {#- L'aide en icône « ? », comme dans la barre du site, au lieu du mot (Lou, 2026-12-03) #}
+                <a class="export-help-link pull-right" data-toggle="modal" href="#chronique-export-help" title="{{ 'measure.export.help'|trans }}">
+                    <i class="icon-help" aria-hidden="true"></i><span class="sr-only">{{ 'measure.export.help'|trans }}</span>
                 </a>
                 <h1 class="modal-title" style="margin-bottom:0;">{{ exportTitle }}</h1>
             </div>
@@ -56,13 +57,13 @@
                 <div class="modal-body">
                     {% include '@IrsteaBdohConsult/Modal/_date-range-selector.html.twig' %}
 
-                    <!-- Format -->
+                    <!-- Format, et type d'export sur la même ligne (dev/plans/2026-12-03_account-invitation.md) -->
                     <div class="form-group row">
                         <div class="col-md-6">
                             <label class="control-label" for="{{ modalId }}format">{{ 'format'|trans }}</label>
                         </div>
 
-                        <div class="col-md-18">
+                        <div class="col-md-18 export-pair">
                             <select id="{{ modalId }}format" name="exportFormat" class="form-control">
                                 {#- Le CSV par défaut (Lou, 2026-11-16) ; l'ordre des formats reste celui de l'ancien #}
                                 {% for format in allowedExportFormats %}
@@ -71,20 +72,7 @@
                                     </option>
                                 {% endfor %}
                             </select>
-                            <div class="error-report help-block" style="margin-bottom:0;">
-                                <div class="errors"></div>
-                            </div>
-
-                        </div>
-                    </div>
-
-                    <!-- Sampling at export -->
-                    <div class="form-group row">
-                        <div class="col-md-6">
                             <label class="control-label" for="{{ modalId }}exportType">{{ 'exportTypeShort'|trans }}</label>
-                        </div>
-
-                        <div class="col-md-18">
                             <select id="{{ modalId }}exportType" name="exportType" class="form-control"
                                 {%- if not exportSamplings %} readonly="true"{% endif -%}
                             >
@@ -95,10 +83,11 @@
                                     {% endfor -%}
                                 {% endif -%}
                             </select>
+                        </div>
+                        <div class="col-md-18 col-md-offset-6">
                             <div class="error-report help-block" style="margin-bottom:0;">
                                 <div class="errors"></div>
                             </div>
-
                         </div>
                     </div>
 
@@ -151,7 +140,7 @@
                             <label class="control-label" for="{{ modalId }}timezone">{{ 'timezone'|trans }}</label>
                         </div>
 
-                        <div class="col-md-18">
+                        <div class="col-md-18 export-timezone">
                             <div class="input-group">
                                 <span class="input-group-addon">UTC</span>
 
@@ -167,7 +156,7 @@
                             <div class="error-report help-block" style="margin-bottom:0;">
                                 <div class="errors"></div>
                             </div>
-                            <div style="margin-top:0.5em">
+                            <div class="export-range">
                                 <span>{{ 'downloadedRangeInTimezone'|trans }}</span>
                                 <span class="range-in-timezone"></span>
                             </div>
@@ -182,23 +171,36 @@
                         </div>
 
                         <div class="col-md-18">
-                            <select name="chroniques[]" class="form-control" id="{{ modalId }}chroniques" multiple>
+                            <select name="chroniques[]" class="form-control hidden" id="{{ modalId }}chroniques" multiple>
                                 {% for chronique in chroniques %}
                                     <option value="{{ chronique.id }}" selected>{{ chronique }}</option>
                                 {% endfor %}
                             </select>
+                            <div class="export-chips">
+                                {%- for chronique in chroniques %}<span class="export-chip">{{ chronique }}</span>{% endfor -%}
+                            </div>
                             <div class="error-report help-block" style="margin-bottom:0;">
                                 <div class="errors"></div>
                             </div>
                         </div>
                     </div>
+                    {#- Sans compte, l'invitation à en créer un : le texte à gauche, ce qu'il apporte à droite, en liste
+                     # (Lou, 2026-12-03 ; dev/plans/2026-12-03_account-invitation.md) #}
+                    {%- if not app.user %}
+                    <div class="export-invite export-invite-cols">
+                        <div>
+                            <h2>{{ 'measure.export.invite.question'|trans }}</h2>
+                            <p>{{ 'measure.export.invite.text'|trans }}</p>
+                        </div>
+                        {{ include('@IrsteaBdohConsult/Export/_benefits.html.twig') }}
+                    </div>
+                    {%- endif %}
                 </div>
                 <!-- END_Modal body -->
 
                 <!-- Modal footer -->
-                <div class="modal-footer">
-                    <!-- Link which triggers the modal for Terms of Uses -->
-                    <div class="pull-left form-group" style="text-align:left;">
+                <div class="modal-footer export-footer">
+                    <div class="form-group">
                         {% if hasHiddenChronique %}
                         <div>
                             <input id="{{ modalId }}_termsofuseid" type="checkbox" name="termsOfUses" value="agreed" required="required"
@@ -211,19 +213,23 @@
                         {% else %}
                         <div class="export-licence">{{ 'measure.export.licence'|trans({'%url%': path('bdoh_terms_of_use')})|raw }}</div>
                         {% endif %}
-                        {#- Sans compte, ce qu'un compte apporte (Lou, 2026-11-16) #}
-                        {% if not app.user %}
-                        <div class="export-account" style="margin-top:0.5em;">{{ 'measure.export.account'|trans({'%register%': path(accountRoute('new')), '%login%': path(accountRoute('login'))})|raw }}</div>
-                        {% endif %}
                         <div class="error-report help-block" style="margin-top:0;margin-bottom:0;">
                             <div class="errors"></div>
                         </div>
                     </div>
 
-                    <!-- Submit and close buttons -->
-                    {{ submit('export'|trans) }}
-                    <button type="button" class="btn" data-dismiss="modal"
-                            aria-hidden="true">{{ 'close'|trans }}</button>
+                    {#- Sans compte, deux envois : « Exporter », discret, et « Exporter et créer un compte », mis en avant, qui
+                     # ouvre le formulaire d'inscription sur la page d'attente. Connecté, « Exporter » seul. #}
+                    <div class="export-actions">
+                        {%- if not app.user %}
+                        <span class="export-login">{{ 'measure.export.invite.login'|trans({'%login%': path(accountRoute('login'))})|raw }}</span>
+                        {%- endif %}
+                        <button type="button" class="btn btn-link" data-dismiss="modal" aria-hidden="true">{{ 'close'|trans }}</button>
+                        {{ submit('export'|trans, app.user ? 'btn btn-primary' : 'btn btn-default') }}
+                        {%- if not app.user %}
+                        <button type="submit" name="account" value="1" class="btn btn-primary">{{ 'measure.export.invite.exportAndCreate'|trans }}</button>
+                        {%- endif %}
+                    </div>
                 </div>
 
             </form>

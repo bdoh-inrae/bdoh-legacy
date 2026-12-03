@@ -1,0 +1,8 @@
+{#- Ce qu'un compte apporte, une ligne chacun, ses icônes alignées : dans la fenêtre d'export et sur la page d'attente
+ # (Lou, 2026-12-03 ; dev/plans/2026-12-03_account-invitation.md, une liste plutôt qu'un carré ou des tuiles) -#}
+<ul class="export-benefits">
+    <li><i class="icon-mail" aria-hidden="true"></i>{{ 'measure.export.invite.mail'|trans }}</li>
+    <li><i class="icon-schedule" aria-hidden="true"></i>{{ 'measure.export.invite.keep(%days%)'|trans({'%days%': constant('Irstea\\BdohDataBundle\\Exporter\\Measure\\ExportFiles::KEEP_DAYS')}) }}</li>
+    <li><i class="icon-star-line" aria-hidden="true"></i>{{ 'measure.export.invite.favorites'|trans }}</li>
+    <li><i class="icon-download" aria-hidden="true"></i>{{ 'measure.export.invite.volume'|trans }}</li>
+</ul>

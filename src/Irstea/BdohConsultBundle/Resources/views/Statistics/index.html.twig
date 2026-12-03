@@ -59,6 +59,34 @@
     </div>
     <p class="text-muted">{{ 'statistics.notes'|trans }}</p>
 
+    <h2>{{ 'statistics.downloaders'|trans }}</h2>
+    <p>{{ 'statistics.downloadersIntro'|trans }} <a href="{{ path('bdoh_consult_statistics', scope|merge({'csv': 'downloaders'})) }}">{{ 'statistics.csvDownloaders'|trans }}</a></p>
+    <div class="table-responsive">
+        <table class="table table-condensed table-striped statistics-downloaders">
+            <thead>
+                <tr>
+                    <th>{{ 'statistics.columns.year'|trans }}</th>
+                    <th>{{ 'statistics.columns.organisation'|trans }}</th>
+                    <th>{{ 'statistics.columns.category'|trans }}</th>
+                    <th class="text-right">{{ 'statistics.columns.accounts'|trans }}</th>
+                    <th class="text-right">{{ 'statistics.columns.downloads'|trans }}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in downloaders %}
+                    <tr>
+                        <td>{{ row.year }}</td>
+                        <td>{{ row.organisation }}</td>
+                        <td>{{ row.category }}</td>
+                        <td class="text-right">{{ row.accounts|number_format(0, en ? '.' : ',', en ? ',' : ' ') }}</td>
+                        <td class="text-right">{{ row.downloads|number_format(0, en ? '.' : ',', en ? ',' : ' ') }}</td>
+                    </tr>
+                {% else %}
+                    <tr><td colspan="5" class="text-muted">{{ 'statistics.noDownloaders'|trans }}</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
     <h2>{{ 'statistics.bySeries'|trans }}</h2>
     <p><a href="{{ path('bdoh_consult_statistics', scope|merge({'csv': 'series'})) }}">{{ 'statistics.csvBySeries'|trans }}</a></p>
     <div class="table-responsive">

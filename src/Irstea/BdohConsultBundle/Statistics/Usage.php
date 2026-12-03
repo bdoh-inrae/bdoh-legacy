@@ -142,6 +142,30 @@ final class Usage
         );
     }
 
+    /**
+     * Qui télécharge, par année : les organismes et les catégories des comptes qui ont téléchargé, avec le nombre de
+     * comptes et de chroniques téléchargées, sans aucun nom de personne (Lou, 2026-12-03 : les gestionnaires veulent
+     * savoir de quel organisme viennent ceux qui se servent de leurs données ; dev/plans/2026-12-03_account-invitation.md).
+     * L'organisme est saisi librement à l'inscription : ses écritures qui ne diffèrent que par la casse ou les espaces
+     * se comptent ensemble, sous la plus fréquente. Les plus récentes d'abord, puis les plus nombreuses.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function downloadersByYear(?Observatoire $observatoire, bool $en): array
+    {
+        return $this->connection->fetchAllAssociative(
+            "SELECT extract(year FROM h.date)::int AS year,
+                    mode() WITHIN GROUP (ORDER BY trim(u.organisme)) AS organisation,
+                    coalesce(" . ($en ? 'c.libelleen' : 'c.libelle') . ", '') AS category,
+                    count(DISTINCT h.auteur_id) AS accounts, count(*) AS downloads
+               FROM historique h JOIN utilisateur u ON u.id = h.auteur_id LEFT JOIN categorie c ON c.id = u.categorie_id
+              WHERE h.dtype = 'donneesExport' AND h.date IS NOT NULL" . ($observatoire ? ' AND h.observatoire_id = :obs' : '') . "
+              GROUP BY 1, lower(regexp_replace(trim(coalesce(u.organisme, '')), '\\s+', ' ', 'g')), 3
+              ORDER BY 1 DESC, 5 DESC, 2",
+            $observatoire ? ['obs' => $observatoire->getId()] : []
+        );
+    }
+
     /** La condition qui garde les lignes des chroniques d'un observatoire, par leur station et ses sites */
     private function ofObservatoire(?Observatoire $observatoire, string $column): string
     {

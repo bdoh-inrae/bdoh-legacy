@@ -76,6 +76,25 @@ HELP
         'account'      => 'With an account, the link to the download is sent by e-mail, and your favourites download all at once: <a href="%register%">create an account</a> or <a href="%login%">sign in</a>.',
         'accountFull'  => 'With an account, the link to the download is sent by e-mail, and your time series can be kept as favourites, sorted by labels, to download them all at once: <a href="%register%">create an account</a> or <a href="%login%">sign in</a>.',
         // The volume of a request and its two thresholds (ExportController, set in the environment; Lou, 2026-11-16)
+        // The invitation to create an account, in the export window and on the waiting page, without usage figures
+        // (Lou, 2026-12-03; dev/plans/2026-12-03_account-invitation.md)
+        'invite'       => [
+            'question'        => 'Download with an account?',
+            'title'           => 'Create an account?',
+            'text'            => 'An account helps the managers better understand the interest in their data, to steer their projects and keep the observatory alive.',
+            'mail'            => 'The download link by e-mail',
+            'keep(%days%)'    => 'The link kept %days% days, instead of one hour',
+            'favorites'       => 'Your favorites, downloaded at once',
+            'volume'          => 'Downloads ten times larger',
+            'create'          => 'Create an account',
+            'login'           => 'Already have an account? <a href="%login%">Log in</a>',
+            'exportAndCreate' => 'Download and create an account',
+            'formTitle'       => 'Your account, while the download is being prepared',
+            'formTitleDone'   => 'Create your account',
+            'submit'          => 'Create my account',
+            'ownedTitle'      => 'Account created',
+            'owned(%days%)'   => 'The login link is waiting in your e-mails. This download now counts for your account, and its link remains valid for %days% days.',
+        ],
         'tooHeavy'     => 'This download amounts to %volume% %what%: without an account, the limit is %max%. Sign in (the link to the download is then sent by e-mail), or reduce the period, the number of time series, or increase the time step.',
         'tooLarge'     => 'This download amounts to %volume% %what%: the limit is %max% per request, so that the download queue stays available to everyone. Reduce the period, the number of time series, or increase the time step, splitting the download if needed.',
         'values'       => [
@@ -86,16 +105,25 @@ HELP
         'busy'         => 'The download queue is busy: try again later, or sign in.',
         'status'       => [
             'title'             => 'Time series download',
-            'waiting'           => 'Your download is waiting for its turn. This page updates itself; you can also keep it and come back later.',
-            'running'           => 'Your download is underway. This page updates itself; you can also keep it and come back later.',
+            'waiting'           => 'Your download is waiting for its turn. This page updates itself, and you can come back to it later through its address.',
+            'running'           => 'Your download is being prepared. This page updates itself, and you can come back to it later through its address.',
             'finished(%days%)'  => 'Your download is ready. This link remains valid for %days% days.',
             // Without an account, one hour after the export ends (Lou, 2026-12-03; ExportFiles)
-            'finishedAnonymous' => '[0,1] Your download is ready. Without an account, this link remains valid for one hour after the export ends: one more minute. | ]1,Inf] Your download is ready. Without an account, this link remains valid for one hour after the export ends: %count% more minutes.',
+            'finishedAnonymous' => '[0,1] Without an account, this link remains valid for one hour after the export ends: one more minute. With an account, %days% days, and it arrives by e-mail. | ]1,Inf] Without an account, this link remains valid for one hour after the export ends: %count% more minutes. With an account, %days% days, and it arrives by e-mail.',
+            'linkAnonymous(%days%)' => 'Without an account, its link will remain valid for one hour after the export ends. With an account, %days% days, and it arrives by e-mail.',
+            // The waiting page, redesigned (dev/plans/2026-12-03_account-invitation.md)
+            'accountCreated'    => 'Account created: the login link is waiting in your e-mails.',
+            'card'              => 'Your download',
+            'steps'             => ['waiting' => 'Requested', 'running' => 'Underway', 'finished' => 'Ready'],
+            'chroniques'        => '[0,1] %count% time series | ]1,Inf] %count% time series',
+            'period'            => 'From %begin% to %end%',
+            'minutes'           => '[0,1] %count% minute step | ]1,Inf] %count% minute step',
+            'downloadArchive'   => 'Download the archive',
+            'back'              => ['chronique' => 'Back to the time series', 'favorites' => 'Back to my favorites', 'observatory' => 'Back to the observatory'],
             'download'          => 'Download',
             'failed'            => 'This download could not be done. You can try again, or write to the managers of the observatory.',
             'expired'           => 'This link has expired: the file has been removed. Request this download again.',
             // Without an account, nothing else than this address leads to the download (Lou, 2026-11-16)
-            'keepAnonymous'     => 'Keep the address of this page, as a bookmark or by copying it: without an account, it is what leads to your download, until one hour after it is done.',
         ],
         'error'        => [
             'abort'                               => 'For technical reasons, the download could not be done.',
