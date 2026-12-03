@@ -1,6 +1,6 @@
 # L'invitation à créer un compte, la fenêtre d'export et la page d'attente
 
-État : en cours, ouvert le 2026-12-03. Le point 4 du plan de la réouverture ([2026-11-16_reopening.md](2026-11-16_reopening.md), "Revu avec Lou le 3 décembre", ses maquettes et les décisions du soir), devenu assez lourd pour son propre fichier. Le repère : `dev/decisions.md`, "Inviter à créer un compte, sans gêner le téléchargement". Lou laisse Claude mener la mise en œuvre seul, dans la direction des maquettes (3 décembre au soir), une fois le texte de l'invitation revu ensemble.
+État : terminé le 2026-12-03, avec la 0.11.0. Ouvert le 2026-12-03. Le point 4 du plan de la réouverture ([2026-11-16_reopening.md](2026-11-16_reopening.md), "Revu avec Lou le 3 décembre", ses maquettes et les décisions du soir), devenu assez lourd pour son propre fichier. Le repère : `dev/decisions.md`, "Inviter à créer un compte, sans gêner le téléchargement". Lou laisse Claude mener la mise en œuvre seul, dans la direction des maquettes (3 décembre au soir), une fois le texte de l'invitation revu ensemble.
 
 ## Ce qui est décidé
 
@@ -42,6 +42,13 @@ Chaque étape se vérifie avant la suivante. Les passes de `compare.py` et `make
 - Les captures de la mise en œuvre, avant la version.
 
 ## Suivi
+
+- 2026-12-03, nuit, **les passes** (étape 7), lancées à 21 h 14. Propres : `exports`, `admin`, `queue`, `theia` (base complète). À reprendre :
+  - `state` et `imports` : trois exports laissés en attente dans `bdoh_small` à 19 h 51 par un essai du site de développement, qui lit cette base. Chaque copie les jouait, l'ancien en échec, le nouveau jusqu'au bout. Retirés de `bdoh_small`, la séquence des tâches remise à 45308. `copy_base` refuse désormais une base qui a des tâches en attente.
+  - `accounts` : les règles du nouveau formulaire d'inscription (`SIGNUP_FORM`) et le texte des données personnelles mis à jour. `imports` : la règle des barèmes étendue au fichier réel `BAREME5_FIER.txt`.
+  - `pages` : pas lancé, l'ancienne instance restée sur `bdoh_state_old` depuis 21 h 24, sans doute un examen fait à la main pendant les passes. Rebranchée sur `bdoh_small`. Il ne lui manquait que les nouveaux textes du catalogue des traductions (invitation, page d'attente, "Qui télécharge", barèmes).
+
+  Relancés après ces corrections, tous propres : `pages` (492 identiques, puis la page des traductions seule), `accounts`, `state`, `imports`, et `make browser-check` (88 étapes sans problème, captures dans `../bdoh_reference/browser/2026-12-03_223837/`). Publié en 0.11.0.
 
 - 2026-12-03, nuit, **étapes 2 à 6, codées**, avec les retouches de Lou (bouton de téléchargement blanc, air sous "Créer mon compte", aide en icône, "Retour à la chronique", fil d'Ariane jusqu'à la chronique) :
   - la page d'attente remise en forme, mise à jour par `js/export-status.js` sans rechargement ; en attente, "Demandé" coché et la roue sur "En cours", plutôt que sur "Demandé", qui se lisait mal ;

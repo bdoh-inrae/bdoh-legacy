@@ -72,14 +72,26 @@ PHOTO_HELP = ("+T La photo est diffusée sous Licence Ouverte 2.0, comme les don
 # L'adresse des conditions d'un observatoire dans une ligne (« <site>\/DRAIX\/terms_of_use »), devenue celle de tout BDOH
 TERMS_PAGE = re.compile(r'(<site>(\\?/))[A-Z0-9_-]+\2terms_of_use')
 # Depuis le 19 novembre (Lou) : à quoi servent les informations d'un compte, sans point-virgule, et ni téléphone ni
-# adresse à l'inscription
+# adresse à l'inscription ; depuis le 3 décembre, l'organisme et la catégorie, qui servent aux statistiques
 PRIVACY_NOTICE = ("INRAE (147 rue de l'Université, 75338 Paris Cedex 07) traite les informations de votre compte pour le faire "
                   "fonctionner : la connexion, vos favoris, le lien de vos exports, et vos demandes d'accès, que reçoivent les "
-                  "gestionnaires de l'observatoire concerné. Vous pouvez accéder à ces informations, les faire rectifier ou "
+                  "gestionnaires de l'observatoire concerné. Votre organisme et votre catégorie servent aussi aux statistiques "
+                  "que voient ces gestionnaires. Vous pouvez accéder à ces informations, les faire rectifier ou "
                   "effacer, et vous opposer à leur traitement, comme le prévoient le règlement (UE) 2016/679 et la loi "
                   "Informatique et Libertés. Écrivez à bdoh.support@listes.inrae.fr, ou à la déléguée à la protection des "
                   "données d'INRAE, cil-dpo@inrae.fr. Vous pouvez aussi saisir la CNIL (www.cnil.fr).")
 PRIVACY_FORM = (f"+T Données personnelles : {PRIVACY_NOTICE}",)
+# Le formulaire d'inscription, le même que sur la page d'attente d'un export (Lou, 2026-12-03) : les libellés au-dessus des
+# champs, sans les blocs « Informations », un bouton au lieu d'un champ d'envoi, et ce que deviennent l'organisme et la catégorie
+INVITE = "L'invitation à créer un compte, la fenêtre d'export et la page d'attente"
+SIGNUP_FORM = (
+    '-T Informations :', '-T Informations de connexion', '-T Informations personnelles',
+    '-I input submit Créer le compte', '-D input data-loading-text=Chargement', '-D a data-loading-text=Annulation en cours',
+    "+T Un compte aide les gestionnaires à mieux connaître l'intérêt porté à leurs données, pour orienter leurs projets et "
+    "faire vivre l'observatoire.",
+    '+I button submit', '+T Créer le compte', '+A /legal',
+    '+T Le lien de connexion arrive par e-mail. Votre organisme et votre catégorie servent aux statistiques des gestionnaires '
+    '(données personnelles).')
 # Le téléphone et l'adresse quittent l'inscription et la page du compte (Lou, 2026-11-19)
 CONTACT_FIELDS = ('-T N° de téléphone', '-T Adresse',
                   RX(r'-I (?:textarea|input text) irstea_bdohsecuritybundle_\w+\[(?:adresse|telephone)\](?: .*)?'))
@@ -805,6 +817,7 @@ RULES = [
     Rule('pages', rf'{ROLE} {OBS}/user/new', OPEN, lines=NEW_ACCOUNT),
     Rule('pages', rf'{ROLE} {OBS}/user/new', PRIVACY, lines=PRIVACY_FORM, must=PRIVACY_FORM),
     Rule('pages', rf'{ROLE} {OBS}/user/(?:new|edit)', PRIVACY, lines=CONTACT_FIELDS),
+    Rule('pages', rf'{ROLE} {OBS}/user/new', INVITE, lines=SIGNUP_FORM),
     # Le formulaire réaffiché après une inscription refusée
     Rule('accounts', r'inscription, .*', PRIVACY, lines=CONTACT_FIELDS),
     Rule('admin', rf'(?:{ROLE} {OBS}/admin/utilisateur/(?:create|\d+/edit)|utilisateur : .*)', PRIVACY, lines=ADMIN_CONTACT_FIELDS),
@@ -865,6 +878,24 @@ RULES = [
     Rule('pages', rf'{ROLE} /translations/messages\.js', OPEN,
          lines=(translation('-', GONE_KEYS), translation(r'\+', NEW_KEYS), translation('[-+]', CHANGED_KEYS))),
     Rule('pages', rf'{ROLE} /translations/messages\.js', STATISTICS, lines=(translation(r'\+', STATISTICS_KEYS),)),
+    # Les textes de l'invitation à créer un compte, de la page d'attente et de « Qui télécharge » (3 décembre), et ceux
+    # des barèmes proposés selon leurs unités (30 novembre)
+    Rule('pages', rf'{ROLE} /translations/messages\.js', INVITE, lines=(translation(r'\+', '''
+        measure.export.invite.create | measure.export.invite.exportAndCreate | measure.export.invite.favorites
+        measure.export.invite.formTitle | measure.export.invite.formTitleDone | measure.export.invite.keep(%days%)
+        measure.export.invite.login | measure.export.invite.mail | measure.export.invite.owned(%days%)
+        measure.export.invite.ownedTitle | measure.export.invite.question | measure.export.invite.submit
+        measure.export.invite.text | measure.export.invite.title | measure.export.invite.volume
+        measure.export.status.accountCreated | measure.export.status.back.chronique | measure.export.status.back.favorites
+        measure.export.status.back.observatory | measure.export.status.card | measure.export.status.chroniques
+        measure.export.status.downloadArchive | measure.export.status.finishedAnonymous
+        measure.export.status.linkAnonymous(%days%) | measure.export.status.minutes | measure.export.status.period
+        measure.export.status.steps.finished | measure.export.status.steps.running | measure.export.status.steps.waiting
+        security.utilisateur.create.note | security.utilisateur.newMailUtilisateur.body.export(%days%)
+        statistics.columns.accounts | statistics.columns.category | statistics.columns.organisation
+        statistics.csvDownloaders | statistics.downloaders | statistics.downloadersIntro | statistics.noDownloaders'''),)),
+    Rule('pages', rf'{ROLE} /translations/messages\.js', SCALE_UNITS, lines=(translation(r'\+', '''
+        transformation.bareme.import.proposedFor(%entree%,%sortie%) | transformation.help.baremes-proposes'''),)),
     # Les clés de l'en-tête : « Consultation des données » devenu « Recherche avancée », le titre du portail sans
     # guillemets, le lien vers le site d'un observatoire
     Rule('pages', rf'{ROLE} /translations/messages\.js', HEADER, lines=(
@@ -931,7 +962,7 @@ RULES = [
              '+T Le type MIME du fichier (« application/pdf ») est invalide',
              '+T Nouvel import', '+T Fermer', '+A javascript:void(0);', '+D button data-dismiss=modal', '+I button button'),
     # La fin de l'import d'un barème dit pour quelles unités la liste le proposera
-    Rule('imports', 'import barème', SCALE_UNITS, lines=(SCALE_IMPORTED,), must=(SCALE_IMPORTED,)),
+    Rule('imports', r'import (?:barème|fichier réel BAREME5_FIER\.txt)', SCALE_UNITS, lines=(SCALE_IMPORTED,), must=(SCALE_IMPORTED,)),
     # L'état des chroniques des imports QJO : qjo_rules, avec les identifiants de la passe.
     # Les deux lignes de l'historique des imports QJO qui changent : leur fin, et leur nombre de mesures
     Rule('imports', 'état historique', QJO_DAYS, masks=(
@@ -946,6 +977,8 @@ RULES = [
          OPEN, lines=NEW_ACCOUNT),
     Rule('accounts', 'inscription, (?:téléphone trop court|adresse sans MX|adresse mal formée|adresse déjà prise|nom manquant)',
          PRIVACY, lines=PRIVACY_FORM, must=PRIVACY_FORM),
+    Rule('accounts', 'inscription, (?:téléphone trop court|adresse sans MX|adresse mal formée|adresse déjà prise|nom manquant)',
+         INVITE, lines=SIGNUP_FORM),
     Rule('accounts', "demande d'accès, page", OPEN, lines=RESERVED_REQUEST, must=RESERVED_REQUEST[-1:]),
     Rule('accounts', 'inscription, valide', LINK, lines=(
         *LOGIN_PAGE,

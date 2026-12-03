@@ -2148,7 +2148,15 @@ def copy_base(template, base):
     (bdoh_small), et « connexion récente » (`ACCOUNT_QUERIES`, moins d'une heure) ne doit dire que celles de la passe.
     Sans quoi une passe lancée moins d'une heure après `pages` voit ce champ basculer entre la photo de l'ancien et
     celle du nouveau (`accounts`, 19 novembre). L'ancien écrit cette date à l'heure de Paris, le nouveau en UTC : un
-    jour couvre les deux."""
+    jour couvre les deux.
+
+    Une tâche en attente dans la base copiée, chaque copie la jouerait, l'ancien et le nouveau chacun à sa façon :
+    trois exports laissés dans bdoh_small par un essai du site de développement, qui la lit, ont fait échouer
+    `state` et `imports` (3 décembre)."""
+    waiting = query(template, "SELECT count(*) FROM jms_jobs WHERE state IN ('new', 'pending', 'running')", NEW_SERVER)[0][0]
+    if waiting != '0':
+        sys.exit(f'La base {template} a {waiting} tâche(s) en attente, sans doute laissées par un essai du site de'
+                 f' développement : les retirer de {template} (jms_jobs et jms_job_related_entities) avant la passe.')
     keep_sql_coverage(base)
     for sql in [f'DROP DATABASE IF EXISTS {base} WITH (FORCE)', f'CREATE DATABASE {base} TEMPLATE {template} OWNER bdoh']:
         subprocess.run(['docker', 'exec', NEW_SERVER, 'psql', '-U', 'postgres', '-v', 'ON_ERROR_STOP=1',
