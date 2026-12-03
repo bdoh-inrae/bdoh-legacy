@@ -4,6 +4,24 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 
 ## Non publié
 
+## 0.11.0 - 2026-12-03
+
+L'invitation à créer un compte, dans une fenêtre d'export et une page d'attente remises en forme.
+
+### Ajouté
+
+- Sans compte, la fenêtre d'export invite à en créer un : un compte aide les gestionnaires à connaître l'intérêt porté à leurs données, et apporte quatre avantages (le lien de l'export par e-mail, les favoris exportés d'un coup, le lien gardé 7 jours, des exports dix fois plus gros). Deux boutons : "Exporter" et "Exporter et créer un compte".
+- Sur la page d'attente d'un export sans compte, le formulaire d'inscription, ouvert d'emblée après "Exporter et créer un compte", sinon derrière un bouton "Créer un compte". Le compte créé, l'export le rejoint : son lien vaut 7 jours, part par e-mail, et l'historique de l'observatoire le compte au nom du nouveau compte.
+- "Qui télécharge" dans les statistiques des gestionnaires : les organismes et les catégories des comptes qui ont téléchargé, par année, sans nom de personne.
+
+### Modifié
+
+- Le lien d'un export sans compte vaut une heure après la fin de l'export, au lieu de 7 jours, qui restent ceux d'un compte.
+- La fenêtre d'export, plus large et moins haute : le format et le type sur une ligne, les chroniques en étiquettes, l'aide en icône "?". Ses boutons restent à l'écran d'un portable.
+- La page d'attente dit ce qui est exporté, où en est l'export en trois étapes, la taille de l'archive et le temps qui reste au lien. Elle se met à jour sans se recharger, ce qui garde la saisie du formulaire, et ramène à la chronique par "Retour à la chronique" et par son fil d'Ariane.
+- La page d'inscription reprend le même formulaire, les libellés au-dessus des champs.
+- L'information sur les données personnelles (inscription, courriel de bienvenue) et les mentions légales disent que l'organisme et la catégorie d'un compte servent aux statistiques des gestionnaires, et combien de temps vaut le lien d'un export.
+
 ## 0.10.5 - 2026-12-03
 
 La recherche d'un grand observatoire s'affiche de nouveau en quelques secondes.
