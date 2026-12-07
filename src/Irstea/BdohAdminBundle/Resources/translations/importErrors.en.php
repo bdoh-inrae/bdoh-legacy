@@ -53,6 +53,7 @@ return [
     Errors::INCOHERENT_DATES                   => "Line %numLine% (value = “\u{a0}%valeur%\u{a0}”): beginning date is greater than end date",
     Errors::BAD_UNIT_INPUT_BAREME              => "Unknown input unit “\u{a0}%unite%\u{a0}”",
     Errors::BAD_UNIT_OUTPUT_BAREME             => "Unknown output unit “\u{a0}%unite%\u{a0}”",
+    Errors::BAREME_ALREADY_IMPORTED            => "This scale is already in the observatory, imported on %date% under the name <b>%nom%</b>, with the same units and the same values. It is not imported a second time.",
     Errors::VARIABLE_NOT_NUMERIC               => "Line %numLine%: value “\u{a0}%valeur%\u{a0}” from field “\u{a0}%nomValeur%\u{a0}” must be numeric",
     Errors::NOT_ENOUGH_DATA                    => 'The file must contain at least %minDataLines% data lines',
     Errors::NOT_STRICTLY_ASCENDING             => "Line %numLine%: value “\u{a0}%valeur%\u{a0}” is less than or equal to previous value “\u{a0}%valeurPrec%\u{a0}”",

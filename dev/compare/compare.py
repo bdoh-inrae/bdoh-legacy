@@ -3500,8 +3500,10 @@ def controle_cases(base):
 
 
 def bareme_cases(base, slug):
-    """Les imports de barèmes, sous l'observatoire slug : une courbe de tarage, et trois refusées
-    (unité inconnue, valeur non numérique, qualité inconnue)."""
+    """Les imports de barèmes, sous l'observatoire slug : une courbe de tarage, une autre sous le même nom, que le
+    nouveau signale (dev/differences.md, « Barèmes du même nom »), et trois refusées (unité inconnue, valeur non
+    numérique, qualité inconnue). La copie exacte de la première, que le nouveau refuse, se joue à part, après tous
+    les autres barèmes (run_imports)."""
     entree, sortie = [r[0] for r in query(base, "SELECT libelle FROM unite ORDER BY id LIMIT 2 OFFSET 2", NEW_SERVER)]
     quality, = query(base, f"""
         SELECT q.code FROM qualite q JOIN observatoire o ON o.jeu_id = q.jeu_id
@@ -3513,6 +3515,7 @@ def bareme_cases(base, slug):
                  *[f'{x} ; {y} ; {q}' for x, y, *rest in points for q in [rest[0] if rest else quality]]]
         return ('\n'.join(lines) + '\n').encode()
     return [('barème', bareme('Courbe essai')),
+            ('barème, même nom, autres valeurs', bareme('Courbe essai', points=[(0, 0), (1, 1100), (2, 2600), (3.5, 4100)])),
             ('barème, unité inconnue', bareme('Courbe essai 2', unit_in='inconnue')),
             ('barème, valeur non numérique', bareme('Courbe essai 3', points=[(0, 0), (1, 'abc')])),
             ('barème, qualité inconnue', bareme('Courbe essai 4', points=[(0, 0, 'zz'), (1, 1)])),
@@ -3847,8 +3850,9 @@ def run_imports(args):
             # La date de création du barème, celle du moment
             return [re.sub(r'\d\d/\d\d/\d{4} \d\d:\d\d(:\d\d)?', '<date>', line) for line in log]
 
+        scales = bareme_cases(template, slug)
         if args.only in 'barème':
-            for title, content in bareme_cases(template, slug):
+            for title, content in scales:
                 report.add(f'import {title}', play_bareme('ancien', slug, content),
                            play_bareme('nouveau', slug, content))
 
@@ -3987,6 +3991,11 @@ def run_imports(args):
             reached.append((title, actions[-1] if actions else 'aucune étape'))
             if kind == 'mesures':
                 touched |= set(case['types'])
+        # La copie exacte du premier barème (bareme_cases) : l'ancien l'importe, le nouveau la refuse. Jouée après tous
+        # les autres barèmes, pour que la ligne de plus de l'ancien ne décale pas leurs identifiants
+        if args.only in 'barème':
+            report.add('import barème, copie exacte', play_bareme('ancien', slug, scales[0][1]),
+                       play_bareme('nouveau', slug, scales[0][1]))
         for name in sides:
             sides[name] = {**state_lines(bases[name], historique),
                            'autres tables': other_tables_lines(bases[name], STATE_QUERIES)}

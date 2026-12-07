@@ -442,6 +442,16 @@ $transformation = [
                 'uniteSortie'          => 'Unité de sortie : ',
                 'commentaire'          => 'Commentaire : ',
                 'newImport'            => 'Nouvel import',
+                // Les barèmes de l'observatoire qui portent déjà ce nom, avec d'autres valeurs ou d'autres unités
+                'sameName'             => [
+                    'found'                                     => "Un barème de l'observatoire porte déjà ce nom, avec d'autres valeurs ou d'autres unités :|" .
+                        "%count% barèmes de l'observatoire portent déjà ce nom, avec d'autres valeurs ou d'autres unités :",
+                    'item(%date%,%entree%,%sortie%,%points%)'   => 'importé le %date%, de %entree% vers %sortie%, %points% points',
+                    'added'                                     => "Celui-ci s'y ajoutera sous le même nom, sans remplacer l'autre dans les calculs qui l'emploient. " .
+                        "La liste des barèmes les distingue par leur date d'import.|" .
+                        "Celui-ci s'y ajoutera sous le même nom, sans remplacer les autres dans les calculs qui les emploient. " .
+                        "La liste des barèmes les distingue par leur date d'import.",
+                ],
             ],
             'baremeTechnique' => [
                 'identite' => 'Identité',

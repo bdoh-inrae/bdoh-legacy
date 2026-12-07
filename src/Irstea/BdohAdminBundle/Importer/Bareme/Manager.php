@@ -341,6 +341,27 @@ class Manager
     }
 
     /**
+     * Le nom du barème, lu dans l'en-tête du fichier.
+     */
+    public function getNom(): string
+    {
+        return $this->nom;
+    }
+
+    /**
+     * Les barèmes de l'observatoire qui portent déjà ce nom, une fois le fichier lu (BaremeRepository::findSameName).
+     */
+    public function findSameName(): array
+    {
+        return $this->getBdohRepo('Bareme')->findSameName(
+            $this->nom,
+            $this->uniteEntreeId->getId(),
+            $this->uniteSortieId->getId(),
+            $this->baremeGrid
+        );
+    }
+
+    /**
      * Generic actions for processBareme():
      *  Checks that 'x', 'y', 'minimum and 'maximum' are numeric and that 'quality code' is valid.
      *

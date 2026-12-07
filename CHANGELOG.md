@@ -4,6 +4,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 
 ## Non publié
 
+### Modifié
+
+- À l'import d'un barème, la copie exacte d'un barème de l'observatoire (même nom, mêmes unités, mêmes valeurs) est refusée, avec la date de son import. Un nom déjà pris par un barème aux autres valeurs ou aux autres unités se signale à l'étape de validation, et l'import reste possible, pour réimporter une version corrigée sous son nom. Les barèmes déjà en base ne changent pas.
+
 ## 0.11.0 - 2026-12-03
 
 L'invitation à créer un compte, dans une fenêtre d'export et une page d'attente remises en forme.

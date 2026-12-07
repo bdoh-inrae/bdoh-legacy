@@ -196,6 +196,20 @@ SCALE_UNITS = 'Barèmes proposés selon leurs unités'
 SCALE_IMPORTED = RX(r"\+T La liste ne le proposera que pour une chronique mère en .+ et, si la chronique calculée "
                     r"n'a qu'une mère, pour une chronique calculée en .+\.")
 SCALE_HELP = ('-T Jeu de barèmes', '+T Jeu de barèmes (?)')
+# Les barèmes du même nom, à l'import (Lou, 2026-12-07) : la copie exacte d'un barème de l'observatoire est refusée, un
+# nom déjà pris avec d'autres valeurs se signale. L'ancien importait les deux ; le cas de la copie se joue après tous les
+# autres barèmes (compare.py, run_imports), si bien que la ligne de plus de l'ancien ne se voit que dans l'état final.
+SAME_NAME = 'Barèmes du même nom'
+SAME_NAME_WARNING = ("+T Un barème de l'observatoire porte déjà ce nom, avec d'autres valeurs ou d'autres unités :",
+                     RX(r'\+T importé le <date>, de .+ vers .+, 4 points'),
+                     "+T Celui-ci s'y ajoutera sous le même nom, sans remplacer l'autre dans les calculs qui l'emploient. "
+                     "La liste des barèmes les distingue par leur date d'import.")
+SAME_NAME_REFUSED = ("+T Ce barème est déjà dans l'observatoire, importé le <date> sous le nom Courbe essai, avec les mêmes "
+                     "unités et les mêmes valeurs. Il n'est pas importé une seconde fois.")
+# La ligne de la copie que l'ancien a importée, dans l'état final : la première courbe de bareme_cases, telle quelle
+SAME_NAME_COPY = RX(r'-\{"id": \d+, "nom": "Courbe essai", "valeurs": \[\[0, 0, \d+, null, null\], \[1, 1000, \d+, null, null\], '
+                    r'\[2, 2500\.5, \d+, null, null\], \[3\.5, 4000, \d+, null, null\]\], "commentaire": "Essai", .*\}')
+SAME_NAME_HISTORY = RX(r'-\{.*"name": "Courbe essai", .*"dtype": "baremesImport", .*Unités : de .+ vers .+\\n4 valeurs.*\}')
 
 # L'astuce de saisie des dates, qui passe de la page à la bulle des champs (2026-11-12)
 DATE_TIP = ("-T Astuce : La date peut s'écrire en tapant seulement les chiffres (exemple : 130495 -> 13/04/1995). Si vous écrivez 1304 l'année en cours sera ajoutée automatiquement.",
@@ -962,7 +976,15 @@ RULES = [
              '+T Le type MIME du fichier (« application/pdf ») est invalide',
              '+T Nouvel import', '+T Fermer', '+A javascript:void(0);', '+D button data-dismiss=modal', '+I button button'),
     # La fin de l'import d'un barème dit pour quelles unités la liste le proposera
-    Rule('imports', r'import (?:barème|fichier réel BAREME5_FIER\.txt)', SCALE_UNITS, lines=(SCALE_IMPORTED,), must=(SCALE_IMPORTED,)),
+    Rule('imports', r'import (?:barème(?:, même nom, autres valeurs)?|fichier réel BAREME5_FIER\.txt)', SCALE_UNITS,
+         lines=(SCALE_IMPORTED,), must=(SCALE_IMPORTED,)),
+    # Les barèmes du même nom : un nom déjà pris se signale, la copie exacte est refusée
+    Rule('imports', 'import barème, même nom, autres valeurs', SAME_NAME, lines=SAME_NAME_WARNING, must=SAME_NAME_WARNING),
+    Rule('imports', 'import barème, copie exacte', SAME_NAME, lines=(
+        RX(r'-.*'), '+action : "errors"', '+T Erreurs :', SAME_NAME_REFUSED, '+T Format « Barème » :', '+A javascript:void(0);',
+        '+T Nouvel import'), must=('+action : "errors"', SAME_NAME_REFUSED)),
+    Rule('imports', 'état bareme', SAME_NAME, lines=(SAME_NAME_COPY,), must=(SAME_NAME_COPY,)),
+    Rule('imports', 'état historique', SAME_NAME, lines=(SAME_NAME_HISTORY,)),
     # L'état des chroniques des imports QJO : qjo_rules, avec les identifiants de la passe.
     # Les deux lignes de l'historique des imports QJO qui changent : leur fin, et leur nombre de mesures
     Rule('imports', 'état historique', QJO_DAYS, masks=(

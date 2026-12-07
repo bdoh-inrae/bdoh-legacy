@@ -101,6 +101,8 @@ class ImportErrors extends Errors
 
     const BAD_UNIT_OUTPUT_BAREME = 'badUniteSortieForBareme(%unite%)';
 
+    const BAREME_ALREADY_IMPORTED = 'baremeAlreadyImported(%nom%, %date%)';
+
     const VARIABLE_NOT_NUMERIC = 'variableNotNumeric(%nomvaleur%, %valeur%)';
 
     const NOT_ENOUGH_DATA = 'notEnoughData(%minDataLines%)';
@@ -513,6 +515,14 @@ class ImportErrors extends Errors
     public function badUniteSortieForBareme($unite)
     {
         $this->addError(static::BAD_UNIT_OUTPUT_BAREME, 'unite', $unite);
+    }
+
+    /**
+     * La copie exacte d'un barème de l'observatoire, importé à cette date (dev/differences.md, « Barèmes du même nom »).
+     */
+    public function baremeAlreadyImported(string $nom, string $date): void
+    {
+        $this->addError(static::BAREME_ALREADY_IMPORTED, 'nom', $nom, 'date', $date);
     }
 
     /**

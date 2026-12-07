@@ -442,6 +442,16 @@ $transformation = [
                 'uniteSortie'          => 'Output unit: ',
                 'commentaire'          => 'Comment: ',
                 'newImport'            => 'New upload',
+                // The scales of the observatory that already have this name, with other values or other units
+                'sameName'             => [
+                    'found'                                     => 'A scale of the observatory already has this name, with other values or other units:|' .
+                        '%count% scales of the observatory already have this name, with other values or other units:',
+                    'item(%date%,%entree%,%sortie%,%points%)'   => 'imported on %date%, from %entree% to %sortie%, %points% points',
+                    'added'                                     => 'This one will be added under the same name, without replacing the other in the computations that use it. ' .
+                        'The list of scales tells them apart by their import date.|' .
+                        'This one will be added under the same name, without replacing the others in the computations that use them. ' .
+                        'The list of scales tells them apart by their import date.',
+                ],
             ],
             'baremeTechnique' => [
                 'identite' => 'Identity',

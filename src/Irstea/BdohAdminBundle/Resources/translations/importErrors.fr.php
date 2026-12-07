@@ -53,6 +53,7 @@ return [
     Errors::INCOHERENT_DATES                   => "Ligne %numLine% (valeur = «\u{a0}%valeur%\u{a0}») : la date de début est postérieure à la date de fin",
     Errors::BAD_UNIT_INPUT_BAREME              => "Unité d'entrée «\u{a0}%unite%\u{a0}» non reconnue",
     Errors::BAD_UNIT_OUTPUT_BAREME             => "Unité de sortie «\u{a0}%unite%\u{a0}» non reconnue",
+    Errors::BAREME_ALREADY_IMPORTED            => "Ce barème est déjà dans l'observatoire, importé le %date% sous le nom <b>%nom%</b>, avec les mêmes unités et les mêmes valeurs. Il n'est pas importé une seconde fois.",
     Errors::VARIABLE_NOT_NUMERIC               => "Ligne %numLine% : la valeur «\u{a0}%valeur%\u{a0}» du champ «\u{a0}%nomValeur%\u{a0}» n'est pas de type numérique",
     Errors::NOT_ENOUGH_DATA                    => 'Le fichier doit contenir au moins %minDataLines% lignes de données',
     Errors::NOT_STRICTLY_ASCENDING             => "Ligne %numLine% : la valeur «\u{a0}%valeur%\u{a0}» est inférieure ou égale à la valeur précédente «\u{a0}%valeurPrec%\u{a0}»",

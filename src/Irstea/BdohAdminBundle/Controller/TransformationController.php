@@ -646,12 +646,27 @@ class TransformationController extends Controller
             $numDataLines = $importer->read();
         }
 
+        // Les barèmes de l'observatoire qui portent déjà ce nom : une copie exacte est refusée, les autres se signalent
+        // avant l'import, qui reste possible (dev/differences.md, « Barèmes du même nom »)
+        $sameName = [];
+        if ($errors->isClean()) {
+            $dateFormat = $this->getTranslator()->trans('transformation.bareme.dateBareme');
+            foreach ($importer->findSameName() as $other) {
+                $other['datecreation'] = (new \DateTime($other['datecreation'], new \DateTimeZone('UTC')))->format($dateFormat);
+                if ($other['copie']) {
+                    $errors->baremeAlreadyImported($importer->getNom(), $other['datecreation']);
+                    break;
+                }
+                $sameName[] = $other;
+            }
+        }
+
         if ($errors->isClean()) {
             $data = [
                 'action' => 'step3',
                 'view'   => $this->renderView(
                     '@IrsteaBdohAdmin/Transformation/bareme-modal-step2.html.twig',
-                    ['nbLines' => $numDataLines]
+                    ['nbLines' => $numDataLines, 'sameName' => $sameName]
                 ),
             ];
         }

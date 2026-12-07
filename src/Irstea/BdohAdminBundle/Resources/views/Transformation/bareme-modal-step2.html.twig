@@ -24,6 +24,21 @@
                 <h3>{{ 'transformation.bareme.import.step.2'|trans }}</h3>
                 <h3 class="inactive" style="margin-bottom:1em;">{{ 'transformation.bareme.import.step.3'|trans }}</h3>
 
+                {# Les barèmes de l'observatoire qui portent déjà ce nom, avec d'autres valeurs ou d'autres unités #}
+                {% if sameName is not empty %}
+                    <div class="alert alert-block alert-warning">
+                        <p>{{ 'transformation.bareme.import.sameName.found'|trans({'%count%': sameName|length}) }}</p>
+                        <ul>
+                            {% for other in sameName %}
+                                <li>{{ 'transformation.bareme.import.sameName.item(%date%,%entree%,%sortie%,%points%)'|trans({
+                                    '%date%': other.datecreation, '%entree%': other.entree, '%sortie%': other.sortie,
+                                    '%points%': other.points}) }}</li>
+                            {% endfor %}
+                        </ul>
+                        <p style="margin-top:0.5em;">{{ 'transformation.bareme.import.sameName.added'|trans({'%count%': sameName|length}) }}</p>
+                    </div>
+                {% endif %}
+
                 <!-- Some information -->
                 <div class="alert alert-block alert-info">
                     <h4 class="alert-heading">{{ 'information'|trans }}{{ 'deux_points'|trans }}</h4>
