@@ -5,6 +5,8 @@
 // elle. La loupe reste le lien qu'on atteint au clavier, et les autres liens et boutons de la ligne gardent leur rôle ;
 // un texte qu'on sélectionne ne mène nulle part. Les lignes se reconnaissent au survol : un tableau que DataTables
 // redessine (pages, filtres) n'a rien à refaire. Le style : appearance.less, [data-row-link].
+// Comme un lien, une ligne s'ouvre dans un nouvel onglet par Ctrl+clic (Cmd+clic sur un Mac) et par le clic molette, et
+// le clic droit ouvre sur elle le menu d'un lien (relevé par l'OSR pendant les essais ; Lou, 2026-12-07).
 const $ = require('jquery');
 
 const ROWS = 'tbody > tr, div.even, div.odd';
@@ -71,18 +73,67 @@ $(document).on('mouseover', ROWS, function (event) {
 // d'erreur (2026-11-12).
 const selectedText = () => (typeof window.getSelection === 'function' ? String(window.getSelection()) : '');
 
-$(document).on('click', ROWS, function (event) {
-    if ($(event.target).closest(INTERACTIVE).length || selectedText()) {
-        return;
+// La loupe d'une ligne où l'on clique, hors de ses liens et boutons : celle de la ligne la plus proche.
+function rowLink(row, event) {
+    if ($(event.target).closest(INTERACTIVE).length) {
+        return null;
     }
-    const link = viewLink(this);
+    const link = viewLink(row);
+    if (link) {
+        event.stopPropagation();
+    }
+    return link;
+}
+
+// Un nouvel onglet. Sans troisième argument : « noopener » en ferait une fenêtre à part dans Chrome et Firefox, ce qui
+// était le cas jusqu'ici. La fiche est de ce site : qu'elle puisse joindre cette page ne livre rien.
+const openTab = (href) => window.open(href, '_blank');
+
+$(document).on('click', ROWS, function (event) {
+    const link = selectedText() ? null : rowLink(this, event);
     if (!link) {
         return;
     }
-    event.stopPropagation();
     if (event.ctrlKey || event.metaKey || event.shiftKey) {
-        window.open(link.href, '_blank', 'noopener');
+        openTab(link.href);
     } else {
         window.location.assign(link.href);
     }
 });
+
+// Le clic molette. Son appui ne lance pas le défilement automatique de Windows sur une ligne qui mène à sa fiche.
+$(document).on('mousedown', ROWS, function (event) {
+    if (event.button === 1 && rowLink(this, event)) {
+        event.preventDefault();
+    }
+});
+$(document).on('auxclick', ROWS, function (event) {
+    const link = event.button === 1 ? rowLink(this, event) : null;
+    if (link) {
+        event.preventDefault();
+        openTab(link.href);
+    }
+});
+
+// Le clic droit (et Ctrl+clic sur un Mac). Le menu du navigateur ne vaut pour un lien que sur un vrai lien : à l'appui du
+// bouton, la loupe couvre toute la ligne, invisible (appearance.less, [data-row-link-armed]), et le menu qui suit
+// s'ouvre sur elle (« Ouvrir le lien dans un nouvel onglet », « Copier l'adresse du lien »). Elle ne la couvre que le
+// temps de ce clic : le bouton gauche garde la sélection du texte de la ligne. Le menu suit l'appui (Linux, Mac) ou le
+// relâchement (Windows) : elle se retire après le menu, ou au clic, à l'appui suivant, quand la fenêtre perd la main.
+let armed = null;
+const disarm = () => {
+    if (armed) {
+        delete armed.dataset.rowLinkArmed;
+        armed = null;
+    }
+};
+$(document).on('mousedown', ROWS, function (event) {
+    if ((event.button === 2 || (event.button === 0 && event.ctrlKey)) && mark(this) && rowLink(this, event)) {
+        armed = this;
+        this.dataset.rowLinkArmed = 'yes';
+    }
+});
+document.addEventListener('mousedown', disarm, true);
+document.addEventListener('contextmenu', () => setTimeout(disarm, 0));
+document.addEventListener('click', () => setTimeout(disarm, 0));
+window.addEventListener('blur', disarm);

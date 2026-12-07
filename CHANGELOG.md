@@ -10,6 +10,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 
 ### Corrigé
 
+- Une ligne de la recherche ou de la liste d'une station s'ouvre dans un nouvel onglet par Ctrl+clic ou par le clic molette, et le clic droit y ouvre le menu d'un lien ("Ouvrir dans un nouvel onglet"). Ctrl+clic ouvrait une fenêtre à part, le clic molette rien.
 - Sur un téléphone, les pages s'affichent à la largeur de l'écran, et l'en-tête se replie sous son bouton de menu, comme prévu depuis la 0.9.1. Sans la balise qui le demande, le téléphone les rendait sur 980 pixels, réduites. Un tableau plus large que l'écran défile dans son cadre.
 
 ### Modifié
