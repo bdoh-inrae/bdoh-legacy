@@ -440,6 +440,14 @@ a.bdoh-brand {
     }
 }
 
+// La mention d'une chronique réservée, dans la liste d'une station ou d'un jeu de données, à gauche du cadenas
+// (Lou, 2026-12-07 : plus lisible). Le gris de @text-muted (#777) n'atteint pas un contraste de 4,5 sur blanc à cette
+// taille ; celui de @gray (#555) l'atteint largement.
+.reserved-label {
+    color: @gray;
+    font-size: 12px;
+}
+
 // Un bloc de citation, sous le titre d'un observatoire ou d'un jeu de données (Lou, 2026-11-16) : discret, un filet
 // de la couleur du thème à gauche, le texte à la taille des aides
 .citation-block {
