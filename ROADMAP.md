@@ -16,12 +16,14 @@ Les numéros renvoient aux points du plan de la réouverture.
 
 L'ordre, décidé par Lou le 23 novembre : le pré-essai (parti le 25 novembre), puis les listes de diffusion, sauf point plus urgent.
 
-**Avant la réouverture du lundi 14 décembre** (Lou, 7 décembre), dans une version que Lou installe avant le 14 et regarde sur la VM :
-- les barèmes du même nom ("Modernisations", décidé le 7 décembre)
-- dans la liste des chroniques d'une station ou d'un jeu de données, "Réservée aux membres de l'observatoire" à gauche du cadenas, plus lisible (`chronique_reservedLabel`, Lou)
-- l'icône du site, "BDOH" comme le titre de l'en-tête (Inter 900, la couleur d'encre du portail), à la place de celle d'Irstea, que l'OSR a relevée (`public/favicon.ico`, le fichier de l'ancien)
-- ce qui aide les moteurs de recherche et les navigateurs à présenter le site : une description par page, les balises de partage (Open Graph), les icônes et la couleur du thème (Lou : "on peut le faire")
-- deux défauts du JavaScript ajouté par le portage le 12 novembre, relevés par l'OSR, si Lou est d'accord : une chronique trouvée par la recherche ne s'ouvre plus dans un nouvel onglet (`row-links.js` cache la loupe, seul vrai lien de la ligne), et le calendrier d'un champ de date vide n'écrit rien (`date-time/picker.js`, cause à confirmer dans un navigateur)
+**Avant la réouverture du lundi 14 décembre** (Lou, 7 décembre), dans cet ordre, puis toutes les passes de la comparaison et `make browser-check`, et une version d'ici le jeudi 10, que Lou installe et regarde sur la VM avant le 14 :
+1. Les barèmes du même nom ("Modernisations", décidé le 7 décembre).
+2. Dans la liste des chroniques d'une station ou d'un jeu de données, "Réservée aux membres de l'observatoire" à gauche du cadenas, plus lisible (`chronique_reservedLabel`).
+3. L'icône du site, "BDOH" comme le titre de l'en-tête (Inter 900, la couleur d'encre du portail, `base.less`, `a.bdoh-brand`), à la place de celle d'Irstea, que l'OSR a relevée (`public/favicon.ico`, le fichier de l'ancien). Un aperçu aux vraies tailles (16, 32 et 180 pixels) à montrer à Lou avant de l'intégrer ; s'il ne se lit pas, on cherche autre chose.
+4. Ce qui aide les moteurs de recherche et les navigateurs à présenter le site : une description par page (portail, accueil d'un observatoire, station, chronique, jeu de données), les balises de partage (Open Graph), l'icône des téléphones et la couleur du thème.
+5. Deux défauts du JavaScript ajouté par le portage le 12 novembre, relevés par l'OSR :
+   - Une ligne de liste (recherche, station) reste cliquable tout entière, et s'ouvre aussi dans un nouvel onglet par Ctrl+clic et clic molette ; par le clic droit aussi ("Ouvrir dans un nouvel onglet"), si c'est possible (Lou). Aujourd'hui, `row-links.js` cache la loupe, seul vrai lien de la ligne, et rien de cela ne marche. Le clic droit demande un vrai lien sous la souris : un lien étendu à toute la ligne le donne, mais empêche de sélectionner le texte de la ligne, que `row-links.js` permet aujourd'hui. À peser en le codant, et à dire à Lou.
+   - Le calendrier d'un champ de date vide n'écrit rien (`date-time/picker.js`). Cause lue dans le code, à confirmer dans un navigateur : le champ du calendrier, vide lui aussi, attend une date et une heure, et un jour seul n'en fait pas une valeur. Sur un champ vide, le calendrier s'ouvrira sur aujourd'hui à minuit, ramené entre les dates de la chronique : un clic sur un jour remplit le champ (Lou : "déjà mieux que rien").
 
 Puis la 1.0.0, le jour même : le mot de passe d'accès retiré ("À l'ouverture").
 
@@ -42,10 +44,9 @@ Puis la 1.0.0, le jour même : le mot de passe d'accès retiré ("À l'ouverture
 - Les retours des essais à voir ensemble (`dev/local/test-tracking.md`, 3 décembre) :
   - le contraste de l'accueil d'OTHU, dont la couleur principale est un gris
   - demander de préciser "des couleurs plus vives", et des fichiers d'exemple du logiciel Octave
-  - le producteur d'une chronique ouverte d'Arc-Isère, à vérifier
 - Les questions de la relecture qui restent ([dev/plans/2026-11-19_review.md](dev/plans/2026-11-19_review.md), "Questions pour Lou", 2 et 3).
 - Les essais : les kits envoyés à tous le 30 novembre, après le pré-essai (le point zéro gardé, l'OSR et Yzeron le 25 novembre à un gestionnaire chacun, puis à tous leurs destinataires le 30). Réponses attendues pour le dimanche 13 décembre (d'abord le mardi 15), suivies dans `dev/local/test-tracking.md`. La relance, écrite le 7 décembre (`../bdoh_reference/test-kit/reminder-2026-12-07.txt`) : un seul message à tous les destinataires, qui nomme les observatoires sans réponse ou sans validation, annonce la 0.11.0 et demande si l'invitation à créer un compte suffit, partie le 7 décembre ([dev/test-kit/README.md](dev/test-kit/README.md), "Tranché", 4). Les deux collègues qui ont l'accès apprennent avec cet envoi que le site s'ouvre sans VPN.
-- Les changements que l'OSR a demandés le 7 décembre, à faire dans l'administration de la VM : 63 chroniques à fermer, une à ouvrir, une à supprimer, un type de paramètre à créer. La liste, avec le lien de chaque chronique, est hors du dépôt (`dev/local/test-tracking.md`, 7 décembre), avec deux questions à poser à l'OSR avant de toucher à autre chose.
+- Les changements que l'OSR a demandés le 7 décembre, à faire dans l'administration de la VM : 63 chroniques à fermer, une à ouvrir, une à supprimer, un type de paramètre à créer. La liste, avec le lien de chaque chronique, est hors du dépôt (`dev/local/test-tracking.md`, 7 décembre). Lou les fait une fois que Fabien Thollet et Emma Lootgieter ont répondu à leurs deux questions (envoyées le 7 décembre), pour ne pas les faire deux fois.
 - Sur la VM : installer chaque version (`sudo make vm-update V=…`, puis ce qu'elle demande : `dev/deploy/README.md`, "Installer une nouvelle version") ; mesurer les exports (`dev/deploy/README.md`, "Mesurer les exports"), supprimer la sauvegarde de la fusion avortée du 23 novembre (`/var/backups/bdoh-kept/prod-avant-fusion-othu-2026-11-23-2358.dump`).
 - Le site ouvert sans VPN, avec son certificat, et `SYMFONY_TRUSTED_HOSTS` réduit au nom (26 novembre) : reste l'accueil vu depuis un téléphone en 4G ([dev/plans/2026-10-26_deployment.md](dev/plans/2026-10-26_deployment.md), Suivi). Les autres réglages de la VM : même plan, "La machine" et "Après".
 - Les essais à l'œil sur la VM : [dev/test-kit/lou-checklist.md](dev/test-kit/lou-checklist.md).
