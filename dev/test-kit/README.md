@@ -19,7 +19,7 @@ make test-kit ARGS="--site https://bdoh.inrae.fr --deadline 'mardi 15 décembre'
 1. L'objet : "BDOH rouvre, ce qu'il me faut pour {observatoire}", sans durée, qu'on ne maîtrise pas (sans deux-points dans le texte, Lou, 23 novembre).
 2. La date limite : deux semaines après l'envoi du 1er décembre (Lou, 16 et 19 novembre, d'abord le 30 novembre ; une semaine le 10 novembre) ; elle s'allonge si des problèmes sérieux apparaissent.
 3. Les destinataires : les gestionnaires de l'observatoire et de ses sites, son contact, le responsable et les gestionnaires de données Theia (ce que tire `contacts.py`). Lou relit la liste avant d'envoyer.
-4. Sans réponse : une relance, puis `estvisible` fait foi, et c'est noté au suivi ; la Licence Ouverte s'applique alors sans validation explicite. Le message ne le dit plus (Lou, 19 novembre, "trop violent") : la relance se fait sans l'annoncer, et on avise si elle reste sans réponse.
+4. Sans réponse : une relance, puis `estvisible` fait foi, et c'est noté au suivi ; la Licence Ouverte s'applique alors sans validation explicite. Le message ne le dit plus (Lou, 19 novembre, "trop violent") : la relance se fait sans l'annoncer, et on avise si elle reste sans réponse. La relance (Lou, 7 décembre) : un seul message à tous les destinataires, qui nomme les observatoires sans réponse, puis ceux qui ont écrit sans rendre le tableau ni valider, et dit ce que la dernière version a changé. Il demande, en une phrase, si l'invitation à créer un compte suffit à en montrer l'intérêt sans rendre le site volontairement contraignant. Il est écrit dans `../bdoh_reference/test-kit/`, hors du dépôt, puisqu'il dit qui n'a pas répondu.
 
 ## Le message
 
