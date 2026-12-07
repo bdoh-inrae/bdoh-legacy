@@ -6,7 +6,7 @@ Code de référence : commit `523cf8e32` de l'ancien dépôt (version 5.0.3, fé
 
 ## En cours
 
-La réouverture de BDOH, mi-décembre, après un pré-essai par deux gestionnaires et deux semaines d'essais par tous et toutes ; les essais deviennent la production s'ils passent. Le calendrier, chaque point, ce qui est décidé et son avancée : [dev/plans/2026-11-16_reopening.md](dev/plans/2026-11-16_reopening.md). La VM, réinstallée le 24 novembre, est ouverte à Internet depuis le 26, derrière le mot de passe des essais, avec son certificat et Anubis devant BDOH ; sa version et ce qui y reste à faire : [dev/plans/2026-10-26_deployment.md](dev/plans/2026-10-26_deployment.md), Suivi. Ce qui est fait, version par version : `CHANGELOG.md`.
+La réouverture de BDOH, le lundi 14 décembre au soir ou le mardi 15 (Lou, 7 décembre), après un pré-essai par deux gestionnaires et deux semaines d'essais par tous et toutes ; les essais deviennent la production s'ils passent. Le calendrier, chaque point, ce qui est décidé et son avancée : [dev/plans/2026-11-16_reopening.md](dev/plans/2026-11-16_reopening.md). La VM, réinstallée le 24 novembre, est ouverte à Internet depuis le 26, derrière le mot de passe des essais, avec son certificat et Anubis devant BDOH ; sa version et ce qui y reste à faire : [dev/plans/2026-10-26_deployment.md](dev/plans/2026-10-26_deployment.md), Suivi. Ce qui est fait, version par version : `CHANGELOG.md`.
 
 ## À faire
 
