@@ -209,6 +209,9 @@ SAME_NAME_REFUSED = ("+T Ce barème est déjà dans l'observatoire, importé le 
 # La ligne de la copie que l'ancien a importée, dans l'état final : la première courbe de bareme_cases, telle quelle
 SAME_NAME_COPY = RX(r'-\{"id": \d+, "nom": "Courbe essai", "valeurs": \[\[0, 0, \d+, null, null\], \[1, 1000, \d+, null, null\], '
                     r'\[2, 2500\.5, \d+, null, null\], \[3\.5, 4000, \d+, null, null\]\], "commentaire": "Essai", .*\}')
+# Ce qu'un moteur de recherche, un aperçu de partage et un téléphone lisent d'une page (Lou, 2026-12-07) : ses balises meta,
+# que les lignes des pages ne lisent pas (compare.py, meta_checks), et leurs textes, dans /translations/messages.js
+META = 'Description des pages et aperçus de partage'
 SAME_NAME_HISTORY = RX(r'-\{.*"name": "Courbe essai", .*"dtype": "baremesImport", .*Unités : de .+ vers .+\\n4 valeurs.*\}')
 
 # L'astuce de saisie des dates, qui passe de la page à la bulle des champs (2026-11-12)
@@ -851,6 +854,12 @@ RULES = [
     Rule('pages', rf'{ROLE} /translations/messages\.js', PRIVACY, lines=(
         translation(r'\+', 'security.utilisateur.create.info.personalData'),
         translation('[-+]', 'security.utilisateur.newMailUtilisateur.body.step3'))),
+    Rule('pages', rf'{ROLE} /translations/messages\.js', META, lines=(translation(r'\+', '''meta.portal
+        meta.station(%observatoire%,%station%,%parametres%) | meta.stationEmpty(%observatoire%,%station%)
+        meta.chronique(%observatoire%,%station%,%chronique%) | meta.unit(%unite%) | meta.year(%year%)
+        meta.years(%first%,%last%)'''),)),
+    Rule('pages', rf'{ROLE} /translations/messages\.js', SAME_NAME, lines=(translation(r'\+', '''transformation.bareme.import.sameName.found
+        transformation.bareme.import.sameName.item(%date%,%entree%,%sortie%,%points%) | transformation.bareme.import.sameName.added'''),)),
     Rule('pages', rf'{ROLE} {OBS}/user/edit', LINK, lines=EDIT_ACCOUNT),
     replaced('pages', rf'{ROLE} {OBS}/resetting/(?:request|check-email)', LINK, 301,
              RX(rf'\+redirection {OBS}/login'), RX(rf'\+T Redirecting to {OBS}/login\.?'), RX(rf'\+A {OBS}/login')),

@@ -79,6 +79,8 @@ class BdohExtension extends AbstractExtension
             'currentObservatoire' => new TwigFunction('currentObservatoire', [$this->manager, 'getCurrent']),
             'allObservatoires'    => new TwigFunction('allObservatoires', [$this, 'getAllObservatoires']),
             'hasReservedChroniques' => new TwigFunction('hasReservedChroniques', [$this, 'hasReservedChroniques']),
+            // La couleur des liens de l'observatoire courant, ou de BDOH, pour la barre d'un navigateur de téléphone
+            'themeColor'          => new TwigFunction('themeColor', fn () => CssManager::palette((string) $this->manager->getCurrent()?->getCouleurPrimaire())['inkColor']),
         ];
     }
 

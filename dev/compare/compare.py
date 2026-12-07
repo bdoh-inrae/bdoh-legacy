@@ -994,6 +994,7 @@ def run_pages(args):
         terms_checks(new, slug, report)
         help_legal_checks(args.base, new, slug, report)
         reserved_checks(args.base, new, slug, report)
+        meta_checks(args.base, new, slug, report)
         managers_checks(args.base, old, new, report)
         citations_checks(args.base, new, slug, report)
         overview_checks(args.base, new, report)
@@ -1230,6 +1231,59 @@ def reserved_checks(base, side, slug, report):
     report.add('nouveau seul : chroniques réservées, liste d’une station', ['conforme'], (tips or ['conforme']) if hidden else [NO_CASE])
     report.add('nouveau seul : chroniques réservées, page de refus et menu', ['conforme'], (refusals or ['conforme']) if hidden else [NO_CASE])
 
+
+META = re.compile(r'<meta (?:name|property)="([\w:-]+)" content="([^"]*)">')
+META_WORDS = {'fr': ('La Base de Données des Observatoires en Hydrologie', 'station', 'de {} à {}', 'en {}', 'sur BDOH.'),
+              'en': ('The Hydrology Observatory Database', 'station', 'from {} to {}', 'in {}', 'on BDOH.')}
+
+
+def meta_checks(base, side, slug, report):
+    """Ce qu'un moteur de recherche, un aperçu de partage et un téléphone lisent d'une page, que seul le nouveau donne
+    (Lou, 2026-12-07 ; dev/differences.md, « Description des pages et aperçus de partage »), et que les lignes des
+    pages ne lisent pas : sur le portail, l'accueil d'un observatoire, une station, une chronique visible et un jeu de
+    données, en français et en anglais, la largeur de l'écran, une description qui dit la page, ses balises Open Graph
+    (la même description, l'adresse de la page, la langue) et la couleur du thème."""
+    problems = []
+    station = query(base, f"""SELECT s.code, s.nom FROM station s JOIN stations_sites ss ON ss.station_id = s.id
+                               JOIN siteexperimental se ON se.id = ss.site_id JOIN observatoire o ON o.id = se.observatoire_id
+                              WHERE o.slug = '{slug}' ORDER BY s.id LIMIT 1""")
+    series = query(base, f"""SELECT c.station, s.nom, c.code, extract(year FROM ch.datedebutmesures)::int,
+                                    extract(year FROM ch.datefinmesures)::int
+                               FROM ({CHRONIQUES}) c JOIN chronique ch ON ch.id = c.id JOIN station s ON s.id = ch.station_id
+                              WHERE c.slug = '{slug}' AND c.estvisible AND ch.datedebutmesures IS NOT NULL ORDER BY c.id LIMIT 1""")
+    dataset = query(base, f"""SELECT d.uuid FROM dataset d JOIN observatoire o ON o.id = d.observatoire_id
+                               WHERE o.slug = '{slug}' ORDER BY d.id LIMIT 1""")
+    for language, (portal, at, years, year, ending) in META_WORDS.items():
+        guest = Client(side, None, slug)
+        if language == 'en':
+            guest.get('/select_lang/en')
+        pages = {'/': [portal], f'/{slug}/': []}
+        if station:
+            pages[f'/{slug}/station/{station[0][0]}'] = [f'{at} {station[0][1]}']
+        if series:
+            code, name, chronique, first, last = series[0]
+            pages[f'/{slug}/{code}/{chronique}'] = [f'{at} {name}.', years.format(first, last) if first != last else year.format(first), ending]
+        if dataset:
+            pages[f'/{slug}/dataset/{dataset[0][0]}'] = []
+        for path, words in pages.items():
+            status, _, body = guest.get(path)
+            if status != 200:
+                problems.append(f'{language} {path} : statut {status}')
+                continue
+            tags = {name: html.unescape(value) for name, value in META.findall(body.decode('utf-8', 'replace'))}
+            description = tags.get('description', '')
+            wanted = {'viewport': 'width=device-width, initial-scale=1', 'og:description': description,
+                      'og:url': f'{side.url}{path}', 'og:locale': 'en_GB' if language == 'en' else 'fr_FR', 'og:site_name': 'BDOH'}
+            problems += [f'{language} {path} : {name} vaut « {tags.get(name)} », attendu « {value} »'
+                         for name, value in wanted.items() if tags.get(name) != value]
+            if not description.strip() or len(description) > 240:
+                problems.append(f'{language} {path} : description vide ou trop longue ({len(description)} caractères)')
+            problems += [f'{language} {path} : « {w} » absent de la description' for w in words if w not in description]
+            if not tags.get('og:title', '').strip():
+                problems.append(f'{language} {path} : og:title vide')
+            if not re.fullmatch(r'#[0-9a-f]{6}', tags.get('theme-color', '')):
+                problems.append(f'{language} {path} : theme-color « {tags.get("theme-color")} »')
+    report.add('nouveau seul : description des pages et aperçus de partage', ['conforme'], problems or ['conforme'])
 
 def help_legal_checks(base, side, slug, report):
     """L'aide et les mentions légales, deux pages pour tout BDOH que seul le nouveau a (Lou, 2026-11-16 ;

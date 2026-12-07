@@ -87,6 +87,13 @@
     {{ app_macros.pageTitle(('dataset'|trans)~' '~('open_quote'|trans)~dataset.titre~('close_quote'|trans)) }}
 {% endblock %}
 
+{#- La description de la page (layout.html.twig) : le début de celle du jeu de données, à défaut son titre #}
+{% block description -%}
+    {%- set english = app.session.get('_locale')|slice(0, 2) == 'en' -%}
+    {{- (english ? dataset.descriptionEn|default(dataset.description) : dataset.description)|excerpt(200)
+        |default(english ? dataset.titreEn|default(dataset.titre) : dataset.titre) -}}
+{%- endblock %}
+
 {% block main %}
     <div id="consult-dataset">
 

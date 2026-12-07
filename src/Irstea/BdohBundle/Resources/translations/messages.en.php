@@ -222,4 +222,15 @@ $map = [
     'overview.hint'       => 'Drag the window of the band, or its edges · Ctrl + wheel on the chart: zoom · double-click: back to the initial zoom',
 ];
 
-return array_merge($errors, $observatoire, $dates, $various, $legal, $map);
+$meta = [
+    // The description of a page, for search engines and link previews (Lou, 2026-12-07)
+    'meta.portal'                                          => 'The Hydrology Observatory Database provides as open data the measurements of long-term observatories run by INRAE and its partners: rainfall, river flows, groundwater, sediments, water quality.',
+    'meta.station(%observatoire%,%station%,%parametres%)'  => '%observatoire%, station %station%. Its time series on BDOH: %parametres%.',
+    'meta.stationEmpty(%observatoire%,%station%)'          => '%observatoire%, station %station%, on BDOH.',
+    'meta.chronique(%observatoire%,%station%,%chronique%)' => '%observatoire%, station %station%. %chronique%, on BDOH.',
+    'meta.unit(%unite%)'                                   => 'in %unite%',
+    'meta.year(%year%)'                                    => 'in %year%',
+    'meta.years(%first%,%last%)'                           => 'from %first% to %last%',
+];
+
+return array_merge($errors, $observatoire, $dates, $various, $legal, $map, $meta);

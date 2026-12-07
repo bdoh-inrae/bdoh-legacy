@@ -39,6 +39,24 @@
     {{ pageTitle(('Chronique'|trans)~' '~('open_quote'|trans)~chronique~('close_quote'|trans)) }}
 {% endblock %}
 
+{#- La description de la page (layout.html.twig) : l'observatoire, la station, puis la chronique, son unité et ses années,
+ # coupés à la fin d'un mot avant 230 caractères #}
+{% block description -%}
+    {%- set english = app.session.get('_locale')|slice(0, 2) == 'en' -%}
+    {%- set parts = [english ? chronique.libelleEn|default(chronique.libelle) : chronique.libelle] -%}
+    {%- if chronique.unite -%}
+        {%- set parts = parts|merge(['meta.unit(%unite%)'|trans({'%unite%': english ? chronique.unite.libelleEn|default(chronique.unite.libelle) : chronique.unite.libelle})]) -%}
+    {%- endif -%}
+    {%- if chronique.dateDebutMesures and chronique.dateFinMesures -%}
+        {%- set first = chronique.dateDebutMesures|date('Y') -%}
+        {%- set last = chronique.dateFinMesures|date('Y') -%}
+        {%- set parts = parts|merge([first == last ? 'meta.year(%year%)'|trans({'%year%': first})
+            : 'meta.years(%first%,%last%)'|trans({'%first%': first, '%last%': last})]) -%}
+    {%- endif -%}
+    {{- 'meta.chronique(%observatoire%,%station%,%chronique%)'|trans({'%observatoire%': currentObservatoire(),
+        '%station%': chronique.station.nom, '%chronique%': parts|filter(p => p)|join(', ')})|excerpt(230) -}}
+{%- endblock %}
+
 {% block breadcrumb %}
     <ul class="breadcrumb">
         {% from 'macros.html.twig' import breadcrumbRoot %}{{ breadcrumbRoot() }}

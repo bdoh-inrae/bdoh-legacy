@@ -4,6 +4,14 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 
 ## Non publié
 
+### Ajouté
+
+- Chaque page dit ce qu'elle est aux moteurs de recherche et aux aperçus d'un lien partagé : une description (BDOH sur le portail, la présentation d'un observatoire sur son accueil, l'observatoire, la commune et les paramètres d'une station, le libellé, l'unité et les années de mesures d'une chronique, la description d'un jeu de données), les balises Open Graph, et la couleur de l'observatoire pour la barre des navigateurs de téléphone.
+
+### Corrigé
+
+- Sur un téléphone, les pages s'affichent à la largeur de l'écran, et l'en-tête se replie sous son bouton de menu, comme prévu depuis la 0.9.1. Sans la balise qui le demande, le téléphone les rendait sur 980 pixels, réduites. Un tableau plus large que l'écran défile dans son cadre.
+
 ### Modifié
 
 - À l'import d'un barème, la copie exacte d'un barème de l'observatoire (même nom, mêmes unités, mêmes valeurs) est refusée, avec la date de son import. Un nom déjà pris par un barème aux autres valeurs ou aux autres unités se signale à l'étape de validation, et l'import reste possible, pour réimporter une version corrigée sous son nom. Les barèmes déjà en base ne changent pas.

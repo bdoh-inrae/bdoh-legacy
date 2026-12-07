@@ -84,6 +84,18 @@
     {{ app_macros.pageTitle(('Station'|trans)~' '~('open_quote'|trans)~station.nom~('close_quote'|trans)) }}
 {% endblock %}
 
+{#- La description de la page (layout.html.twig) : l'observatoire, la station et sa commune, ses paramètres, coupés
+ # à la fin d'un mot avant 230 caractères #}
+{% block description -%}
+    {%- set label = station.nom ~ (station.commune ? ' (' ~ station.commune ~ ')' : '') -%}
+    {%- if chroniquesByParam is empty -%}
+        {{- 'meta.stationEmpty(%observatoire%,%station%)'|trans({'%observatoire%': currentObservatoire(), '%station%': label}) -}}
+    {%- else -%}
+        {{- 'meta.station(%observatoire%,%station%,%parametres%)'|trans({'%observatoire%': currentObservatoire(), '%station%': label,
+            '%parametres%': chroniquesByParam|keys|join(', ')})|excerpt(230) -}}
+    {%- endif -%}
+{%- endblock %}
+
 {% block main %}
     <div id="consult-station">
 

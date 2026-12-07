@@ -249,6 +249,11 @@ h1, .sonata-bc h1 {
         max-width: none;
         white-space: normal;
     }
+    // Un tableau plus large que l'écran (les taux de remplissage d'une chronique, les résultats d'une recherche) défile
+    // dans son cadre, et la page garde la largeur de l'écran (2026-12-08)
+    .dataTables_wrapper {
+        overflow-x: auto;
+    }
 }
 
 // « BDOH » à la place d'un logo (2026-11-12, Lou) : en Inter, au plus gras (900, la limite d'Inter), à la hauteur des

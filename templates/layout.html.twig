@@ -8,6 +8,30 @@
     {% endblock %}
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}"/>
     <title>{% block title %}{{ pageTitle() }}{% endblock title %}</title>
+    {# Ce qu'un moteur de recherche, un aperçu de partage et un téléphone montrent de la page (Lou, 2026-12-07 ;
+     # dev/differences.md, « Description des pages et aperçus de partage ») : la largeur de l'écran, sans laquelle un
+     # téléphone rend la page sur 980 pixels et ne replie pas l'en-tête ; la description de la page, que les pages de
+     # consultation donnent (bloc description), à défaut celle de l'observatoire, ou de BDOH ; les balises Open Graph ;
+     # la couleur du thème, celle des liens de l'observatoire. Le bloc rend un texte échappé, que block() reprend tel quel. #}
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="
+        {%- block description -%}
+            {%- set observatoire = currentObservatoire() -%}
+            {%- set english = app.session.get('_locale')|slice(0, 2) == 'en' -%}
+            {%- if observatoire -%}
+                {{- (english ? observatoire.descriptionEn|default(observatoire.description) : observatoire.description)|excerpt(200)|default('meta.portal'|trans) -}}
+            {%- else -%}
+                {{- 'meta.portal'|trans -}}
+            {%- endif -%}
+        {%- endblock description -%}
+    ">
+    <meta name="theme-color" content="{{ themeColor() }}">
+    <meta property="og:site_name" content="BDOH">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="{{ block('title')|trim }}">
+    <meta property="og:description" content="{{ block('description') }}">
+    <meta property="og:url" content="{{ app.request.schemeAndHttpHost ~ app.request.baseUrl ~ app.request.pathInfo }}">
+    <meta property="og:locale" content="{{ app.session.get('_locale')|slice(0, 2) == 'en' ? 'en_GB' : 'fr_FR' }}">
 
     {#-- Common stylesheets #}
     <link rel="stylesheet" href="{{ asset('assets/bdoh.css') }}" />

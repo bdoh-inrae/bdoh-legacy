@@ -220,4 +220,15 @@ $map = [
     'overview.hint'       => 'Glisser la fenêtre de la bande, ou tirer ses bords · Ctrl + molette sur le graphique : zoomer · double-clic : revenir au zoom initial',
 ];
 
-return array_merge($errors, $observatoire, $dates, $various, $legal, $map);
+$meta = [
+    // La description d'une page, pour les moteurs de recherche et les aperçus de partage (Lou, 2026-12-07)
+    'meta.portal'                                          => "La Base de Données des Observatoires en Hydrologie diffuse en données ouvertes les mesures d'observatoires de long terme d'INRAE et de ses partenaires : pluie, débits, nappes, sédiments, qualité de l'eau.",
+    'meta.station(%observatoire%,%station%,%parametres%)'  => '%observatoire%, station %station%. Ses chroniques de mesures sur BDOH : %parametres%.',
+    'meta.stationEmpty(%observatoire%,%station%)'          => '%observatoire%, station %station%, sur BDOH.',
+    'meta.chronique(%observatoire%,%station%,%chronique%)' => '%observatoire%, station %station%. %chronique%, sur BDOH.',
+    'meta.unit(%unite%)'                                   => 'en %unite%',
+    'meta.year(%year%)'                                    => 'en %year%',
+    'meta.years(%first%,%last%)'                           => 'de %first% à %last%',
+];
+
+return array_merge($errors, $observatoire, $dates, $various, $legal, $map, $meta);
