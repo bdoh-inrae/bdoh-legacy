@@ -183,6 +183,23 @@ Revu par Lou le 19 novembre, sur les captures de `../bdoh_reference/browser/reop
 - Le kit des essais (`dev/test-kit/messages/message.txt`) : la visio, deux semaines à partir du 1er décembre, et un court paragraphe sur l'ouverture (la loi, ce qui ne change pas, la case « visible » qui reste aux gestionnaires, les chroniques réservées à l'observatoire) ; les photographies à vérifier ; la date limite. À relire par Lou. Avant l'envoi du 1er décembre : le point zéro de la base et la restauration éprouvée à part ([2026-11-16_before-kit.md](2026-11-16_before-kit.md), « Les données après les essais »), puis `make test-kit` avec `--site https://bdoh.inrae.fr` et la date limite.
 - **Écrits avec Lou le 19 novembre** : le message des essais et le mot du pré-essai (`dev/test-kit/messages/pre-test.txt`), avec la façon d'écrire aux gestionnaires (`dev/test-kit/README.md`, « Le message » et « Le pré-essai »). Pas de texte de loi ni de renvoi à la visio, qui a lieu avant les essais : l'ouverture en une phrase (politique de science ouverte d'INRAE, des choses plus simples pour tous), une porte ouverte aux questions ; les photographies se demandent (« dites-moi si ça vous va »). Revu encore avec Lou : sans détail qu'ils verront d'eux-mêmes (l'aide au "?", l'onglet des gestionnaires), sans point-virgule au milieu d'une phrase, sans formule qui insiste ("on en parle") ; plus de VPN, le site sera ouvert à Internet pour l'envoi, derrière le mot de passe d'accès, ce qui demande avant le 1er décembre le port ouvert et les trois défauts du JavaScript corrigés (point 9). Reste pour la session de code : dans `kit.py`, "fermée" reste le mot (Lou, 19 novembre au soir, qui revient sur "cachée") : "Si oui, on la ferme" et "2 fermées" restent, et les deux endroits qui disent "cachées" passent à "fermées" (`counts_sentence` quand tout est fermé, la note d'Arc-Isère dans `SPECIAL`) ; la phrase "Sans réponse après une relance, elles s'ouvrent telles quelles." part (Lou : trop violent ; la relance se fait sans l'annoncer) ; et ses textes (`SPECIAL`, `counts_sentence`) passent aux guillemets droits, comme le message (Lou, 19 novembre : son clavier tape des guillemets droits).
 
+- **Le message de fin des essais dit ce qui a été corrigé** (Lou, 11 décembre), et d'où venait chaque défaut : du portage, fait avec Claude, ou de l'ancien BDOH. Relevé au 11 décembre (`dev/local/test-tracking.md`, `CHANGELOG.md`), à compléter jusqu'à la version de la réouverture :
+  - les barèmes techniques en double dans la page des transformations (OSR) : la fusion d'OTHU, portage. Corrigé par la 0.10.3
+  - un barème importé qui n'apparaît pas pour une chronique : la page ne propose un barème qu'à l'unité de la chronique, sans le dire, comme l'ancien. La 0.10.3 le dit
+  - le graphique vide ou figé, "this._disposables is null" (OTHU) : un défaut de l'ancien, rendu bien plus fréquent par la bande et l'affichage dès l'ouverture, du portage. Corrigé par la 0.10.4
+  - la recherche de l'OSR lente : un script du portage. Corrigé par la 0.10.5
+  - "les cochés" sur la page des favoris (Yzeron) : un texte du portage. Corrigé par la 0.9.6
+  - une ligne de la recherche qui ne s'ouvre pas dans un nouvel onglet (OSR) : les lignes cliquables du portage. Corrigé avant la réouverture
+  - les pages rendues en réduit sur un téléphone : une balise oubliée par le portage (relevé par nous). Corrigé avant la réouverture
+  - le calendrier d'un champ de date vide (OSR) : portage. Avant la réouverture
+  - l'icône d'Irstea dans l'onglet (OSR) : l'ancien. Avant la réouverture
+  - deux barèmes du même nom acceptés à l'import (OSR) : l'ancien. Une copie exacte refusée, un nom déjà pris signalé, avant la réouverture
+  - un observatoire renommé qui change d'adresse (Draix) : l'ancien. Avant la réouverture
+  - le logo d'INRAE deux fois chez Draix : la migration des logos du portage. Avant la réouverture
+  - deux stations au même point, une seule sur la carte (OTHU, Oracle) : la carte du portage. Avant la réouverture
+  - un gestionnaire qui ne peut supprimer aucun partenaire (Oracle) : l'ancien. Avant la réouverture
+  - une unité au libellé anglais déjà pris, refusée sans dire pourquoi (relevé en cherchant un échec de l'OSR) : l'ancien. Avant la réouverture
+
 ### 9. Ce que demande la réouverture, mi-décembre
 
 - Le port 443 ouvert à Internet, la nouvelle adresse IP de la VM et le certificat (Lou, avec l'infra ; `dev/plans/2026-10-26_deployment.md`, Suivi du 16 novembre).
