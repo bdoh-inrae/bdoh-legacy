@@ -13,7 +13,7 @@
         "doctrine/doctrine-bundle": "^3.3.2",
         "doctrine/doctrine-migrations-bundle": "^4.0.1",
         "doctrine/orm": "^3.7.5",
-        "guzzlehttp/guzzle": "^7.9",
+        "guzzlehttp/guzzle": "^7.18",
         "opis/json-schema": "^1.1",
         "sonata-project/admin-bundle": "^4.43",
         "sonata-project/doctrine-orm-admin-bundle": "^4.21",

@@ -18,6 +18,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 - À l'import d'un barème, la copie exacte d'un barème de l'observatoire (même nom, mêmes unités, mêmes valeurs) est refusée, avec la date de son import. Un nom déjà pris par un barème aux autres valeurs ou aux autres unités se signale à l'étape de validation, et l'import reste possible, pour réimporter une version corrigée sous son nom. Les barèmes déjà en base ne changent pas.
 - Dans la liste des chroniques d'une station ou d'un jeu de données, "Réservée aux membres de l'observatoire" passe à gauche du cadenas, un peu plus grand et d'un gris plus foncé, plus lisible.
 
+### Sécurité
+
+- Guzzle 7.18.0, contre cinq avis du 7 décembre, qui font échouer les contrôles de GitHub (`composer audit`) depuis le 10. BDOH s'en sert pour deux appels sortants, vers des adresses qu'il connaît : les citations des DOI (doi.org) et l'envoi des fiches à Theia.
+
 ## 0.11.0 - 2026-12-03
 
 L'invitation à créer un compte, dans une fenêtre d'export et une page d'attente remises en forme.
