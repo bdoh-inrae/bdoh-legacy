@@ -5730,6 +5730,25 @@ def run_admin(args):
                                   else [f'chemins : {[path for path, _ in twins]}, fichiers gardés : {kept}'])
             else:
                 results[label] = [NO_CASE]  # un seul observatoire pour ce compte (OTHU)
+            # Un gestionnaire supprime un partenaire de son observatoire qui ne produit aucune chronique et ne porte
+            # aucune personne Theia, pas un autre (BdohRightVoter::canDelete ; retour d'Oracle, 10 décembre 2026)
+            label = 'nouveau seul : partenaire supprimé par un gestionnaire, s’il ne sert à rien'
+            unused = """NOT EXISTS (SELECT 1 FROM chronique c WHERE c.producteur_id = p.id)
+                        AND NOT EXISTS (SELECT 1 FROM personnetheia t WHERE t.partenaire_id = p.id)"""
+            pick = lambda condition: query(base, f"""SELECT o.slug, p.id, u.email FROM partenaire p
+                JOIN observatoire o ON o.id = p.observatoire_id JOIN role r ON r.observatoire_id = o.id AND r.valeur = 'gestionnaire'
+                JOIN utilisateur u ON u.id = r.utilisateur_id
+                WHERE u.roleadmin IS NULL AND (u.finacces IS NULL OR u.finacces > now()) AND {condition}
+                ORDER BY o.id, p.id, u.id LIMIT 1""", NEW_SERVER)
+            free, busy = pick(unused), pick(f'NOT ({unused})')
+            exists = lambda pid: query(base, f'SELECT count(*) FROM partenaire WHERE id = {pid}', NEW_SERVER)[0][0] == '1'
+            if free and busy:
+                for pslug, pid, manager in (busy[0], free[0]):
+                    send(f'/{pslug}/admin/partenaire/{pid}/delete', f'/partenaire/{pid}/delete', {}, 'btn_delete', who=manager)
+                kept, gone = exists(busy[0][1]), not exists(free[0][1])
+                results[label] = ['conforme'] if kept and gone else [f'partenaire utile gardé : {kept}, inutile supprimé : {gone}']
+            else:
+                results[label] = [NO_CASE]
         label = 'nouveau seul : chronique cachée, page et mesures refusées sans compte'
         rows = query(base, f"""SELECT c.id, c.slug, c.station, c.code FROM ({CHRONIQUES}) c
                                  WHERE NOT c.estvisible ORDER BY c.id LIMIT 1""", NEW_SERVER)
