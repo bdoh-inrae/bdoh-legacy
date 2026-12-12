@@ -10,6 +10,11 @@
 
         <h1>{{ 'security.login_form.title' | trans }}</h1>
 
+        {#- Un observatoire masqué à qui n'en est pas membre (Security/HiddenObservatoires.php) #}
+        {% if observatoireHidden(currentObservatoire()) %}
+            <div class="alert alert-info">{{ 'security.login_form.hiddenObservatoire'|trans }}</div>
+        {% endif %}
+
         {% if error %}
             <div class="alert alert-danger">
                 {{ error.messageKey|trans(error.messageData, 'security') }}
@@ -20,6 +25,9 @@
             <p>{{ 'security.login_form.info'|trans }}</p>
             <form action="{{ path(accountRoute('login_send')) }}" method="post">
                 <input type="hidden" name="_csrf_token" value="{{ csrf_token('login_link') }}"/>
+                {%- if target %}
+                <input type="hidden" name="_target_path" value="{{ target }}"/>
+                {%- endif %}
 
                 <!-- Username -->
                 <div class="form-group">
@@ -29,12 +37,13 @@
 
                 <div style="display:flex;">
                     <div>{{ submit('security.login_form.connectTo'|trans, 'btn btn-success') }}</div>
-                    <div style="margin-left:15px;">{{ cancelForm(accountRoute('home')) }}</div>
+                    {#- Annuler ramène à la page où l'on était #}
+                    <div style="margin-left:15px;"><a class="btn btn-danger" href="{{ target ?: path(accountRoute('home')) }}">{{ 'cancel'|trans }}</a></div>
                 </div>
             </form>
         </div>
 
-        <p>{{ 'security.login_form.noAccount'|trans }} <a href="{{ path(accountRoute('new')) }}">{{ 'security.login_form.createAccount'|trans }}</a></p>
+        <p>{{ 'security.login_form.noAccount'|trans }} <a href="{{ path(accountRoute('new'), target ? {_target_path: target} : {}) }}">{{ 'security.login_form.createAccount'|trans }}</a></p>
 
     </div>
 {% endblock main %}

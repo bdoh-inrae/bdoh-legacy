@@ -42,17 +42,7 @@
     <div class="export-page">
         <div class="export-card" id="export-card" data-state="{{ state }}" aria-live="polite">
             <h2>{{ 'measure.export.status.card'|trans }}</h2>
-            <p class="export-what">
-                {%- if single %}
-                <b>{{ single.station.code }} / {{ single.code }}</b>, {{ (app.request.locale[:2] == 'en' and single.parametre.nomEn) ? single.parametre.nomEn : single.parametre.nom }}, {{ single.observatoire.nom }}
-                {%- elseif chroniques %}
-                <b>{{ 'measure.export.status.chroniques'|trans({'%count%': chroniques|length}) }}</b>, {{ (chroniques|first).observatoire.nom }}
-                {%- endif %}
-                <br><span class="text-muted">
-                    {%- if begin and end %}{{ 'measure.export.status.period'|trans({'%begin%': begin|date('d/m/Y H:i', 'UTC'), '%end%': end|date('d/m/Y H:i', 'UTC')}) }} (UTC{{ timezone }}) · {% endif -%}
-                    {{ ('export.' ~ format)|trans }} · {{ ('historique.exportTypes.' ~ type)|trans|lower }}{% if step %}, {{ step }}{% endif -%}
-                </span>
-            </p>
+            {{- include('@IrsteaBdohConsult/Export/_what.html.twig') }}
 
             {%- if state in ['waiting', 'running', 'finished'] %}
             {%- set reached = {'waiting': 1, 'running': 1, 'finished': 3}[state] %}
@@ -121,15 +111,15 @@
                 <div data-signup-closed{% if withAccount %} hidden{% endif %}>
                     {{ include('@IrsteaBdohConsult/Export/_benefits.html.twig') }}
                     <p class="export-invite-actions">
-                        <a class="btn btn-primary" href="{{ path(accountRoute('new')) }}" data-signup-open>{{ 'measure.export.invite.create'|trans }}</a>
-                        <span>{{ 'measure.export.invite.login'|trans({'%login%': path(accountRoute('login'))})|raw }}</span>
+                        <a class="btn btn-primary" href="{{ accountPath('new') }}" data-signup-open>{{ 'measure.export.invite.create'|trans }}</a>
+                        <span>{{ 'measure.export.invite.login'|trans({'%login%': accountPath('login')})|raw }}</span>
                     </p>
                 </div>
                 <div data-signup-form{% if not withAccount %} hidden{% endif %}>
                     {{ include('@IrsteaBdohSecurity/Utilisateur/_signup-form.html.twig', {form: signupForm, submitLabel: 'measure.export.invite.submit'|trans}) }}
                 </div>
             </div>
-            <p class="export-invite-login" data-signup-form{% if not withAccount %} hidden{% endif %}>{{ 'measure.export.invite.login'|trans({'%login%': path(accountRoute('login'))})|raw }}</p>
+            <p class="export-invite-login" data-signup-form{% if not withAccount %} hidden{% endif %}>{{ 'measure.export.invite.login'|trans({'%login%': accountPath('login')})|raw }}</p>
         </div>
         {%- endif %}
     </div>

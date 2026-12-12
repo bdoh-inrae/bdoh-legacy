@@ -77,6 +77,15 @@ HELP
         'accountFull'  => 'Avec un compte, le lien de l\'export arrive par e-mail, et vos chroniques se gardent en favoris, rangées par étiquettes, pour les exporter d\'un coup : <a href="%register%">créer un compte</a> ou <a href="%login%">se connecter</a>.',
         // L'invitation à créer un compte, dans la fenêtre d'export et sur la page d'attente, sans chiffre d'usage
         // (Lou, 2026-12-03 ; dev/plans/2026-12-03_account-invitation.md)
+        'signup'       => [
+            'title'          => 'Créer un compte',
+            'step1'          => 'Votre compte',
+            'step2'          => 'Votre export',
+            'formTitle'      => 'Votre compte',
+            'submit'         => 'Créer mon compte et continuer',
+            'withoutAccount' => 'Continuer sans compte',
+            'preparing'      => "L'export se prépare pendant que vous créez votre compte. Vous le retrouvez à l'étape suivante, et son lien arrive aussi par e-mail.",
+        ],
         'invite'       => [
             'question'        => 'Exporter avec un compte ?',
             'title'           => 'Créer un compte ?',
@@ -87,7 +96,7 @@ HELP
             'volume'          => 'Des exports dix fois plus gros',
             'create'          => 'Créer un compte',
             'login'           => 'Déjà un compte ? <a href="%login%">Se connecter</a>',
-            'exportAndCreate' => 'Exporter et créer un compte',
+            'createAndExport' => 'Créer un compte et exporter',
             'formTitle'       => "Votre compte, pendant que l'export se prépare",
             'formTitleDone'   => 'Créer votre compte',
             'submit'          => 'Créer mon compte',

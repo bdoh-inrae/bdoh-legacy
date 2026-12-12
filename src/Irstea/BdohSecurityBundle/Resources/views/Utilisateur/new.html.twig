@@ -26,9 +26,9 @@
             <div class="export-side">
                 <div class="export-invite">
                     <p>{{ 'measure.export.invite.text'|trans }}</p>
-                    {{ include('@IrsteaBdohSecurity/Utilisateur/_signup-form.html.twig', {form: form, submitLabel: 'security.utilisateur.create.submit'|trans}) }}
+                    {{ include('@IrsteaBdohSecurity/Utilisateur/_signup-form.html.twig', {form: form, submitLabel: 'security.utilisateur.create.submit'|trans, target: target}) }}
                 </div>
-                <p class="export-invite-login"><a href="{{ path(accountRoute('home')) }}">{{ 'cancel'|trans }}</a></p>
+                <p class="export-invite-login"><a href="{{ target ?: path(accountRoute('home')) }}">{{ 'cancel'|trans }}</a></p>
             </div>
             <div class="export-side signup-info">
                 <p>{{ 'security.utilisateur.create.info.isTheFirstStep'|trans|raw }}</p>

@@ -237,7 +237,7 @@
                 {% endfor %}
             </ul>
             {% if not is_granted('ROLE_USER') and gestionnaires is not empty %}
-                <p class="manager-login">{{ 'managers.login(%link%)'|trans({'%link%': path(accountRoute('login'))})|raw }}</p>
+                <p class="manager-login">{{ 'managers.login(%link%)'|trans({'%link%': accountPath('login')})|raw }}</p>
             {% endif %}
         </div>
         <!-- END_Managers tab -->

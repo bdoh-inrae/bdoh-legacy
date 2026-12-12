@@ -15,9 +15,9 @@ use Symfony\Component\Security\Core\Authentication\Token\TokenInterface;
 use Symfony\Component\Security\Http\Authentication\AuthenticationSuccessHandlerInterface;
 
 /**
- * Custom authentication success handler, pour la connexion par lien : renvoie à la page demandée
- * avant la connexion, ou à l'accueil. La date de dernière connexion, elle, vaut pour tous les modes
- * de connexion (LastLoginListener).
+ * Custom authentication success handler, pour la connexion par lien : renvoie à la page où l'on était, que le lien
+ * porte (ReturnPath, Lou, 2026-12-12), ou à la page refusée avant la connexion, que le pare-feu garde dans la session,
+ * ou à l'accueil. La date de dernière connexion, elle, vaut pour tous les modes de connexion (LastLoginListener).
  *
  * La première connexion d'un compte inscrit par le formulaire, par le lien de son courriel de
  * bienvenue, confirme son adresse. Elle ne prévient plus les gestionnaires (Lou, 2026-11-12 ;
@@ -42,12 +42,12 @@ class BdohAuthenticationHandler implements AuthenticationSuccessHandlerInterface
         }
 
         $session = $request->getSession();
-        $uri = $session ? $session->get('_security.secured_area.target_path', null) : null;
-        if ($uri !== null) {
-            $session->remove('_security.secured_area.target_path');
-        } else {
-            $uri = $this->router->generate(AccountRoutes::name('home', $this->observatoireManager->getCurrent()));
-        }
+        $refused = $session?->get('_security.secured_area.target_path');
+        $session?->remove('_security.secured_area.target_path');
+
+        $uri = ReturnPath::clean($request->request->get(ReturnPath::PARAMETER))
+            ?? ReturnPath::fromUrl($refused, $request->getHost())
+            ?? $this->router->generate(AccountRoutes::name('home', $this->observatoireManager->getCurrent()));
 
         return new RedirectResponse($uri);
     }

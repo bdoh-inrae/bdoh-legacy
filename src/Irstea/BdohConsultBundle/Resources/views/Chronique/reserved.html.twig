@@ -32,7 +32,7 @@
         {% if app.user %}
             <p>{{ 'reserved.member.connected'|trans }}</p>
         {% else %}
-            <p>{{ 'reserved.member.login(%link%)'|trans({'%link%': path(accountRoute('login'))})|raw }}</p>
+            <p>{{ 'reserved.member.login(%link%)'|trans({'%link%': accountPath('login')})|raw }}</p>
         {% endif %}
     </div>
 {% endblock %}

@@ -6,17 +6,25 @@ namespace Irstea\BdohBundle\Controller;
 
 use Symfony\Component\Routing\Attribute\Route;
 use Irstea\BdohBundle\Util\HttpFileResponse;
+use Irstea\BdohSecurityBundle\Security\HiddenObservatoires;
 
 /**
  * Class MainController.
  */
 class MainController extends Controller
 {
+    /**
+     * L'accueil du portail, la carte sans les stations des observatoires masqués à qui n'en est pas membre
+     * (HiddenObservatoires).
+     */
     #[Route('', name: 'bdoh_all_home', methods: ['GET'])]
-    public function homeAction()
+    public function homeAction(HiddenObservatoires $hiddenObservatoires)
     {
         return $this->render('@IrsteaBdoh/Core/home.html.twig', [
-            'mapStations' => $this->getBdohRepo('Station')->findForMap(),
+            'mapStations' => array_values(array_filter(
+                $this->getBdohRepo('Station')->findForMap(),
+                fn (array $station) => !$hiddenObservatoires->hidesSlug($station['slug'])
+            )),
         ]);
     }
 

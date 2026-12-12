@@ -10,6 +10,10 @@ use Irstea\BdohBundle\Manager\ObservatoireManagerInterface;
 use Irstea\BdohBundle\Util\DurationFormater;
 use Irstea\BdohDataBundle\Entity\Observatoire;
 use Irstea\BdohSecurityBundle\Security\AccountRoutes;
+use Irstea\BdohSecurityBundle\Security\HiddenObservatoires;
+use Irstea\BdohSecurityBundle\Security\ReturnPath;
+use Symfony\Component\HttpFoundation\RequestStack;
+use Symfony\Component\Routing\Generator\UrlGeneratorInterface;
 use Twig\Extension\AbstractExtension;
 use Twig\TwigFilter;
 use Twig\TwigFunction;
@@ -50,7 +54,10 @@ class BdohExtension extends AbstractExtension
         EntityManagerInterface $em,
         ObservatoireManagerInterface $manager,
         CssManager $cssManager,
-        DurationFormater $durationFormater
+        DurationFormater $durationFormater,
+        private HiddenObservatoires $hiddenObservatoires,
+        private RequestStack $requestStack,
+        private UrlGeneratorInterface $urlGenerator
     ) {
         $this->em = $em;
         $this->manager = $manager;
@@ -76,12 +83,36 @@ class BdohExtension extends AbstractExtension
             'themeCssFile'        => new TwigFunction('themeCssFile', [$this, 'getThemeCssFile']),
             // La route d'une page du compte, d'un observatoire ou du portail (Security/AccountRoutes.php)
             'accountRoute'        => new TwigFunction('accountRoute', fn (string $page) => AccountRoutes::name($page, $this->manager->getCurrent())),
+            // Le lien d'une page du compte qui ramène à la page en cours (ReturnPath)
+            'accountPath'         => new TwigFunction('accountPath', [$this, 'accountPath']),
+            'observatoireHidden'  => new TwigFunction('observatoireHidden', [$this->hiddenObservatoires, 'isHidden']),
             'currentObservatoire' => new TwigFunction('currentObservatoire', [$this->manager, 'getCurrent']),
             'allObservatoires'    => new TwigFunction('allObservatoires', [$this, 'getAllObservatoires']),
             'hasReservedChroniques' => new TwigFunction('hasReservedChroniques', [$this, 'hasReservedChroniques']),
             // La couleur des liens de l'observatoire courant, ou de BDOH, pour la barre d'un navigateur de téléphone
             'themeColor'          => new TwigFunction('themeColor', fn () => CssManager::palette((string) $this->manager->getCurrent()?->getCouleurPrimaire())['inkColor']),
         ];
+    }
+
+    /**
+     * Le lien d'une page du compte (« Se connecter », « Créer un compte ») qui ramène à la page en cours une fois
+     * connecté ou inscrit (Lou, 2026-12-12 ; ReturnPath). Sur une page du compte, celle qu'elle porte déjà. Avec
+     * $fragment, la page rouvre ce qu'il nomme : « export », la fenêtre d'export (export-modal.js).
+     */
+    public function accountPath(string $page, ?string $fragment = null): string
+    {
+        $route = AccountRoutes::name($page, $this->manager->getCurrent());
+        $request = $this->requestStack->getMainRequest();
+        $target = null;
+        if ($request !== null) {
+            $target = ($request->isMethod('GET') ? ReturnPath::clean($request->getRequestUri()) : null)
+                ?? ReturnPath::clean($request->query->get(ReturnPath::PARAMETER));
+        }
+        if ($target !== null && $fragment !== null) {
+            $target = strtok($target, '#') . '#' . $fragment;
+        }
+
+        return $this->urlGenerator->generate($route, $target !== null ? [ReturnPath::PARAMETER => $target] : []);
     }
 
     /**
@@ -146,12 +177,15 @@ class BdohExtension extends AbstractExtension
     }
 
     /**
+     * Les observatoires du portail (accueil, carte, sélecteur, aide), sans ceux qui sont masqués à qui n'en est pas
+     * membre (HiddenObservatoires).
+     *
      * @return Observatoire[]
      */
     public function getAllObservatoires()
     {
         try {
-            return $this->em->getRepository(Observatoire::class)->findAll();
+            return $this->hiddenObservatoires->visible($this->em->getRepository(Observatoire::class)->findAll());
         } catch (\Exception $ex) {
             return [];
         }

@@ -18,6 +18,7 @@ use Irstea\BdohSecurityBundle\Entity\RoleSite;
 use Irstea\BdohSecurityBundle\Entity\Utilisateur;
 use Irstea\BdohSecurityBundle\Security\AccountCreator;
 use Irstea\BdohSecurityBundle\Security\AccountRoutes;
+use Irstea\BdohSecurityBundle\Security\ReturnPath;
 use Irstea\BdohSecurityBundle\Form\EditUtilisateurType;
 use Irstea\BdohSecurityBundle\Form\NewUtilisateurType;
 use Symfony\Component\Form\Extension\Core\Type\CheckboxType;
@@ -65,6 +66,8 @@ class UtilisateurController extends Controller
 
         $user = new Utilisateur();
         $form = $this->createForm(NewUtilisateurType::class, $user, ['locale' => $this->get('session')->get('_locale') ?? 'fr']);
+        // La page où revenir une fois le compte créé, celle du lien « Créer un compte » (ReturnPath)
+        $target = ReturnPath::clean($request->request->get(ReturnPath::PARAMETER) ?? $request->query->get(ReturnPath::PARAMETER));
 
         // Some POST parameters ? Checks the form.
         if (count($request->request) !== 0) {
@@ -73,22 +76,23 @@ class UtilisateurController extends Controller
             if (!$signupIpLimiter->create($request->getClientIp())->consume()->isAccepted()) {
                 $this->getSession()->getFlashBag()->add('error', $this->get('translator')->trans('security.tooManyRequests'));
 
-                return $this->render('@IrsteaBdohSecurity/Utilisateur/new.html.twig', ['form' => $form->createView()], new Response('', 429));
+                return $this->render('@IrsteaBdohSecurity/Utilisateur/new.html.twig', ['form' => $form->createView(), 'target' => $target], new Response('', 429));
             }
 
             $form->handleRequest($request);
 
             if ($form->isSubmitted() && $form->isValid()) {
-                $accountCreator->create($user, $this->container->get('irstea_bdoh.manager.observatoire')->getCurrent());
+                $accountCreator->create($user, $this->container->get('irstea_bdoh.manager.observatoire')->getCurrent(), null, $target);
 
-                // Redirects to login form, with a success message
+                // Le message dit d'aller chercher le lien de connexion, sur la page où l'on était, ou sur la page de
+                // connexion
                 $this->getSession()->getFlashBag()->add('success', $this->get('translator')->trans('security.utilisateur.create.isCompleted'));
 
-                return $this->redirect($this->generateUrl(AccountRoutes::name('login', $this->getCurrentObservatoire())));
+                return $this->redirect($target ?? $this->generateUrl(AccountRoutes::name('login', $this->getCurrentObservatoire())));
             }
         }
 
-        return $this->render('@IrsteaBdohSecurity/Utilisateur/new.html.twig', ['form' => $form->createView()]);
+        return $this->render('@IrsteaBdohSecurity/Utilisateur/new.html.twig', ['form' => $form->createView(), 'target' => $target]);
     }
 
     /**

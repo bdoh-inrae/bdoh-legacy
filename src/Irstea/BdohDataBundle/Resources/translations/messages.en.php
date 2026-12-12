@@ -78,6 +78,15 @@ HELP
         // The volume of a request and its two thresholds (ExportController, set in the environment; Lou, 2026-11-16)
         // The invitation to create an account, in the export window and on the waiting page, without usage figures
         // (Lou, 2026-12-03; dev/plans/2026-12-03_account-invitation.md)
+        'signup'       => [
+            'title'          => 'Create an account',
+            'step1'          => 'Your account',
+            'step2'          => 'Your download',
+            'formTitle'      => 'Your account',
+            'submit'         => 'Create my account and continue',
+            'withoutAccount' => 'Continue without an account',
+            'preparing'      => 'The download is being prepared while you create your account. You will find it at the next step, and its link also arrives by e-mail.',
+        ],
         'invite'       => [
             'question'        => 'Download with an account?',
             'title'           => 'Create an account?',
@@ -88,7 +97,7 @@ HELP
             'volume'          => 'Downloads ten times larger',
             'create'          => 'Create an account',
             'login'           => 'Already have an account? <a href="%login%">Log in</a>',
-            'exportAndCreate' => 'Download and create an account',
+            'createAndExport' => 'Create an account and download',
             'formTitle'       => 'Your account, while the download is being prepared',
             'formTitleDone'   => 'Create your account',
             'submit'          => 'Create my account',

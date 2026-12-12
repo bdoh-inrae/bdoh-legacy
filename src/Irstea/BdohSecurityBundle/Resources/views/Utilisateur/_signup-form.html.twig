@@ -1,7 +1,8 @@
 {#- Le formulaire d'inscription, le même sur la page d'inscription et sur la page d'attente d'un export
  # (dev/plans/2026-12-03_account-invitation.md) : l'adresse, puis le prénom et le nom, l'organisme et la catégorie, deux
  # par ligne, et en petit ce que deviennent ces informations. Les noms des champs sont ceux de l'ancien.
- # Reçoit form, et submitLabel. -#}
+ # Reçoit form, submitLabel, et target, la page où revenir une fois le compte créé (ReturnPath), ou from, la page
+ # d'où vient le formulaire, que ExportController::accountAction rend avec ses erreurs. -#}
 {% form_theme form '@IrsteaBdohSecurity/custom_form.html.twig' '@IrsteaBdohSecurity/Utilisateur/_signup-theme.html.twig' %}
 <form action="{{ form.vars.action ?: path(accountRoute('new')) }}" method="post" class="signup-form">
     {{ form_errors(form) }}
@@ -17,6 +18,12 @@
     </div>
     {%- endfor %}
     {{ form_rest(form) }}
+    {%- if target|default(null) %}
+    <input type="hidden" name="_target_path" value="{{ target }}"/>
+    {%- endif %}
+    {%- if from|default(null) %}
+    <input type="hidden" name="from" value="{{ from }}"/>
+    {%- endif %}
     <button type="submit" class="btn btn-primary">{{ submitLabel }}</button>
     <p class="signup-note">{{ 'security.utilisateur.create.note'|trans({'%legal%': path('bdoh_legal')})|raw }}</p>
 </form>

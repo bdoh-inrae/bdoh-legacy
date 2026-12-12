@@ -179,6 +179,7 @@ $various = [
             'connectTo'     => 'Get a sign-in link',
             'noAccount'     => 'No account yet?',
             'createAccount' => 'Register',
+            'hiddenObservatoire' => "This observatory's pages are currently reserved for its members: log in to access them.",
         ],
         'login_check'     => [
             'info(%email%)' => "You are about to sign in to BDOH with the account “\u{a0}%email%\u{a0}”.",

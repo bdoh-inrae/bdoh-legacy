@@ -9,6 +9,7 @@ use Irstea\BdohBundle\Controller\Controller;
 use Irstea\BdohBundle\Mailer\DeferredMailer;
 use Irstea\BdohSecurityBundle\Entity\Utilisateur;
 use Irstea\BdohSecurityBundle\Security\AccountRoutes;
+use Irstea\BdohSecurityBundle\Security\ReturnPath;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
@@ -50,6 +51,9 @@ class SecurityController extends Controller
             [
                 'last_username' => $session->get(CoreSecurity::LAST_USERNAME),
                 'error'         => $error,
+                // La page où revenir : celle du lien « Se connecter », ou la page refusée que garde le pare-feu
+                'target'        => ReturnPath::clean($request->query->get(ReturnPath::PARAMETER))
+                    ?? ReturnPath::fromUrl($session->get('_security.secured_area.target_path'), $request->getHost()),
             ]
         );
     }
@@ -70,6 +74,8 @@ class SecurityController extends Controller
         RateLimiterFactoryInterface $loginLinkEmailLimiter
     ) {
         $email = trim((string) $request->request->get('email'));
+        $target = ReturnPath::clean($request->request->get(ReturnPath::PARAMETER));
+        $back = $target !== null ? [ReturnPath::PARAMETER => $target] : [];
         $translator = $this->get('translator');
         $flashes = $this->getSession()->getFlashBag();
         $request->getSession()->set(CoreSecurity::LAST_USERNAME, $email);
@@ -77,7 +83,7 @@ class SecurityController extends Controller
         if (!$this->isCsrfTokenValid('login_link', (string) $request->request->get('_csrf_token'))) {
             $flashes->add('error', $translator->trans('security.login_link.invalidForm'));
 
-            return $this->redirectToRoute($this->accountRoute('login'));
+            return $this->redirectToRoute($this->accountRoute('login'), $back);
         }
 
         $ip = (string) $request->getClientIp();
@@ -85,14 +91,15 @@ class SecurityController extends Controller
             || !$loginLinkEmailLimiter->create(mb_strtolower($email) . '|' . $ip)->consume()->isAccepted()) {
             $flashes->add('error', $translator->trans('security.tooManyRequests'));
 
-            return $this->redirectToRoute($this->accountRoute('login'));
+            return $this->redirectToRoute($this->accountRoute('login'), $back);
         }
 
         $user = $this->findUser($email);
         if (null !== $user) {
             // Sans la requête, qui ferait perdre au routeur l'observatoire courant. Le lien mène à la page de
-            // connexion du pare-feu de la requête : celle de l'observatoire, ou celle du portail
-            $link = $loginLinkHandler->createLoginLink($user);
+            // connexion du pare-feu de la requête : celle de l'observatoire, ou celle du portail. Il porte la page
+            // où revenir (ReturnPath), qu'il soit ouvert dans ce navigateur ou dans un autre
+            $link = ReturnPath::appendTo($loginLinkHandler->createLoginLink($user)->getUrl(), $target);
             $mailer->send(
                 (new Email())
                     ->subject($translator->trans('security.login_link.mail.title'))
@@ -100,7 +107,7 @@ class SecurityController extends Controller
                     ->to($user->getEmail())
                     ->text($this->renderView('@IrsteaBdohSecurity/Security/loginLinkMail.txt.twig', [
                         'user' => $user,
-                        'link' => $link->getUrl(),
+                        'link' => $link,
                     ]))
             );
         }
@@ -108,7 +115,7 @@ class SecurityController extends Controller
         // L'adresse est échappée : les messages s'affichent en HTML (toastr)
         $flashes->add('success', $translator->trans('security.login_link.sent(%email%)', ['%email%' => htmlspecialchars($email)]));
 
-        return $this->redirectToRoute($this->accountRoute('login'));
+        return $this->redirectToRoute($this->accountRoute('login'), $back);
     }
 
     /**
@@ -155,6 +162,9 @@ class SecurityController extends Controller
             return $this->redirectToRoute($this->accountRoute('login'));
         }
 
-        return $this->render('@IrsteaBdohSecurity/Security/login-check.html.twig', ['link' => $link]);
+        return $this->render('@IrsteaBdohSecurity/Security/login-check.html.twig', [
+            'link'   => $link,
+            'target' => ReturnPath::clean($request->query->get(ReturnPath::PARAMETER)),
+        ]);
     }
 }

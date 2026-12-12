@@ -18,6 +18,9 @@
                 <input type="hidden" name="user" value="{{ link.user }}"/>
                 <input type="hidden" name="expires" value="{{ link.expires }}"/>
                 <input type="hidden" name="hash" value="{{ link.hash }}"/>
+                {%- if target %}
+                <input type="hidden" name="_target_path" value="{{ target }}"/>
+                {%- endif %}
                 <div style="display:flex;">
                     <div>{{ submit('security.login_check.submit'|trans, 'btn btn-success') }}</div>
                     <div style="margin-left:15px;">{{ cancelForm(accountRoute('home')) }}</div>

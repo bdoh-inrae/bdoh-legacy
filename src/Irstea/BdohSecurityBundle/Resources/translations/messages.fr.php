@@ -179,6 +179,7 @@ $various = [
             'connectTo'     => 'Recevoir un lien de connexion',
             'noAccount'     => 'Pas encore de compte ?',
             'createAccount' => 'Créer un compte',
+            'hiddenObservatoire' => "Les pages de cet observatoire sont réservées pour l'instant à ses membres : connectez-vous pour y accéder.",
         ],
         'login_check'     => [
             'info(%email%)' => "Vous allez vous connecter à BDOH avec le compte «\u{a0}%email%\u{a0}».",

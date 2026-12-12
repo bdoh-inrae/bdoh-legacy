@@ -34,8 +34,9 @@ class AccountCreator
     /**
      * @param ?Observatoire $observatoire celui de la ligne d'historique, que comptent ses statistiques
      * @param ?string       $exportLink   la page d'un export fait juste avant, que le courriel redonne
+     * @param ?string       $returnTo     la page où le lien de connexion du courriel ramène (ReturnPath)
      */
-    public function create(Utilisateur $user, ?Observatoire $observatoire, ?string $exportLink = null): void
+    public function create(Utilisateur $user, ?Observatoire $observatoire, ?string $exportLink = null, ?string $returnTo = null): void
     {
         // Pas de mot de passe : on se connecte par un lien (la colonne n'accepte pas NULL)
         $user->setPassword('');
@@ -56,7 +57,7 @@ class AccountCreator
                 ->to($user->getEmail())
                 ->html($this->twig->render('@IrsteaBdohSecurity/Utilisateur/mailNewUtilisateur.txt.twig', [
                     'user'       => $user,
-                    'loginLink'  => $this->loginLinkHandler->createLoginLink($user)->getUrl(),
+                    'loginLink'  => ReturnPath::appendTo($this->loginLinkHandler->createLoginLink($user)->getUrl(), ReturnPath::clean($returnTo)),
                     'exportLink' => $exportLink,
                 ]))
         );
