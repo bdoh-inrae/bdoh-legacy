@@ -4,9 +4,12 @@
 
 namespace Irstea\BdohDataBundle\Entity;
 
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+
 /**
  * Class Commune.
  */
+#[UniqueEntity(fields: ['codePostal', 'codeInsee'], errorPath: 'codeInsee')]
 class Commune
 {
     /**

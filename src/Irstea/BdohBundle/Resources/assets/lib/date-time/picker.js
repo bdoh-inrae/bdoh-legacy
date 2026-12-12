@@ -181,15 +181,28 @@ const widget = $.widget('bdoh.dateTimePicker', rxWidget, {
 
         // Le calendrier : il s'ouvre sur la date du champ, entre les bornes, et la date choisie s'écrit dans le champ,
         // au format de la saisie. Les dates de BDOH sont en UTC, et celles du calendrier sans fuseau : lues comme UTC.
+        // Sur un champ vide, il s'ouvre sur aujourd'hui à minuit, ramené entre les bornes : vide lui aussi, il attendait
+        // une date et une heure, et un jour choisi seul n'en faisait pas une valeur, si bien que rien ne s'écrivait
+        // (relevé par l'OSR pendant les essais, décembre 2026)
         if (this._calendarButton) {
             const calendar = this._calendarInput;
             const local = 'YYYY-MM-DDTHH:mm:ss';
+            const startOf = (current, min, max) => {
+                if (current.isValid()) {
+                    return current;
+                }
+                const today = moment.utc().startOf('day');
+                if (min.isValid() && today.isBefore(min)) {
+                    return min;
+                }
+                return max.isValid() && today.isAfter(max) ? max : today;
+            };
             disposables.add(
                 inputGroup
                     .onAsObservable('click', '.calendar')
                     .flatMap(() => Rx.Observable.combineLatest(value, minDateBounded, maxDateBounded).first())
                     .subscribe(([current, min, max]) => {
-                        calendar.val(current.isValid() ? current.format(local) : '');
+                        calendar.val(startOf(current, min, max).format(local));
                         calendar.attr('min', min.isValid() ? min.format(local) : null);
                         calendar.attr('max', max.isValid() ? max.format(local) : null);
                         try {

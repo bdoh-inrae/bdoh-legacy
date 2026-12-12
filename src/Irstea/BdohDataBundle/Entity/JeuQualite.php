@@ -4,12 +4,15 @@
 
 namespace Irstea\BdohDataBundle\Entity;
 
+use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
+
 use Doctrine\Common\Collections\ArrayCollection;
 use Doctrine\Common\Collections\Collection;
 
 /**
  * Class JeuQualite.
  */
+#[UniqueEntity(fields: 'nom')]
 class JeuQualite
 {
     const DEFAULT_CHECKPOINT_SHAPE = 'circle';

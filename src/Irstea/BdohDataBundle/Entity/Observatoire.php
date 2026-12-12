@@ -17,6 +17,7 @@ use Symfony\Component\Validator\Constraints as Assert;
  *  -> any kind of 'observatoires' ;
  *  -> and the special "current observatoire" and "all observatoires".
  */
+#[UniqueEntity(fields: 'nom')]
 #[UniqueEntity(fields: 'slug', message: 'Observatoire.slug.alreadyExists')]
 #[UniqueEntity(fields: 'theiaCode', message: 'Observatoire.slug.alreadyExists')]
 class Observatoire implements ObservatoireRelatedInterface, DocumentedEntityInterface
@@ -244,9 +245,16 @@ class Observatoire implements ObservatoireRelatedInterface, DocumentedEntityInte
      *
      * @param string $nom
      */
+    /**
+     * Le nom ne fait le slug qu'à la création : le slug est dans l'adresse de toutes les pages de l'observatoire, que
+     * citent des DOI, les fiches Theia et des favoris, et un renommage les cassait toutes, comme dans l'ancien (Draix,
+     * renommé pendant les essais de décembre 2026 ; Version20261212120000).
+     */
     public function setNom($nom): void
     {
-        $this->setSlug($nom);
+        if ($this->slug === null || $this->slug === '') {
+            $this->setSlug($nom);
+        }
         $this->nom = $nom;
     }
 

@@ -10,6 +10,8 @@
    reste net par-dessus. */
 .stations-map-box .stations-map { border-radius: 6px; }
 .stations-map-plan { filter: saturate(0.3) brightness(1.06) contrast(0.92); }
+/* Plusieurs stations au même point, l'une sous l'autre dans sa bulle (stations-map.js) */
+.stations-map-entry + .stations-map-entry { margin-top: 8px; padding-top: 8px; border-top: 1px solid #e3e7e9; }
 .stations-map-hint {
     position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 1000; pointer-events: none;
     padding: 6px 12px; border-radius: 6px; background: rgba(43, 47, 51, 0.8); color: #fff; opacity: 0; transition: opacity .2s;
