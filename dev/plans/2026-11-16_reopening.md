@@ -195,7 +195,7 @@ Revu par Lou le 19 novembre, sur les captures de `../bdoh_reference/browser/reop
   - l'icône d'Irstea dans l'onglet (OSR) : l'ancien. Avant la réouverture
   - deux barèmes du même nom acceptés à l'import (OSR) : l'ancien. Une copie exacte refusée, un nom déjà pris signalé, avant la réouverture
   - un observatoire renommé qui change d'adresse (Draix) : l'ancien. L'adresse suit toujours le nom, mais l'ancienne renvoie vers la nouvelle, et le formulaire prévient avant de renommer. Avant la réouverture
-  - le logo d'INRAE deux fois chez Draix : la migration des logos du portage. Avant la réouverture
+  - le logo d'INRAE deux fois chez Draix : la migration des logos du portage. Laissé à sa gestionnaire, qui peut le retirer ou le remplacer (la corbeille sous le logo du partenaire)
   - deux stations au même point, une seule sur la carte (OTHU, Oracle) : la carte du portage. Avant la réouverture
   - un gestionnaire qui ne peut supprimer aucun partenaire (Oracle) : l'ancien. Avant la réouverture
   - une unité au libellé anglais déjà pris, refusée sans dire pourquoi (relevé en cherchant un échec de l'OSR) : l'ancien. Avant la réouverture
