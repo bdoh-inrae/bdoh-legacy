@@ -245,16 +245,9 @@ class Observatoire implements ObservatoireRelatedInterface, DocumentedEntityInte
      *
      * @param string $nom
      */
-    /**
-     * Le nom ne fait le slug qu'à la création : le slug est dans l'adresse de toutes les pages de l'observatoire, que
-     * citent des DOI, les fiches Theia et des favoris, et un renommage les cassait toutes, comme dans l'ancien (Draix,
-     * renommé pendant les essais de décembre 2026 ; Version20261212120000).
-     */
     public function setNom($nom): void
     {
-        if ($this->slug === null || $this->slug === '') {
-            $this->setSlug($nom);
-        }
+        $this->setSlug($nom);
         $this->nom = $nom;
     }
 

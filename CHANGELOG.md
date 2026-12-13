@@ -12,19 +12,17 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 
 ### Corrigé
 
-- Un observatoire renommé garde son adresse : seul son nom change, et les liens venus d'ailleurs (DOI, fiches Theia, favoris) restent bons. Draix, renommé pendant les essais, retrouve `/DRAIX/`.
 - Un gestionnaire peut supprimer un partenaire de son observatoire, s'il ne produit aucune chronique et ne porte aucune personne Theia. Seul un administrateur le pouvait.
 - Une unité au libellé anglais déjà pris, et de même un nom d'observatoire, de jeu de qualités, un code ou un nom d'échantillonnage, une commune : le formulaire dit que la valeur est déjà utilisée, au lieu de "Une erreur est intervenue".
 - Deux stations au même point de la carte : la bulle du point les liste toutes, au lieu d'une seule.
 - Le calendrier d'un champ de date vide s'ouvre sur aujourd'hui, entre les dates de la chronique, et le jour choisi remplit le champ. Il n'écrivait rien.
-- Le logo d'INRAE ne paraît plus deux fois parmi les partenaires de Draix : il avait été donné aussi à ETNA, une de ses unités.
 - La connexion et l'inscription ramènent à la page où l'on était, au lieu de l'accueil du compte : chaque lien "Se connecter" et "Créer un compte" la porte, et le lien du courriel la garde, même ouvert dans un autre navigateur. Depuis la fenêtre d'export, la connexion ramène à la chronique, la fenêtre rouverte.
 - Une ligne de la recherche ou de la liste d'une station s'ouvre dans un nouvel onglet par Ctrl+clic ou par le clic molette, et le clic droit y ouvre le menu d'un lien ("Ouvrir dans un nouvel onglet"). Ctrl+clic ouvrait une fenêtre à part, le clic molette rien.
 - Sur un téléphone, les pages s'affichent à la largeur de l'écran, et l'en-tête se replie sous son bouton de menu, comme prévu depuis la 0.9.1. Sans la balise qui le demande, le téléphone les rendait sur 980 pixels, réduites. Un tableau plus large que l'écran défile dans son cadre.
 
 ### Modifié
 
-- La fenêtre d'export, sans compte : "Créer un compte et exporter", "Exporter" et "Fermer", de gauche à droite, d'un seul bloc avec ce qu'un compte apporte, et la licence dessous, en petit.
+- La fenêtre d'export, sans compte : sous l'invitation et ce qu'un compte apporte, "Déjà un compte ? Se connecter" à gauche, puis "Créer un compte et exporter", "Exporter" et "Fermer", et la licence dessous, en petit.
 - À l'import d'un barème, la copie exacte d'un barème de l'observatoire (même nom, mêmes unités, mêmes valeurs) est refusée, avec la date de son import. Un nom déjà pris par un barème aux autres valeurs ou aux autres unités se signale à l'étape de validation, et l'import reste possible, pour réimporter une version corrigée sous son nom. Les barèmes déjà en base ne changent pas.
 - Dans la liste des chroniques d'une station ou d'un jeu de données, "Réservée aux membres de l'observatoire" passe à gauche du cadenas, un peu plus grand et d'un gris plus foncé, plus lisible.
 

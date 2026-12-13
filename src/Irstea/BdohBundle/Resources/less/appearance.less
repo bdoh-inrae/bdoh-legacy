@@ -473,24 +473,16 @@ a.row-link-view:not(:focus) {
     .export-range { color: #6b7378; font-size: 12.5px; line-height: 1.35; }
     .export-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
     .export-chip { padding: 3px 10px; border: 1px solid @lineColor; border-radius: @border-radius-small; font-size: 13px; }
-    // Sans compte, l'invitation et les boutons d'un seul bloc, de la couleur du thème, la licence dessous en pied (Lou,
-    // 2026-12-12) ; connecté, les boutons seuls
+    // Sans compte, l'invitation dans son bloc de couleur, en bas du corps de la fenêtre ; les boutons dessous, hors du
+    // bloc, et la licence en pied, en petit (Lou, 2026-12-13)
+    .export-invite { margin: 6px 0 4px; padding: 12px 16px; }
+    .export-invite h2 { font-size: 15px; margin-bottom: 4px; }
+    .export-invite p { margin: 0; }
     .export-footer {
         text-align: left;
-        padding-top: 12px;
         .form-group { margin-bottom: 10px; }
         .export-licence { margin-top: 10px; font-size: 12.5px; color: #6b7378; line-height: 1.4; }
         .export-licence a { color: #6b7378; text-decoration: underline; }
-    }
-    .export-account {
-        background: @tintColor;
-        border-left: 3px solid @inkColor;
-        border-radius: @border-radius-small;
-        padding: 12px 16px;
-        h2 { font-size: 15px; margin: 0 0 4px; color: @inkColor; font-weight: 700; }
-        p { margin: 0; line-height: 1.45; }
-        .export-login { margin-top: 8px; font-size: 13px; }
-        .export-actions { margin-top: 14px; }
     }
     .export-invite-cols {
         display: grid;
@@ -499,14 +491,16 @@ a.row-link-view:not(:focus) {
         align-items: center;
         @media (max-width: 600px) { grid-template-columns: 1fr; gap: 10px; }
     }
-    // De gauche à droite, à la suite : « Créer un compte et exporter », « Exporter », « Fermer »
+    // « Déjà un compte ? Se connecter » à gauche ; à droite, « Créer un compte et exporter », « Exporter », « Fermer »
     .export-actions {
         display: flex;
         align-items: center;
+        justify-content: flex-end;
         flex-wrap: wrap;
         gap: 8px;
         .btn + .btn { margin-left: 0; }
         .btn-link { color: @text-color; }
+        .export-login { margin-right: auto; font-size: 13px; }
     }
 }
 // « Créer un compte et exporter » en deux étapes (Export/signup.html.twig) : où l'on en est, sous le titre
