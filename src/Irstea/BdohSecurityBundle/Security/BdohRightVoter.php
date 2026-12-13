@@ -399,14 +399,19 @@ class BdohRightVoter implements VoterInterface
             return $user->securedHasRoleObservatoire(Role::GESTIONNAIRE, $object->getObservatoire());
         }
 
+        // Un gestionnaire supprime un partenaire de son observatoire qui ne produit aucune chronique (elle perdrait son
+        // producteur) et ne porte aucune personne Theia (la base l'effacerait avec lui). L'ancien ne le lui permettait que
+        // pour un partenaire rattaché à aucun observatoire, la règle d'un ancien modèle : chacun en a un aujourd'hui, et
+        // seul un administrateur pouvait en supprimer (relevé par Oracle pendant les essais, 10 décembre 2026).
         if ($object instanceof Partenaire) {
-            $timeSeriesWithThisProducteur = $this->em->getRepository('Irstea\BdohDataBundle\Entity\Chronique')->findByProducteur($object);
-            $observatoriesWithThisPartenaire = $this->em->getRepository('Irstea\BdohDataBundle\Entity\Observatoire')->findByPartenaire($object);
+            if ($user->isGestionnaireDesObservatoires()) {
+                return true;
+            }
 
-            return $user->isGestionnaireDesObservatoires()
-                || (count($timeSeriesWithThisProducteur) === 0
-                    && count($observatoriesWithThisPartenaire) === 0
-                    && $user->securedHasRoleObservatoire(Role::GESTIONNAIRE, $this->getCurrentObservatoire()));
+            return $object->getObservatoire() !== null
+                && $user->securedHasRoleObservatoire(Role::GESTIONNAIRE, $object->getObservatoire())
+                && $this->em->getRepository(Chronique::class)->count(['producteur' => $object]) === 0
+                && $this->em->getRepository(PersonneTheia::class)->count(['partenaire' => $object]) === 0;
         }
 
         if ($object instanceof Commune || $object instanceof TopicCategory

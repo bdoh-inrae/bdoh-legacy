@@ -194,6 +194,8 @@
                  # « Exporter » et « Fermer ». La licence en pied, en petit ; la case des conditions d'une chronique
                  # réservée, qu'il faut cocher, au-dessus des boutons (dev/decisions.md, « Inviter à créer un compte »). #}
                 <div class="modal-footer export-footer">
+                    {#- Les marques qui entourent les conditions et la licence : la comparaison avec l'ancien les met de côté #}
+                    <!-- Link which triggers the modal for Terms of Uses -->
                     {%- if hasHiddenChronique %}
                     <div class="form-group">
                         <div>
@@ -209,6 +211,7 @@
                         </div>
                     </div>
                     {%- endif %}
+                    <!-- Submit and close buttons -->
 
                     {%- if not app.user %}
                     <div class="export-account">
@@ -233,9 +236,11 @@
                     </div>
                     {%- endif %}
 
+                    <!-- Link which triggers the modal for Terms of Uses -->
                     {%- if not hasHiddenChronique %}
                     <div class="export-licence">{{ 'measure.export.licence'|trans({'%url%': path('bdoh_terms_of_use')})|raw }}</div>
                     {%- endif %}
+                    <!-- END_Terms of Uses -->
                 </div>
 
             </form>

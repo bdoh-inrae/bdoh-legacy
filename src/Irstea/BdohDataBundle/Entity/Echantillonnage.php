@@ -10,6 +10,9 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
  * Irstea\BdohDataBundle\Entity\Echantillonnage.
  */
 #[UniqueEntity(fields: 'nom')]
+#[UniqueEntity(fields: 'nomEn')]
+#[UniqueEntity(fields: 'code')]
+#[UniqueEntity(fields: 'ordreSortie')]
 class Echantillonnage
 {
     /**

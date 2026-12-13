@@ -12,6 +12,7 @@ use Symfony\Bridge\Doctrine\Validator\Constraints\UniqueEntity;
  * Unite.
  */
 #[UniqueEntity(fields: 'libelle')]
+#[UniqueEntity(fields: 'libelleEn')]
 class Unite
 {
     /**

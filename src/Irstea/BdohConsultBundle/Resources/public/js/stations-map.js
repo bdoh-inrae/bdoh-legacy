@@ -20,20 +20,28 @@
         + '&TILEMATRIX={z}&TILEROW={y}&TILECOL={x}';
     const HYDROGRAPHY = PLAN_IGN.replace('GEOGRAPHICALGRIDSYSTEMS.PLANIGNV2', 'HYDROGRAPHY.HYDROGRAPHY');
 
-    function popup(station, seeStation, withObservatory) {
+    // La bulle d'un point : toutes ses stations, l'une sous l'autre. Deux stations aux mêmes coordonnées ont chacune
+    // leur cercle, mais l'un couvre l'autre : sans cela, seule celle du dessus s'atteignait (retours d'OTHU et
+    // d'Oracle, décembre 2026 ; Lou, 11 décembre : le plus simple)
+    function popup(group, seeStation, withObservatory) {
         const content = document.createElement('div');
-        const title = document.createElement('strong');
-        title.textContent = `${station.nom} (${station.code})`;
-        content.appendChild(title);
-        if (withObservatory) {
-            content.appendChild(document.createElement('br'));
-            content.appendChild(document.createTextNode(station.observatoire));
-        }
-        content.appendChild(document.createElement('br'));
-        const link = document.createElement('a');
-        link.href = station.url;
-        link.textContent = seeStation;
-        content.appendChild(link);
+        group.forEach((station) => {
+            const entry = document.createElement('div');
+            entry.className = 'stations-map-entry';
+            const title = document.createElement('strong');
+            title.textContent = `${station.nom} (${station.code})`;
+            entry.appendChild(title);
+            if (withObservatory) {
+                entry.appendChild(document.createElement('br'));
+                entry.appendChild(document.createTextNode(station.observatoire));
+            }
+            entry.appendChild(document.createElement('br'));
+            const link = document.createElement('a');
+            link.href = station.url;
+            link.textContent = seeStation;
+            entry.appendChild(link);
+            content.appendChild(entry);
+        });
         return content;
     }
 
@@ -98,9 +106,16 @@
         // ils grossissent à l'écran. On les cache le temps du zoom, et ils reviennent en fondu (Lou, 2026-11-16).
         map.on('zoomstart', () => element.classList.add('stations-map-zooming'));
         map.on('zoomend', () => element.classList.remove('stations-map-zooming'));
+        // Les stations de chaque point, dans l'ordre de la liste
+        const atPoint = new Map();
+        stations.forEach((station) => {
+            const key = `${station.lat} ${station.lon}`;
+            atPoint.set(key, [...(atPoint.get(key) || []), station]);
+        });
         const markers = stations.map((station) => {
+            const group = atPoint.get(`${station.lat} ${station.lon}`);
             const marker = L.circleMarker([parseFloat(station.lat), parseFloat(station.lon)], BASE)
-                .bindPopup(popup(station, element.dataset.seeStation, observatories.size > 1));
+                .bindPopup(popup(group, element.dataset.seeStation, observatories.size > 1));
             marker.station = station;
             return marker;
         });
