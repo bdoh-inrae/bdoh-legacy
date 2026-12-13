@@ -184,8 +184,8 @@
                             </div>
                         </div>
                     </div>
-                    {#- Sans compte, l'invitation à en créer un, dans son bloc de couleur : le texte à gauche, ce qu'il apporte
-                     # à droite, en liste (Lou, 2026-12-03 ; dev/plans/2026-12-03_account-invitation.md) #}
+                    {#- Sans compte, l'invitation à en créer un : le texte à gauche, ce qu'il apporte à droite, en liste
+                     # (Lou, 2026-12-03 ; dev/plans/2026-12-03_account-invitation.md) #}
                     {%- if not app.user %}
                     <div class="export-invite export-invite-cols">
                         <div>
@@ -199,16 +199,10 @@
                 <!-- END_Modal body -->
 
                 <!-- Modal footer -->
-                {#- Les boutons sous le bloc de l'invitation, hors de lui (Lou, 2026-12-13) : « Déjà un compte ? Se connecter »
-                 # à gauche ; à droite, « Créer un compte et exporter », qui mène à la création du compte puis à l'export,
-                 # « Exporter » et « Fermer ». Connecté, « Exporter » et « Fermer ». La licence en pied, en petit, sous les
-                 # boutons ; la case des conditions d'une chronique réservée, qu'il faut cocher, au-dessus
-                 # (dev/decisions.md, « Inviter à créer un compte »). #}
                 <div class="modal-footer export-footer">
-                    {#- Les marques qui entourent les conditions et la licence : la comparaison avec l'ancien les met de côté #}
                     <!-- Link which triggers the modal for Terms of Uses -->
-                    {%- if hasHiddenChronique %}
                     <div class="form-group">
+                        {% if hasHiddenChronique %}
                         <div>
                             <input id="{{ modalId }}_termsofuseid" type="checkbox" name="termsOfUses" value="agreed" required="required"
                                 {%- if is_granted('ROLE_ADMIN') %} checked="checked"{% endif %}
@@ -217,29 +211,28 @@
                                 <a href="{{ path('bdoh_data_observatoire_conditions_export') }}">{{ 'TermsOfUses(the)'|trans }}</a>.
                             </label>
                         </div>
+                        {% else %}
+                        <div class="export-licence">{{ 'measure.export.licence'|trans({'%url%': path('bdoh_terms_of_use')})|raw }}</div>
+                        {% endif %}
                         <div class="error-report help-block" style="margin-top:0;margin-bottom:0;">
                             <div class="errors"></div>
                         </div>
                     </div>
-                    {%- endif %}
-                    <!-- Submit and close buttons -->
 
+                    <!-- Submit and close buttons -->
+                    {#- Sans compte, deux envois : « Exporter », discret, et « Exporter et créer un compte », mis en avant, qui
+                     # ouvre le formulaire d'inscription sur la page d'attente. Connecté, « Exporter » seul. « Exporter » puis
+                     # « Fermer » dans la page, comme l'ancien ; « Fermer » s'affiche avant (appearance.less, order). #}
                     <div class="export-actions">
                         {%- if not app.user %}
                         <span class="export-login">{{ 'measure.export.invite.login'|trans({'%login%': accountPath('login', 'export')})|raw }}</span>
-                        <button type="submit" name="account" value="1" class="btn btn-primary">{{ 'measure.export.invite.createAndExport'|trans }}</button>
-                        {{ submit('export'|trans, 'btn btn-default export-submit') }}
-                        {%- else %}
-                        {{ submit('export'|trans, 'btn btn-primary export-submit') }}
                         {%- endif %}
+                        {{ submit('export'|trans, app.user ? 'btn btn-primary export-submit' : 'btn btn-default export-submit') }}
                         <button type="button" class="btn btn-link export-close" data-dismiss="modal" aria-hidden="true">{{ 'close'|trans }}</button>
+                        {%- if not app.user %}
+                        <button type="submit" name="account" value="1" class="btn btn-primary">{{ 'measure.export.invite.exportAndCreate'|trans }}</button>
+                        {%- endif %}
                     </div>
-
-                    <!-- Link which triggers the modal for Terms of Uses -->
-                    {%- if not hasHiddenChronique %}
-                    <div class="export-licence">{{ 'measure.export.licence'|trans({'%url%': path('bdoh_terms_of_use')})|raw }}</div>
-                    {%- endif %}
-                    <!-- END_Terms of Uses -->
                 </div>
 
             </form>

@@ -473,17 +473,9 @@ a.row-link-view:not(:focus) {
     .export-range { color: #6b7378; font-size: 12.5px; line-height: 1.35; }
     .export-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
     .export-chip { padding: 3px 10px; border: 1px solid @lineColor; border-radius: @border-radius-small; font-size: 13px; }
-    // Sans compte, l'invitation dans son bloc de couleur, en bas du corps de la fenêtre ; les boutons dessous, hors du
-    // bloc, et la licence en pied, en petit (Lou, 2026-12-13)
     .export-invite { margin: 6px 0 4px; padding: 12px 16px; }
     .export-invite h2 { font-size: 15px; margin-bottom: 4px; }
     .export-invite p { margin: 0; }
-    .export-footer {
-        text-align: left;
-        .form-group { margin-bottom: 10px; }
-        .export-licence { margin-top: 10px; font-size: 12.5px; color: #6b7378; line-height: 1.4; }
-        .export-licence a { color: #6b7378; text-decoration: underline; }
-    }
     .export-invite-cols {
         display: grid;
         grid-template-columns: 1fr auto;
@@ -491,7 +483,12 @@ a.row-link-view:not(:focus) {
         align-items: center;
         @media (max-width: 600px) { grid-template-columns: 1fr; gap: 10px; }
     }
-    // « Déjà un compte ? Se connecter » à gauche ; à droite, « Créer un compte et exporter », « Exporter », « Fermer »
+    .export-footer {
+        text-align: left;
+        .form-group { margin-bottom: 10px; }
+        .export-licence { font-size: 12.5px; color: #6b7378; line-height: 1.4; }
+        .export-licence a { color: #6b7378; text-decoration: underline; }
+    }
     .export-actions {
         display: flex;
         align-items: center;
@@ -501,39 +498,9 @@ a.row-link-view:not(:focus) {
         .btn + .btn { margin-left: 0; }
         .btn-link { color: @text-color; }
         .export-login { margin-right: auto; font-size: 13px; }
+        // « Fermer », « Exporter », puis « Exporter et créer un compte » (Lou, 2026-12-03)
+        .export-close { order: 1; }
+        .export-submit { order: 2; }
+        button[name="account"] { order: 3; }
     }
-}
-// « Créer un compte et exporter » en deux étapes (Export/signup.html.twig) : où l'on en est, sous le titre
-.export-two-steps {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px 28px;
-    list-style: none;
-    padding: 0;
-    margin: 0 0 4px;
-    counter-reset: export-step;
-    li {
-        counter-increment: export-step;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-size: 14px;
-        color: #6b7378;
-        background: none;
-        padding: 0;
-    }
-    li::before {
-        content: counter(export-step);
-        width: 24px;
-        height: 24px;
-        border-radius: 50%;
-        border: 2px solid #c5cfd2;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 12px;
-        font-weight: 700;
-    }
-    li.now { color: @inkColor; font-weight: 600; }
-    li.now::before { border-color: @inkColor; background: @inkColor; color: #fff; }
 }

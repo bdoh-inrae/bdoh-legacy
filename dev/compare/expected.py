@@ -915,7 +915,7 @@ RULES = [
     # Les textes de l'invitation à créer un compte, de la page d'attente et de « Qui télécharge » (3 décembre), et ceux
     # des barèmes proposés selon leurs unités (30 novembre)
     Rule('pages', rf'{ROLE} /translations/messages\.js', INVITE, lines=(translation(r'\+', '''
-        measure.export.invite.create | measure.export.invite.createAndExport | measure.export.invite.favorites
+        measure.export.invite.create | measure.export.invite.exportAndCreate | measure.export.invite.favorites
         measure.export.invite.formTitle | measure.export.invite.formTitleDone | measure.export.invite.keep(%days%)
         measure.export.invite.login | measure.export.invite.mail | measure.export.invite.owned(%days%)
         measure.export.invite.ownedTitle | measure.export.invite.question | measure.export.invite.submit
@@ -928,11 +928,8 @@ RULES = [
         security.utilisateur.create.note | security.utilisateur.newMailUtilisateur.body.export(%days%)
         statistics.columns.accounts | statistics.columns.category | statistics.columns.organisation
         statistics.csvDownloaders | statistics.downloaders | statistics.downloadersIntro | statistics.noDownloaders'''),)),
-    # La création du compte avant l'export, et le message d'un observatoire masqué (Lou, 2026-12-12)
-    Rule('pages', rf'{ROLE} /translations/messages\.js', RETURN, lines=(translation(r'\+', '''
-        measure.export.signup.formTitle | measure.export.signup.preparing | measure.export.signup.step1
-        measure.export.signup.step2 | measure.export.signup.submit | measure.export.signup.title
-        measure.export.signup.withoutAccount | security.login_form.hiddenObservatoire'''),)),
+    # Le message d'un observatoire masqué (Lou, 2026-12-12)
+    Rule('pages', rf'{ROLE} /translations/messages\.js', 'Observatoires masqués', lines=(translation(r'\+', 'security.login_form.hiddenObservatoire'),)),
     Rule('pages', rf'{ROLE} /translations/messages\.js', RENAME, lines=(translation(r'\+', 'admin.help.observatoire.nom-info'),)),
     Rule('pages', rf'{ROLE} /translations/messages\.js', "L'ordre des partenaires", lines=(translation(r'\+', 'displayOrder'),)),
     # Sur l'accueil, les partenaires sans rang passent par ordre alphabétique (Lou, 2026-12-13) : leurs lignes se

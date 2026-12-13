@@ -577,8 +577,7 @@ LEGAL_NOTICE = re.compile(r"<p style='text-align: center;'>\s*(?:Institut nation
 # la licence pour une chronique visible, et le texte d'aide. open_data_checks vérifie ce que ces masques retirent.
 EXPORT_WIDGETS = re.compile(r'(?:<!-- The modal for Terms Of Uses -->.*?)?<!-- Link which triggers the modal for export -->.*?'
                             r'<!-- END_The modal for export -->|<button class="graph-export-button.*?</button>', re.S)
-# (depuis le 12 décembre 2026, la licence est sous les boutons, entre ses propres marques : Lou)
-EXPORT_TERMS = re.compile(r'<!-- Link which triggers the modal for Terms of Uses -->.*?<!-- (?:Submit and close buttons|END_Terms of Uses) -->', re.S)
+EXPORT_TERMS = re.compile(r'<!-- Link which triggers the modal for Terms of Uses -->.*?<!-- Submit and close buttons -->', re.S)
 EXPORT_HELP = re.compile(r'<div class="export-help-content">.*?</div>', re.S)
 # Les étiquettes des chroniques de la fenêtre d'export (2026-12-03) répètent sa liste, cachée mais comparée
 EXPORT_CHIPS = re.compile(r'<div class="export-chips">.*?</div>', re.S)
@@ -2615,32 +2614,23 @@ def open_data_checks(side, console, runner, base, checks):
     # prennent le compte, et son lien part par courriel (ExportController::accountAction)
     inbox = lambda: json.loads(urllib.request.urlopen(MAILPIT + '/api/v1/messages', timeout=60).read())['messages']
     visitor = Client(side, None, slug)
-    # « Créer un compte et exporter » : la page de création du compte, puis la page d'attente (Lou, 2026-12-12)
     status, headers, _ = export(visitor, slug, visible, account='1')
-    found = re.search(r'/mesure/export/(\d+)/([0-9a-f]{32})/signup$', headers.get('Location', ''))
-    check('« Créer un compte et exporter », vers la création du compte', status == 302 and found, f"statut {status}, {headers.get('Location')}")
+    found = re.search(r'/mesure/export/(\d+)/([0-9a-f]{32})\?account=1$', headers.get('Location', ''))
+    check('« Exporter et créer un compte », vers la page d’attente', status == 302 and found, f"statut {status}, {headers.get('Location')}")
     if found:
         job2, token2 = found.groups()
         page2 = f'/{slug}/mesure/export/{job2}/{token2}'
-        _, _, body = visitor.get(page2 + '/signup')
+        _, _, body = visitor.get(page2 + '?account=1')
         csrf = re.search(rb'name="irstea_bdohsecuritybundle_newutilisateurtype\[_token\]"[^>]*value="([^"]+)"', body)
-        check('création du compte : formulaire, connexion, et de quoi continuer sans compte',
-              csrf is not None and b'name="from" value="signup"' in body and f'href="{page2}"'.encode() in body
-              and f'href="/{slug}/login?_target_path=' in urllib.parse.unquote(body.decode('utf-8', 'replace')))
+        check('page d’attente, formulaire d’inscription ouvert', csrf is not None and b'data-signup-form hidden' not in body)
         field = lambda name: f'irstea_bdohsecuritybundle_newutilisateurtype[{name}]'
         address = f'attente-{job2}@compare.invalid'
         category = query(base, 'SELECT min(id) FROM categorie', NEW_SERVER)[0][0]
-        signup = lambda email: visitor.get(f'{page2}/account', urllib.parse.urlencode({
-            field('email'): email, field('prenom'): 'Camille', field('nom'): 'Attente', field('organisme'): 'Organisme essai',
-            field('categorie'): category, field('_token'): csrf.group(1).decode() if csrf else '', 'from': 'signup'}).encode(),
-            {'Referer': side.url + page2 + '/signup'})
-        taken = query(base, 'SELECT email FROM utilisateur ORDER BY id LIMIT 1', NEW_SERVER)[0][0]
-        status, _, body = signup(taken)
-        check('création du compte, adresse prise : la même page, avec l’erreur', status == 200 and b'export-two-steps' in body
-              and b'has-error' in body, f'statut {status}')
-        status, headers, _ = signup(address)
-        check('compte créé depuis la création du compte, vers la page d’attente', status == 302 and headers.get('Location', '').endswith(page2), f'statut {status}')
-        # La tâche n'a pas encore tourné : le dernier courriel de l'adresse est celui de bienvenue
+        status, headers, _ = visitor.get(f'{page2}/account', urllib.parse.urlencode({
+            field('email'): address, field('prenom'): 'Camille', field('nom'): 'Attente', field('organisme'): 'Organisme essai',
+            field('categorie'): category, field('_token'): csrf.group(1).decode() if csrf else ''}).encode(), {'Referer': side.url + page2})
+        check('compte créé depuis la page d’attente', status == 302 and headers.get('Location', '').endswith(page2), f'statut {status}')
+        # La tâche n'a pas encore tourné : le dernier courriel de l'adresse est celui de bienvenue (ReturnPath)
         welcome = last_mail(address)
         check('courriel de bienvenue : le lien de connexion ramène à l’export',
               f'_target_path={page2}' in urllib.parse.unquote(html.unescape(welcome['HTML'] or welcome['Text'])))

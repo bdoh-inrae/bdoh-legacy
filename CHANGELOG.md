@@ -7,7 +7,6 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 ### Ajouté
 
 - Un observatoire peut être masqué à qui n'en est pas membre, le temps d'une décision : il quitte les listes du portail, sa carte et l'aide, et ses pages demandent de se connecter, puis sont refusées à un compte sans rôle sur lui. Un réglage de la machine, sans changement de la base (`HIDDEN_OBSERVATORIES`, `sudo make vm-hidden OBS=…`). OTHU l'est jusqu'au vote de son comité de gestion, le 20 janvier.
-- "Créer un compte et exporter" mène à une page de création du compte, puis à la page d'attente de l'export, qui se prépare pendant ce temps. On peut s'y connecter, ou continuer sans compte, et le lien du courriel de bienvenue ramène à l'export.
 - Chaque page dit ce qu'elle est aux moteurs de recherche et aux aperçus d'un lien partagé : une description (BDOH sur le portail, la présentation d'un observatoire sur son accueil, l'observatoire, la commune et les paramètres d'une station, le libellé, l'unité et les années de mesures d'une chronique, la description d'un jeu de données), les balises Open Graph, et la couleur de l'observatoire pour la barre des navigateurs de téléphone.
 - Sous le nom d'un observatoire, son formulaire dit que le modifier change l'adresse de toutes ses pages, et demande de prévenir le support avant.
 - Les gestionnaires choisissent l'ordre des partenaires sur l'accueil de leur observatoire : un rang par partenaire, qu'on donne directement dans la liste Administration, Partenaires (colonne "Ordre sur l'accueil"). Les partenaires sans rang viennent ensuite, par ordre alphabétique, au lieu d'un ordre qui changeait à chaque modification.
@@ -25,7 +24,6 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 
 ### Modifié
 
-- La fenêtre d'export, sans compte : sous l'invitation et ce qu'un compte apporte, "Déjà un compte ? Se connecter" à gauche, puis "Créer un compte et exporter", "Exporter" et "Fermer", et la licence dessous, en petit.
 - À l'import d'un barème, la copie exacte d'un barème de l'observatoire (même nom, mêmes unités, mêmes valeurs) est refusée, avec la date de son import. Un nom déjà pris par un barème aux autres valeurs ou aux autres unités se signale à l'étape de validation, et l'import reste possible, pour réimporter une version corrigée sous son nom. Les barèmes déjà en base ne changent pas.
 - Dans la liste des chroniques d'une station ou d'un jeu de données, "Réservée aux membres de l'observatoire" passe à gauche du cadenas, un peu plus grand et d'un gris plus foncé, plus lisible.
 

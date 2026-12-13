@@ -42,7 +42,17 @@
     <div class="export-page">
         <div class="export-card" id="export-card" data-state="{{ state }}" aria-live="polite">
             <h2>{{ 'measure.export.status.card'|trans }}</h2>
-            {{- include('@IrsteaBdohConsult/Export/_what.html.twig') }}
+            <p class="export-what">
+                {%- if single %}
+                <b>{{ single.station.code }} / {{ single.code }}</b>, {{ (app.request.locale[:2] == 'en' and single.parametre.nomEn) ? single.parametre.nomEn : single.parametre.nom }}, {{ single.observatoire.nom }}
+                {%- elseif chroniques %}
+                <b>{{ 'measure.export.status.chroniques'|trans({'%count%': chroniques|length}) }}</b>, {{ (chroniques|first).observatoire.nom }}
+                {%- endif %}
+                <br><span class="text-muted">
+                    {%- if begin and end %}{{ 'measure.export.status.period'|trans({'%begin%': begin|date('d/m/Y H:i', 'UTC'), '%end%': end|date('d/m/Y H:i', 'UTC')}) }} (UTC{{ timezone }}) · {% endif -%}
+                    {{ ('export.' ~ format)|trans }} · {{ ('historique.exportTypes.' ~ type)|trans|lower }}{% if step %}, {{ step }}{% endif -%}
+                </span>
+            </p>
 
             {%- if state in ['waiting', 'running', 'finished'] %}
             {%- set reached = {'waiting': 1, 'running': 1, 'finished': 3}[state] %}

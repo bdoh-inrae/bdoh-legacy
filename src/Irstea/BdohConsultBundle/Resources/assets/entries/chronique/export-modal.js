@@ -76,15 +76,6 @@ $.widget(
             this._termsOfUses = this.element.find('[name="termsOfUses"]');
             this._submit = this.element.find('[type="submit"]');
 
-            // Entrée dans un champ exporte, comme avant : « Créer un compte et exporter », le premier bouton depuis le
-            // 12 décembre 2026, serait sinon l'envoi par défaut du formulaire
-            this.element.on('keydown', 'input', (ev) => {
-                if (ev.key === 'Enter') {
-                    ev.preventDefault();
-                    this.element.find('.export-submit').trigger('click');
-                }
-            });
-
             const selfUpdate = _.bindKey(this, '_update');
             this._on(this.element, {
                 'change': selfUpdate,

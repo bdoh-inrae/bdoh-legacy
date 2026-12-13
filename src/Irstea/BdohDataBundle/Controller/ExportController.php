@@ -206,14 +206,10 @@ class ExportController extends Controller
             $this->isLocaleEn() ? 'en' : 'fr'
         );
 
-        // Un visiteur sans compte n'a ni courriel ni page des tâches : il suit son export par ce lien. Par « Créer un
-        // compte et exporter », il passe d'abord par la page de création du compte, puis arrive à ce lien : deux
-        // étapes, l'export se préparant pendant la première (Lou, 2026-12-12)
+        // Un visiteur sans compte n'a ni courriel ni page des tâches : il suit son export par ce lien
         if ($user === null) {
-            return $this->redirectToRoute(
-                $params['account'] ? 'bdoh_data_measure_export_signup' : 'bdoh_data_measure_export_status',
-                ['id' => $job->getId(), 'token' => $token]
-            );
+            return $this->redirectToRoute('bdoh_data_measure_export_status', ['id' => $job->getId(), 'token' => $token]
+                + ($params['account'] ? ['account' => 1] : []));
         }
 
         $this->reportJobToUser($request, $job);
@@ -236,26 +232,8 @@ class ExportController extends Controller
     }
 
     /**
-     * La première des deux étapes de « Créer un compte et exporter » (Lou, 2026-12-12) : la création du compte, pendant
-     * que l'export se prépare, puis la page d'attente. On peut aussi s'y connecter, ou continuer sans compte. Connecté,
-     * ou l'export déjà rattaché à un compte, la page d'attente directement.
-     */
-    #[Route('/mesure/export/{id}/{token}/signup', name: 'bdoh_data_measure_export_signup', requirements: ['id' => '\\d{1,18}', 'token' => '[0-9a-f]{32}'], methods: ['GET'])]
-    public function signupAction(Request $request, int $id, string $token): Response
-    {
-        $job = $this->findExportJob($id, $token);
-        $form = $this->signupForm($request, $id, $token);
-        if ($form === null) {
-            return $this->redirectToRoute('bdoh_data_measure_export_status', ['id' => $id, 'token' => $token]);
-        }
-
-        return $this->renderSignup($job, $id, $token, $form);
-    }
-
-    /**
-     * Le compte créé depuis la page d'attente d'un export sans compte, ou depuis la page de création qui la précède, et
-     * l'export qui rejoint ce compte (attachExport). Une erreur rend la page d'où vient le formulaire, avec ses
-     * erreurs ; le compte créé, la page d'attente le dit, et le lien de connexion du courriel y ramène.
+     * Le compte créé depuis la page d'attente d'un export sans compte, qui rejoint ce compte (attachExport). Une erreur
+     * rend la page d'attente avec le formulaire et ses erreurs ; le compte créé, la page d'attente le dit.
      */
     #[Route('/mesure/export/{id}/{token}/account', name: 'bdoh_data_measure_export_account', requirements: ['id' => '\\d{1,18}', 'token' => '[0-9a-f]{32}'], methods: ['POST'])]
     public function accountAction(Request $request, int $id, string $token, AccountCreator $accountCreator, RateLimiterFactoryInterface $signupIpLimiter): Response
@@ -267,22 +245,16 @@ class ExportController extends Controller
             return $this->redirectToRoute('bdoh_data_measure_export_status', $status);
         }
 
-        // La page d'où vient le formulaire, pour la rendre avec ses erreurs
-        $fromSignup = $request->request->get('from') === 'signup';
-        $render = fn (int $code = Response::HTTP_OK) => $fromSignup
-            ? $this->renderSignup($job, $id, $token, $form, $code)
-            : $this->renderStatus($request, $job, $id, $token, $form, $code);
-
         // Comme l'inscription : chaque envoi compte, en nombre limité par adresse IP
         if (!$signupIpLimiter->create($request->getClientIp())->consume()->isAccepted()) {
             $request->getSession()->getFlashBag()->add('error', $this->getTranslator()->trans('security.tooManyRequests'));
 
-            return $render(Response::HTTP_TOO_MANY_REQUESTS);
+            return $this->renderStatus($request, $job, $id, $token, $form, Response::HTTP_TOO_MANY_REQUESTS);
         }
 
         $form->handleRequest($request);
         if (!$form->isSubmitted() || !$form->isValid()) {
-            return $render();
+            return $this->renderStatus($request, $job, $id, $token, $form);
         }
 
         /** @var Utilisateur $user */
@@ -292,6 +264,7 @@ class ExportController extends Controller
             $user,
             $chroniques ? $chroniques[0]->getObservatoire() : null,
             $this->generateUrl('bdoh_data_measure_export_status', $status, UrlGeneratorInterface::ABSOLUTE_URL),
+            // Le lien de connexion du courriel de bienvenue ramène à cette page (ReturnPath)
             $this->generateUrl('bdoh_data_measure_export_status', $status)
         );
         $this->attachExport($job, $token, $user);
@@ -362,42 +335,6 @@ class ExportController extends Controller
      */
     private function renderStatus(Request $request, Job $job, int $id, string $token, ?FormInterface $form, int $code = Response::HTTP_OK): Response
     {
-        $state = $this->stateOf($job, $token);
-
-        // Sans compte, le temps qui reste au lien, en minutes entamées (ExportFiles)
-        $expiresAt = $this->exportFiles->expiresAt($token);
-
-        return $this->render('@IrsteaBdohConsult/Export/status.html.twig', $this->describe($job) + [
-            'id'          => $id,
-            'token'       => $token,
-            'state'       => $state,
-            'size'        => $state === 'finished' ? $this->humanSize(filesize($this->exportFiles->path($token))) : null,
-            'keepDays'    => ExportFiles::KEEP_DAYS,
-            'anonymous'   => $this->exportFiles->isAnonymous($token),
-            'minutesLeft' => $expiresAt === null ? null : max(1, (int) ceil(($expiresAt - time()) / 60)),
-            // Venu par la page d'attente elle-même, le formulaire renvoyé avec ses erreurs : il s'ouvre
-            'withAccount' => $request->query->getBoolean('account') || ($form !== null && $form->isSubmitted()),
-            'signupForm'  => $form?->createView(),
-            'owned'       => $this->exportFiles->ownerOf($token) !== null,
-        ], new Response('', $code));
-    }
-
-    /**
-     * La page de création du compte qui précède la page d'attente (signupAction).
-     */
-    private function renderSignup(Job $job, int $id, string $token, FormInterface $form, int $code = Response::HTTP_OK): Response
-    {
-        return $this->render('@IrsteaBdohConsult/Export/signup.html.twig', $this->describe($job) + [
-            'id'         => $id,
-            'token'      => $token,
-            'state'      => $this->stateOf($job, $token),
-            'keepDays'   => ExportFiles::KEEP_DAYS,
-            'signupForm' => $form->createView(),
-        ], new Response('', $code));
-    }
-
-    private function stateOf(Job $job, string $token): string
-    {
         if ($job->isFinished()) {
             $state = $this->exportFiles->isAvailable($token) ? 'finished' : 'expired';
         } elseif ($job->isRunning()) {
@@ -408,14 +345,6 @@ class ExportController extends Controller
             $state = 'failed';
         }
 
-        return $state;
-    }
-
-    /**
-     * Ce qu'exporte une tâche, pour la page d'attente et la page de création du compte qui la précède.
-     */
-    private function describe(Job $job): array
-    {
         $chroniques = $this->chroniquesOf($job);
         $arguments = $this->exportArguments($job);
         $step = null;
@@ -427,15 +356,29 @@ class ExportController extends Controller
         }
         $timezone = trim($arguments['options']['timezone'] ?? '', "'");
 
-        return [
-            'chroniques' => $chroniques,
-            'type'       => $arguments['type'],
-            'step'       => $step,
-            'begin'      => $arguments['begin'] ? new \DateTime($arguments['begin']) : null,
-            'end'        => $arguments['end'] ? new \DateTime($arguments['end']) : null,
-            'timezone'   => $timezone === '' || $timezone === '+00:00' ? '' : $timezone,
-            'format'     => ucfirst($arguments['options']['format'] ?? 'bdoh'),
-        ];
+        // Sans compte, le temps qui reste au lien, en minutes entamées (ExportFiles)
+        $expiresAt = $this->exportFiles->expiresAt($token);
+
+        return $this->render('@IrsteaBdohConsult/Export/status.html.twig', [
+            'id'          => $id,
+            'token'       => $token,
+            'state'       => $state,
+            'chroniques'  => $chroniques,
+            'type'        => $arguments['type'],
+            'step'        => $step,
+            'begin'       => $arguments['begin'] ? new \DateTime($arguments['begin']) : null,
+            'end'         => $arguments['end'] ? new \DateTime($arguments['end']) : null,
+            'timezone'    => $timezone === '' || $timezone === '+00:00' ? '' : $timezone,
+            'format'      => ucfirst($arguments['options']['format'] ?? 'bdoh'),
+            'size'        => $state === 'finished' ? $this->humanSize(filesize($this->exportFiles->path($token))) : null,
+            'keepDays'    => ExportFiles::KEEP_DAYS,
+            'anonymous'   => $this->exportFiles->isAnonymous($token),
+            'minutesLeft' => $expiresAt === null ? null : max(1, (int) ceil(($expiresAt - time()) / 60)),
+            // Venu par « Exporter et créer un compte », ou le formulaire renvoyé avec ses erreurs : il s'ouvre
+            'withAccount' => $request->query->getBoolean('account') || ($form !== null && $form->isSubmitted()),
+            'signupForm'  => $form?->createView(),
+            'owned'       => $this->exportFiles->ownerOf($token) !== null,
+        ], new Response('', $code));
     }
 
     /**

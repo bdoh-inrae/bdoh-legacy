@@ -600,20 +600,21 @@ def open_data_steps(s, station, chronique, console, hidden):
     s.step('export CSV sans compte, jusqu’au fichier', chronique_page, lambda page: export_to_file(page, 'Csv'))
 
     def export_and_account(page):
-        """« Créer un compte et exporter » : la page de création du compte, puis la page d'attente, et l'export rejoint
-        le compte créé (Lou, 2026-12-12 ; dev/plans/2026-12-03_account-invitation.md)."""
+        """« Exporter et créer un compte » : la page d'attente ouvre le formulaire d'inscription, qui garde sa saisie
+        pendant qu'elle se met à jour, et l'export rejoint le compte créé (dev/plans/2026-12-03_account-invitation.md)."""
         open_export(page)
-        labels = page.locator('.modal.in .export-actions .btn').evaluate_all("bs => bs.map(b => (b.tagName === 'INPUT' ? b.value : b.innerText).trim())")
-        assert labels == ['Créer un compte et exporter', 'Exporter', 'Fermer'], f'boutons {labels}'
         page.locator('.modal.in .start').fill('01/01/2024 00:00')
         page.locator('.modal.in .end').fill('01/02/2024 00:00')
         page.locator('.modal.in .end').press('Tab')
         with page.expect_navigation(wait_until='networkidle'):
             page.locator('.modal.in button[name=account]').click()
-        assert page.url.endswith('/signup'), f'pas de création du compte : {page.url}'
-        field = lambda name: page.locator(f'.signup-form [name$="[{name}]"]')
-        assert field('email').is_visible(), 'pas de formulaire d’inscription'
+        assert page.url.endswith('?account=1'), f'pas de page d’attente : {page.url}'
+        field = lambda name: page.locator(f'[data-signup-form] [name$="[{name}]"]')
+        assert field('email').is_visible(), 'le formulaire d’inscription n’est pas ouvert'
         field('organisme').fill('Organisme essai')
+        c.drain(console, 'bdoh:jobs:run', BASE)
+        page.wait_for_selector('#export-card[data-state="finished"]', timeout=30000)
+        assert field('organisme').input_value() == 'Organisme essai', 'la mise à jour de la page a effacé la saisie'
         address = f"attente-{datetime.datetime.now():%Y%m%d%H%M%S}@example.invalid"
         field('email').fill(address)
         field('prenom').fill('Camille')
@@ -621,16 +622,13 @@ def open_data_steps(s, station, chronique, console, hidden):
         field('categorie').select_option(index=1)
         with page.expect_navigation(wait_until='networkidle'):
             page.locator('.signup-form button[type=submit]').click()
-        assert re.search(r'/mesure/export/\d+/\w+$', page.url), f'pas de page d’attente : {page.url}'
         side = page.locator('.export-side').inner_text()
         assert 'Compte créé' in side, f'pas de compte créé : {side[:200]}'
-        c.drain(console, 'bdoh:jobs:run', BASE)
-        page.wait_for_selector('#export-card[data-state="finished"]', timeout=30000)
         rows = c.query(BASE, f"""SELECT count(*) FROM historique h JOIN utilisateur u ON u.id = h.auteur_id
                                    WHERE u.email = '{address}' AND h.dtype = 'donneesExport'""", c.NEW_SERVER)[0][0]
         assert rows != '0', 'l’export n’a pas rejoint le compte'
 
-    s.step('« Créer un compte et exporter », jusqu’au compte', chronique_page, export_and_account)
+    s.step('« Exporter et créer un compte », jusqu’au compte', chronique_page, export_and_account)
 
     if hidden:
         def refused(page):
