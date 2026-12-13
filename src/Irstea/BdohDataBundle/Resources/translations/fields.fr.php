@@ -28,6 +28,7 @@ return [
     /* Partenaire */
     'typeFundings'                      => 'Type de financeur/organisation',
     'scanR'                             => 'Identifiant ScanR (si Pays = FRANCE)',
+    'displayOrder'                      => "Ordre sur l'accueil",
     'iso'                               => 'Pays',
     'estFinanceur'                      => 'Est-il un financeur ?',
     'roleOrgansation'                   => "Rôle de l'organisme",

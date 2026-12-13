@@ -638,6 +638,24 @@ class Observatoire implements ObservatoireRelatedInterface, DocumentedEntityInte
         return $this->partenaires;
     }
 
+    /**
+     * Les partenaires dans l'ordre de l'accueil (Lou, 2026-12-13) : ceux qui ont un rang d'abord, du plus petit au plus
+     * grand, puis les autres, par ordre alphabétique. L'ordre où la base les rend, celui de l'ancien, change dès qu'un
+     * partenaire est modifié : il ne pouvait pas servir.
+     *
+     * @return list<Partenaire>
+     */
+    public function getPartenairesInOrder(): array
+    {
+        $collator = new \Collator('fr_FR');
+        $partenaires = $this->partenaires->toArray();
+        usort($partenaires, static fn (Partenaire $a, Partenaire $b): int =>
+            [$a->getDisplayOrder() === null, $a->getDisplayOrder()] <=> [$b->getDisplayOrder() === null, $b->getDisplayOrder()]
+            ?: (int) $collator->compare((string) $a->getNom(), (string) $b->getNom()));
+
+        return $partenaires;
+    }
+
     public function __toString(): string
     {
         return $this->getNom() ?: '';

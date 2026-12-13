@@ -216,7 +216,7 @@
             <div id="partners" class="tab-pane">
                 {% if not observatoire.partenaires is empty %}
                     <h2>{{ 'partenaires'|trans }}</h2>
-                    {{ macros.makePartenaires(observatoire.partenaires) }}
+                    {{ macros.makePartenaires(observatoire.partenairesInOrder) }}
                 {% endif %}
             </div>
         {% endif %}

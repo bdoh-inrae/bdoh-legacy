@@ -933,6 +933,11 @@ RULES = [
         measure.export.signup.formTitle | measure.export.signup.preparing | measure.export.signup.step1
         measure.export.signup.step2 | measure.export.signup.submit | measure.export.signup.title
         measure.export.signup.withoutAccount | security.login_form.hiddenObservatoire'''),)),
+    Rule('pages', rf'{ROLE} /translations/messages\.js', RENAME, lines=(translation(r'\+', 'admin.help.observatoire.nom-info'),)),
+    Rule('pages', rf'{ROLE} /translations/messages\.js', "L'ordre des partenaires", lines=(translation(r'\+', 'displayOrder'),)),
+    # Sur l'accueil, les partenaires sans rang passent par ordre alphabétique (Lou, 2026-12-13) : leurs lignes se
+    # déplacent, sans rien ajouter ni retirer. Un autre ordre n'est admis que pour cette page
+    Rule('pages', rf'{ROLE} (?!/INCONNU/){OBS}/(?:home)?', "L'ordre des partenaires", order=True),
     Rule('pages', rf'{ROLE} /translations/messages\.js', SCALE_UNITS, lines=(translation(r'\+', '''
         transformation.bareme.import.proposedFor(%entree%,%sortie%) | transformation.help.baremes-proposes'''),)),
     # Les clés de l'en-tête : « Consultation des données » devenu « Recherche avancée », le titre du portail sans
@@ -1061,6 +1066,13 @@ RULES = [
          PHOTOS, lines=(PHOTO_HELP,)),
     Rule('admin', rf'{ROLE} {OBS}/admin/observatoire/(?:create|\d+/edit)|observatoire : .*|fichiers joints : .*observatoire.*',
          RENAME, lines=(NAME_HELP,)),
+    # Le rang d'un partenaire sur l'accueil, une colonne de leur liste qu'on modifie sur place (Lou, 2026-12-13) : son
+    # en-tête, et la case de chaque ligne. Une création ou une suppression de partenaire revient à cette liste
+    Rule('admin', rf'{ROLE} {OBS}/admin/partenaire/list|partenaire : .*|fichiers joints : .*partenaire.*',
+         "L'ordre des partenaires", lines=(
+             RX(rf'\+A {OBS}/admin/partenaire/list\?\S*_sort_by%5D=displayOrder\S*'), "+T Ordre sur l'accueil",
+             RX(rf"\+D span data-pk=\d+ data-title=Ordre sur l'accueil data-type=number "
+                rf"data-url={OBS}/admin/core/set-object-field-value\?\S*&field=displayOrder&\S* data-value=\d*"))),
     Rule('admin', rf'{ROLE} {OBS}/admin/utilisateur/export\?format=csv', "Export des listes de l'administration",
          lines=(RX(r'-statut (?:403|500)'), '+statut 404'), must=('+statut 404',)),
     Rule('admin', rf'gestionnaire {OBS}/admin/personnetheia/list', "Modifier le compte d'un autre, réservé aux administrateurs",

@@ -749,6 +749,45 @@ def manager_steps(s, oid, station, chronique_id, chronique_page, dataset, import
     s.step('historique : onglets', f'/{SLUG}/historique/recent', history)
 
 
+def partner_order_steps(s, slug):
+    """Le rang d'un partenaire, donné dans la liste de l'administration, fait sa place sur l'accueil (Lou, 2026-12-13) :
+    le dernier, au rang 1, passe en tête, et les autres, sans rang, gardent leur ordre."""
+    names = []
+
+    def home_order(page):
+        return [t.strip() for t in page.locator('.partner-list li').all_text_contents()]
+
+    def before(page):
+        names.extend(home_order(page))
+        assert len(names) >= 2, f'partenaires de l’accueil : {names}'
+
+    s.step('partenaires : l’ordre de l’accueil', f'/{slug}/', before)
+
+    def give_rank(page):
+        row = page.locator('table tbody tr').filter(has=page.get_by_role('link', name=names[-1], exact=True))
+        assert row.count() == 1, f'{row.count()} lignes pour {names[-1]}'
+        assert row.locator('.x-editable').count() == 1, 'rang non modifiable dans la liste'
+        # Sonata ne montre le crayon d'une case vide qu'au survol de sa ligne
+        row.hover()
+        row.locator('.x-editable').first.click()
+        page.locator('.editable-input input').first.fill('1')
+        with page.expect_response(lambda r: 'set-object-field-value' in r.url) as response:
+            page.locator('.editable-submit').first.click()
+        assert response.value.ok, f'{response.value.status} {response.value.url}'
+        name = names[-1].replace("'", "''")
+        rank = one(f"""SELECT p.display_order FROM partenaire p JOIN observatoire o ON o.id = p.observatoire_id
+                       WHERE o.slug = '{slug}' AND p.nom = '{name}'""")
+        assert str(rank) == '1', f'rang en base : {rank}'
+
+    s.step('partenaires : un rang donné dans la liste de l’administration', f'/{slug}/admin/partenaire/list', give_rank)
+
+    def after(page):
+        order = home_order(page)
+        assert order == [names[-1], *names[:-1]], f'ordre de l’accueil : {order}, attendu {[names[-1], *names[:-1]]}'
+
+    s.step('partenaires : l’accueil suit le rang', f'/{slug}/', after)
+
+
 def admin_steps(s, hidden):
     s.step('couleurs (sélecteurs)', f'/{SLUG}/admin/colors', lambda p: visible(p, 'form'))
     if hidden:
@@ -826,6 +865,14 @@ def main():
                         AND (finacces IS NULL OR finacces > now()) ORDER BY id LIMIT 1""")
         admin_session = signed_in('administrateur', admin)
         admin_steps(admin_session, hidden)
+        # L'ordre des partenaires : un observatoire qui en a au moins deux, et l'un de ses gestionnaires
+        ranked = c.query(BASE, """SELECT o.slug, u.email FROM observatoire o
+            JOIN role r ON r.observatoire_id = o.id AND r.valeur = 'gestionnaire' JOIN utilisateur u ON u.id = r.utilisateur_id
+            WHERE u.roleadmin IS NULL AND (u.finacces IS NULL OR u.finacces > now())
+              AND (SELECT count(*) FROM partenaire p WHERE p.observatoire_id = o.id) >= 2
+            ORDER BY o.slug, u.id LIMIT 1""", c.NEW_SERVER)
+        if ranked:
+            partner_order_steps(signed_in('gestionnaire des partenaires', ranked[0][1]), ranked[0][0])
 
         # Les parcours : de bout en bout, comme les ferait quelqu'un (journeys.py)
         trip = j.Trip(BASE, SITE, SLUG, console, lambda label: Session(browser, label, args.only, results), one, OUT)

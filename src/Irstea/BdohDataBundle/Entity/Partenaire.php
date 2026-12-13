@@ -61,6 +61,12 @@ class Partenaire implements DocumentedEntityInterface
     protected $scanR;
 
     /**
+     * Le rang du partenaire sur l'accueil de son observatoire, choisi par ses gestionnaires ; sans rang, il vient après
+     * les autres (Observatoire::getPartenairesInOrder).
+     */
+    protected ?int $displayOrder = null;
+
+    /**
      * Temporary variable used to upload file ; not mapped to Doctrine !
      *
      * @var UploadedFile
@@ -236,6 +242,16 @@ class Partenaire implements DocumentedEntityInterface
     public function getScanR()
     {
         return $this->scanR;
+    }
+
+    public function getDisplayOrder(): ?int
+    {
+        return $this->displayOrder;
+    }
+
+    public function setDisplayOrder(?int $displayOrder): void
+    {
+        $this->displayOrder = $displayOrder;
     }
 
     /**

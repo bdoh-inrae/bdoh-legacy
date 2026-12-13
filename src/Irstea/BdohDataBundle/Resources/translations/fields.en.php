@@ -68,6 +68,7 @@ return [
     /* Partenaire */
     'typeFundings'                      => 'Type of funder or organisation',
     'scanR'                             => 'ScanR Identifier (if Country = FRANCE)',
+    'displayOrder'                      => 'Order on the home page',
     'iso'                               => 'Country',
     'estFinanceur'                      => 'Is it a funder?',
     'roleOrgansation'                   => 'Organisation role',

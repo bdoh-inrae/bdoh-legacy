@@ -17,6 +17,8 @@
     <field name="estFinanceur" type="boolean" column="estFinanceur"/>
     <field name="iso" type="string" column="iso" nullable="true"/>
     <field name="scanR" type="string" column="scanR" nullable="true"/>
+    <!-- Le rang sur l'accueil de l'observatoire, choisi par ses gestionnaires (Version20261213200000) -->
+    <field name="displayOrder" type="integer" column="display_order" nullable="true"/>
     <many-to-one field="typeFundings" target-entity="Irstea\BdohDataBundle\Entity\TypeFunding" fetch="LAZY">
       <join-columns>
         <join-column name="typefundings_id" referenced-column-name="id" on-delete="SET NULL"/>

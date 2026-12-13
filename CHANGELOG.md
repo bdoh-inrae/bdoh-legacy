@@ -10,6 +10,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 - "Créer un compte et exporter" mène à une page de création du compte, puis à la page d'attente de l'export, qui se prépare pendant ce temps. On peut s'y connecter, ou continuer sans compte, et le lien du courriel de bienvenue ramène à l'export.
 - Chaque page dit ce qu'elle est aux moteurs de recherche et aux aperçus d'un lien partagé : une description (BDOH sur le portail, la présentation d'un observatoire sur son accueil, l'observatoire, la commune et les paramètres d'une station, le libellé, l'unité et les années de mesures d'une chronique, la description d'un jeu de données), les balises Open Graph, et la couleur de l'observatoire pour la barre des navigateurs de téléphone.
 - Sous le nom d'un observatoire, son formulaire dit que le modifier change l'adresse de toutes ses pages, et demande de prévenir le support avant.
+- Les gestionnaires choisissent l'ordre des partenaires sur l'accueil de leur observatoire : un rang par partenaire, qu'on donne directement dans la liste Administration, Partenaires (colonne "Ordre sur l'accueil"). Les partenaires sans rang viennent ensuite, par ordre alphabétique, au lieu d'un ordre qui changeait à chaque modification.
 - L'ancienne adresse d'un observatoire renommé renvoie vers la nouvelle : `/DRAIX/` mène à `/DRAIX-BLEONE/`, l'adresse de Draix depuis son renommage pendant les essais. Une ligne de la configuration d'Apache, à installer par `make vm-apache`.
 
 ### Corrigé

@@ -158,6 +158,9 @@ class Partenaire extends Admin
     {
         $listMapper
             ->addIdentifier('nom', null, ['route' => ['name' => 'edit']])
+            // Le rang sur l'accueil de l'observatoire, modifiable dans la liste même, sans ouvrir le partenaire
+            // (Lou, 2026-12-13 : un nombre, sans glisser-déposer)
+            ->add('displayOrder', null, ['editable' => true])
             ->add('lien')
             ->add('iso')
             ->add('estFinanceur')
