@@ -221,10 +221,10 @@ Celles qui s'accumulent pendant que Claude avance seul (Lou, 19 novembre au soir
 ## Pour reprendre
 
 Après le 13 décembre :
-0. La VM est à la 0.11.0 ; rien n'y est installé depuis. Ce qui y reste à faire : le Suivi de `dev/plans/2026-10-26_deployment.md`.
+0. La VM est à la 0.11.0 ; rien n'y est installé depuis. La prochaine version y demande `sudo make vm-apache` après `vm-update`, pour le renvoi de `/DRAIX/` (`dev/deploy/README.md`, "Installer une nouvelle version"). Ce qui y reste à faire : le Suivi de `dev/plans/2026-10-26_deployment.md`.
 1. Le code : `ROADMAP.md`, "Avant la réouverture".
 2. Le poste : le site de développement lit `bdoh_small` depuis la passe du 13 décembre au soir. `bdoh_look`, une copie de `merge_small` (avec OTHU), sert aux captures, OTHU masqué par `HIDDEN_OBSERVATORIES=OTHU` dans `.env.local`, que `use-base.sh` récrit sans cette ligne. Avant toute passe : `dev/compare/use-base.sh bdoh_small`. Restent à jouer : les lignes cliquables dans Firefox (`.python_env/bin/playwright install firefox`) et l'étape à 390 pixels de `check.py` dans un contexte émulé (`dev/browser/README.md`, dernier paragraphe).
-3. Puis toutes les passes et `make browser-check` (seule `pages` a tourné sur le code réuni), et la version.
+3. Puis toutes les passes et `make browser-check`, et la version. Sur le dernier code (0b38403), seule `pages` a tourné en entier (493/0/0/1101/0) ; `admin` sur les cas de l'observatoire et des partenaires, `make browser-check` sur ses trois étapes des partenaires.
 
 Méthode : celle de [2026-11-16_before-kit.md](2026-11-16_before-kit.md), « Méthode » (les passes de `compare.py` à la fin, une fois les changements faits ; entre-temps, les tests de l'outil, `lint:twig`, `lint:container`, des captures ). Chaque écart avec l'ancien s'inscrit dans `dev/differences.md` et, s'il est admis, dans `dev/compare/expected.py`. Le poste a dans `public/uploads/` les images de la production et les logos des partenaires, pour les captures des accueils : mettre de côté les fichiers des deux archives de `../bdoh_reference/uploads/` le temps de chaque passe d'`admin`, puis les remettre ; restent en place `CEREGE-logo.gif`, de l'état d'origine, et les trois copies du logo d'INRAE que pose la migration de la relecture.
 
