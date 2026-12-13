@@ -9,6 +9,8 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 - Un observatoire peut être masqué à qui n'en est pas membre, le temps d'une décision : il quitte les listes du portail, sa carte et l'aide, et ses pages demandent de se connecter, puis sont refusées à un compte sans rôle sur lui. Un réglage de la machine, sans changement de la base (`HIDDEN_OBSERVATORIES`, `sudo make vm-hidden OBS=…`). OTHU l'est jusqu'au vote de son comité de gestion, le 20 janvier.
 - "Créer un compte et exporter" mène à une page de création du compte, puis à la page d'attente de l'export, qui se prépare pendant ce temps. On peut s'y connecter, ou continuer sans compte, et le lien du courriel de bienvenue ramène à l'export.
 - Chaque page dit ce qu'elle est aux moteurs de recherche et aux aperçus d'un lien partagé : une description (BDOH sur le portail, la présentation d'un observatoire sur son accueil, l'observatoire, la commune et les paramètres d'une station, le libellé, l'unité et les années de mesures d'une chronique, la description d'un jeu de données), les balises Open Graph, et la couleur de l'observatoire pour la barre des navigateurs de téléphone.
+- Sous le nom d'un observatoire, son formulaire dit que le modifier change l'adresse de toutes ses pages, et demande de prévenir le support avant.
+- L'ancienne adresse d'un observatoire renommé renvoie vers la nouvelle : `/DRAIX/` mène à `/DRAIX-BLEONE/`, l'adresse de Draix depuis son renommage pendant les essais. Une ligne de la configuration d'Apache, à installer par `make vm-apache`.
 
 ### Corrigé
 

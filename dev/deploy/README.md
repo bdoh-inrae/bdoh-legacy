@@ -165,7 +165,7 @@ sudo make vm-update V=vX.Y.Z
 
 La mise à jour part du script de la version installée : depuis la 0.7.0, elle demande encore `sudo make vm-update NOM=prod V=…`, une dernière fois ; ensuite, `NOM` n'est plus à donner.
 
-Une instance qui passe à la 0.9.2 ou après : `sudo make vm-apache` après la mise à jour, qui donne son nom au site Apache, puis `sudo make vm-certificate` (section 3). De même pour la 0.9.7, qui met le magasin de `mod_md` sous `/var` : `vm-certificate` refuse un site Apache qui ne l'a pas. Pour la 0.9.8, `sudo make vm-apache` seul, qui ajoute le renvoi du port 80 vers `https`. Pour la 0.10.0, `sudo make vm-anubis` puis `sudo make vm-apache`, qui met Anubis devant BDOH. Pour la 0.10.1, `sudo make vm-anubis`, qui réécrit ses réglages (son journal réduit à ses avertissements).
+Une instance qui passe à la 0.9.2 ou après : `sudo make vm-apache` après la mise à jour, qui donne son nom au site Apache, puis `sudo make vm-certificate` (section 3). De même pour la 0.9.7, qui met le magasin de `mod_md` sous `/var` : `vm-certificate` refuse un site Apache qui ne l'a pas. Pour la 0.9.8, `sudo make vm-apache` seul, qui ajoute le renvoi du port 80 vers `https`. Pour la 0.10.0, `sudo make vm-anubis` puis `sudo make vm-apache`, qui met Anubis devant BDOH. Pour la 0.10.1, `sudo make vm-anubis`, qui réécrit ses réglages (son journal réduit à ses avertissements). Pour la version qui suit la 0.11.0, `sudo make vm-apache`, qui ajoute le renvoi de `/DRAIX/` ("Renommer un observatoire").
 
 Une instance installée avant la 0.9.1 qui passe à la 0.9.1 ou après : déballer d'abord les logos des partenaires, que sa migration demande (section 2), dans `/var/www/bdoh-prod` :
 
@@ -198,6 +198,18 @@ mesure bdoh:export:cumulative 1 $AN ID
 ```
 
 Sur le poste, le 16 novembre : 1,3 s (128 000 lignes), 6,1 s (526 000), 15 s (9 500), 164 s (106 000) et 163 s. Le second seuil des valeurs lues (50 millions) vaut la place de `/tmp` : 56 octets par valeur en CSV, que l'export écrit sans compression avant l'archive, à côté des imports. Celui des valeurs calculées (1 200 000) vaut une durée de file : la dernière commande, multipliée par onze, donne celle d'un export au seuil (une demi-heure sur le poste). Il reste au-dessus de 1 157 112, ce que l'ancien acceptait ; si la mesure le montre déraisonnable sur la VM, on en reparle avec Lou (`dev/decisions.md`, "Ouverture des données").
+
+## Renommer un observatoire
+
+Le nom d'un observatoire fait l'adresse de toutes ses pages (`/DRAIX-BLEONE/…` pour "Draix-Bleone", en capitales, sans accents ni espaces). Le renommer change donc cette adresse, et les liens vers l'ancienne répondent 404. Ce BDOH n'a pas de permalien : on évite de renommer, et le formulaire de l'observatoire demande de prévenir le support avant (`dev/decisions.md`, "L'adresse d'un observatoire suit son nom"). Les permaliens viendront avec le nouveau BDOH.
+
+Quand un observatoire est renommé quand même :
+
+1. Un renvoi de l'ancienne adresse vers la nouvelle, une ligne de `config/deploy/apache-site.conf`, dans le site de BDOH lui-même (`127.0.0.1:3001`), par une version, puis `sudo make vm-apache`. Chaque ancienne adresse renvoie directement vers l'adresse actuelle : si l'observatoire est renommé encore, ses anciennes lignes passent à la nouvelle adresse. Un nom qui n'a vécu que quelques minutes n'a été cité nulle part, et n'en demande pas. Revenir à un ancien nom demande de retirer sa ligne, sans quoi l'adresse actuelle renverrait ailleurs. Pour voir le renvoi, sur la VM, derrière Anubis (qui soumet `curl` à son défi) et le mot de passe des essais : `curl -sI -H 'Host: bdoh.inrae.fr' http://127.0.0.1:3001/ANCIEN/` doit répondre `301`, avec `Location: https://bdoh.inrae.fr/NOUVEAU/`. Puis, dans un navigateur, l'ancienne adresse mène à la nouvelle.
+2. Le lien vers BDOH de la fiche du DOI de l'observatoire, sur Recherche Data Gouv (Lou peut la modifier). Les DOI d'observatoire (`10.17180/obs.…`) mènent tous à cette fiche, qui renvoie à l'accueil de l'observatoire dans BDOH (relevé le 13 décembre 2026 pour Draix, Yzeron et l'OSR).
+3. Les fiches Theia/OZCAR, au prochain envoi : elles citent l'adresse de l'observatoire et de chacun de ses jeux de données (`Mapper.php`). D'ici là, le renvoi les couvre.
+4. Un observatoire masqué (`HIDDEN_OBSERVATORIES`, dans `.env`) l'est par son adresse : la mettre à jour le même jour (`sudo make vm-hidden OBS=…`, qui prend la liste entière), sans quoi il redevient visible de tous.
+5. Dire la nouvelle adresse à ceux qui citent l'ancienne, s'il y en a d'autres : les gestionnaires, pour leur site.
 
 ## À l'ouverture au public
 

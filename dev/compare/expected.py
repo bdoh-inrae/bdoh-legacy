@@ -73,6 +73,10 @@ TERMS = "Conditions d'utilisation communes"
 PHOTOS = 'Photographies sous Licence Ouverte'
 PHOTO_HELP = ("+T La photo est diffusée sous Licence Ouverte 2.0, comme les données. Ne la déposez que si vous en êtes "
               "l'auteur, ou avec son accord.")
+# Sous le nom d'un observatoire, ce que coûte le changer : l'adresse de ses pages (Lou, 2026-12-13)
+RENAME = 'Renommer un observatoire'
+NAME_HELP = ("+T Ce nom fait l'adresse de toutes les pages de l'observatoire. Le modifier change cette adresse, et les liens "
+             "vers l'ancienne cessent de marcher. Prévenez le support (bdoh.support@listes.inrae.fr) avant de le modifier.")
 # L'adresse des conditions d'un observatoire dans une ligne (« <site>\/DRAIX\/terms_of_use »), devenue celle de tout BDOH
 TERMS_PAGE = re.compile(r'(<site>(\\?/))[A-Z0-9_-]+\2terms_of_use')
 # Depuis le 19 novembre (Lou) : à quoi servent les informations d'un compte, sans point-virgule, et ni téléphone ni
@@ -1055,6 +1059,8 @@ RULES = [
     # (les étapes qui renvoient ce formulaire aussi : modification, couleurs, fichiers joints d'un observatoire)
     Rule('admin', rf'{ROLE} {OBS}/admin/observatoire/(?:create|\d+/edit)|observatoire : .*|fichiers joints : .*observatoire.*',
          PHOTOS, lines=(PHOTO_HELP,)),
+    Rule('admin', rf'{ROLE} {OBS}/admin/observatoire/(?:create|\d+/edit)|observatoire : .*|fichiers joints : .*observatoire.*',
+         RENAME, lines=(NAME_HELP,)),
     Rule('admin', rf'{ROLE} {OBS}/admin/utilisateur/export\?format=csv', "Export des listes de l'administration",
          lines=(RX(r'-statut (?:403|500)'), '+statut 404'), must=('+statut 404',)),
     Rule('admin', rf'gestionnaire {OBS}/admin/personnetheia/list', "Modifier le compte d'un autre, réservé aux administrateurs",

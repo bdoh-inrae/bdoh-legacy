@@ -336,11 +336,14 @@ class Observatoire extends Admin
         $repoPersonneTheia = $this->getBdohRepo('PersonneTheia');
 
         $formMapper
+            // Le nom fait l'adresse de toutes les pages de l'observatoire : on évite de le changer (dev/decisions.md,
+            // "L'adresse d'un observatoire suit son nom")
             ->add(
                 'nom',
                 TextType::class,
                 [
                     'required' => true,
+                    'help'     => $translator->trans('admin.help.observatoire.nom-info'),
                 ]
             )
             ->add(

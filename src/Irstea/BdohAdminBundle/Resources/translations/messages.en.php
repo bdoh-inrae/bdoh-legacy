@@ -709,6 +709,7 @@ $various = [
                 'warning-observatory-has-rivers'           => 'This observatory has the following river:|This observatory has the following rivers:',
                 'confirm-delete-observatory(%name%)'       => "Are you sure you want to delete the observatory “\u{a0}%name%\u{a0}”?",
                 'email-info'                               => 'Generic contact e-mail of this observatory.',
+                'nom-info'                                 => "This name makes the address of all the observatory's pages. Changing it changes that address, and links to the old one stop working. Let the support team know (bdoh.support@listes.inrae.fr) before changing it.",
                 'titre-info'                               => 'Example: “AMMA-CATCH: a hydrological, meteorological and ecological observatory on West Africa”',
                 'doi-principal-message'                    => 'Theia/OZCAR requires a single DOI for its online resources. Add the main DOI of the observatory here.',
                 'confirm-delete-observatory-info'          => '<strong style="color:red">The listed scales, basins, rivers and/or DOIs will be deleted as well.</strong>',
