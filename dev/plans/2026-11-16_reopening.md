@@ -199,6 +199,8 @@ Revu par Lou le 19 novembre, sur les captures de `../bdoh_reference/browser/reop
   - deux stations au même point, une seule sur la carte (OTHU, Oracle) : la carte du portage. Avant la réouverture
   - un gestionnaire qui ne peut supprimer aucun partenaire (Oracle) : l'ancien. Avant la réouverture
   - une unité au libellé anglais déjà pris, refusée sans dire pourquoi (relevé en cherchant un échec de l'OSR) : l'ancien. Avant la réouverture
+  - la connexion qui ramène à l'accueil du compte, au lieu de la page où l'on était (relevé par Lou, 12 décembre) : l'ancien. Corrigé avant la réouverture
+  - "Créer un compte et exporter" en premier, vers une page de création du compte, puis l'export (demandé par l'OSR et Yzeron, décidé par Lou le 12 décembre). Avant la réouverture
 
 ### 9. Ce que demande la réouverture, mi-décembre
 

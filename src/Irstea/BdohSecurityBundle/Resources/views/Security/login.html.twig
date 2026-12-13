@@ -38,7 +38,7 @@
                 <div style="display:flex;">
                     <div>{{ submit('security.login_form.connectTo'|trans, 'btn btn-success') }}</div>
                     {#- Annuler ramène à la page où l'on était #}
-                    <div style="margin-left:15px;"><a class="btn btn-danger" href="{{ target ?: path(accountRoute('home')) }}">{{ 'cancel'|trans }}</a></div>
+                    <div style="margin-left:15px;"><a class="btn btn-danger" href="{{ target ?: path(accountRoute('home')) }}" data-loading-text="{{ 'beingCanceled'|trans }}">{{ 'cancel'|trans }}</a></div>
                 </div>
             </form>
         </div>

@@ -52,6 +52,10 @@ def replaced(mode, case, why, status, *lines):
 
 OPEN = 'Ouverture des données'
 LINK = 'Connexion par lien, sans mot de passe'
+# Les liens « Se connecter » et « Créer un compte » portent la page où revenir (ReturnPath, Lou, 2026-12-12) : la page
+# change d'une page à l'autre, et l'ancien n'en mettait pas
+RETURN = "Revenir à la page où l'on était, après la connexion ou l'inscription"
+RETURN_LINK = (r'^(A \S*/(?:login|user/new))\?_target_path=\S*$', r'\1')
 MANAGERS = "Les gestionnaires d'un observatoire, dans un onglet de son accueil"
 HOMES = 'Accueils autour de la carte'
 GRAPH = "Graphique d'une chronique"
@@ -729,6 +733,9 @@ RULES = [
     # (theia aussi, pour la page du contrôle des fiches, qu'il n'avait pas rejouée depuis le 11 novembre)
     *(Rule(mode, r'.*', HEADER, rewrite=header) for mode in ('pages', 'admin', 'imports', 'accounts', 'theia')),
     *(Rule(mode, r'.*', HEADER, rewrite=footer) for mode in ('pages', 'admin', 'imports', 'accounts', 'theia')),
+    # Les liens du compte qui portent la page où revenir, sur toute page d'un visiteur sans compte
+    # (pas accounts : aucune de ses pages comparées n'en porte, « Règle sans écart » le 12 décembre)
+    Rule('pages', r'.*', RETURN, masks=(RETURN_LINK,)),
     # La liste des producteurs du formulaire d'une chronique, triée par le nouveau (2026-11-23)
     Rule('admin', r'.*', 'Listes sans tri', rewrite=producers),
     # Le bouton de menu, qui replie les deux barres sur un téléphone (Lou, 2026-11-23), sur toutes les pages
@@ -904,7 +911,7 @@ RULES = [
     # Les textes de l'invitation à créer un compte, de la page d'attente et de « Qui télécharge » (3 décembre), et ceux
     # des barèmes proposés selon leurs unités (30 novembre)
     Rule('pages', rf'{ROLE} /translations/messages\.js', INVITE, lines=(translation(r'\+', '''
-        measure.export.invite.create | measure.export.invite.exportAndCreate | measure.export.invite.favorites
+        measure.export.invite.create | measure.export.invite.createAndExport | measure.export.invite.favorites
         measure.export.invite.formTitle | measure.export.invite.formTitleDone | measure.export.invite.keep(%days%)
         measure.export.invite.login | measure.export.invite.mail | measure.export.invite.owned(%days%)
         measure.export.invite.ownedTitle | measure.export.invite.question | measure.export.invite.submit
@@ -917,6 +924,11 @@ RULES = [
         security.utilisateur.create.note | security.utilisateur.newMailUtilisateur.body.export(%days%)
         statistics.columns.accounts | statistics.columns.category | statistics.columns.organisation
         statistics.csvDownloaders | statistics.downloaders | statistics.downloadersIntro | statistics.noDownloaders'''),)),
+    # La création du compte avant l'export, et le message d'un observatoire masqué (Lou, 2026-12-12)
+    Rule('pages', rf'{ROLE} /translations/messages\.js', RETURN, lines=(translation(r'\+', '''
+        measure.export.signup.formTitle | measure.export.signup.preparing | measure.export.signup.step1
+        measure.export.signup.step2 | measure.export.signup.submit | measure.export.signup.title
+        measure.export.signup.withoutAccount | security.login_form.hiddenObservatoire'''),)),
     Rule('pages', rf'{ROLE} /translations/messages\.js', SCALE_UNITS, lines=(translation(r'\+', '''
         transformation.bareme.import.proposedFor(%entree%,%sortie%) | transformation.help.baremes-proposes'''),)),
     # Les clés de l'en-tête : « Consultation des données » devenu « Recherche avancée », le titre du portail sans

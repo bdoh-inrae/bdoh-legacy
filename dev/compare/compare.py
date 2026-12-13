@@ -577,7 +577,8 @@ LEGAL_NOTICE = re.compile(r"<p style='text-align: center;'>\s*(?:Institut nation
 # la licence pour une chronique visible, et le texte d'aide. open_data_checks vérifie ce que ces masques retirent.
 EXPORT_WIDGETS = re.compile(r'(?:<!-- The modal for Terms Of Uses -->.*?)?<!-- Link which triggers the modal for export -->.*?'
                             r'<!-- END_The modal for export -->|<button class="graph-export-button.*?</button>', re.S)
-EXPORT_TERMS = re.compile(r'<!-- Link which triggers the modal for Terms of Uses -->.*?<!-- Submit and close buttons -->', re.S)
+# (depuis le 12 décembre 2026, la licence est sous les boutons, entre ses propres marques : Lou)
+EXPORT_TERMS = re.compile(r'<!-- Link which triggers the modal for Terms of Uses -->.*?<!-- (?:Submit and close buttons|END_Terms of Uses) -->', re.S)
 EXPORT_HELP = re.compile(r'<div class="export-help-content">.*?</div>', re.S)
 # Les étiquettes des chroniques de la fenêtre d'export (2026-12-03) répètent sa liste, cachée mais comparée
 EXPORT_CHIPS = re.compile(r'<div class="export-chips">.*?</div>', re.S)
@@ -1198,8 +1199,10 @@ def reserved_checks(base, side, slug, report):
             refusals += [f'{language} {path} : statut {status}'] if status != 403 else []
             refusals += [f'{language} {path} : "{w}" absent' for w in words if w not in text]
             refusals += [f'{language} {path} : lien "{link}" absent' for link in
-                         (f'href="/{hidden_slug}/station/{station}"', f'href="/{hidden_slug}/#managers"', f'href="/{hidden_slug}/login"')
-                         if link not in page]
+                         (f'href="/{hidden_slug}/station/{station}"', f'href="/{hidden_slug}/#managers"',
+                          # la connexion ramène à la chronique (ReturnPath, Lou, 2026-12-12)
+                          f'href="/{hidden_slug}/login?_target_path={path}"')
+                         if link not in urllib.parse.unquote(page)]
     if hidden:
         # Connecté sans droit : refusé, sans "Connectez-vous" ; le lien du menu, dans cet observatoire seulement, et pas
         # dans un observatoire sans chronique réservée. Un membre (gestionnaire de l'observatoire) voit la page.
@@ -1363,8 +1366,8 @@ def managers_checks(base, old_side, new_side, report):
                 problems.append(f'{profile} /{slug}/ : adresses différentes de la page de contact')
             if not email and any(mail for _, mail in new_people):
                 problems.append(f'{profile} /{slug}/ : une adresse montrée sans compte')
-            login = f'href="/{slug}/login"'
-            if bool(email) == (login in tab) and new_people:
+            login = f'href="/{slug}/login?_target_path=/{slug}/"'  # qui ramène à l'accueil (ReturnPath)
+            if bool(email) == (login in urllib.parse.unquote(tab)) and new_people:
                 problems.append(f'{profile} /{slug}/ : phrase de connexion {"montrée" if email else "absente"}')
     report.add('nouveau seul : gestionnaires, onglet de l’accueil', ['conforme'], problems or ['conforme'])
 
@@ -2546,7 +2549,11 @@ def open_data_checks(side, console, runner, base, checks):
           status == 200 and EXPORT_MARK in body and b'export-licence' in body and b'name="termsOfUses"' not in body and b'graph-export-button' in body, f'statut {status}')
     # Sans compte, la fenêtre dit ce qu'un compte apporte, mène à la connexion, et propose « Exporter et créer un
     # compte » (Lou, 2026-11-16 et 2026-12-03 ; dev/plans/2026-12-03_account-invitation.md)
-    invited = lambda body: b'class="export-invite' in body and b'name="account"' in body and f'href="/{slug}/login"'.encode() in body
+    # « Se connecter » ramène à la chronique, la fenêtre rouverte (ReturnPath, Lou, 2026-12-12)
+    # (Symfony laisse les barres en clair dans le paramètre : on compare le texte décodé)
+    invited = lambda body: (b'class="export-invite' in body and b'name="account"' in body
+                            and re.search(rf'href="/{slug}/login\?_target_path=/{slug}/[^"]*#export"',
+                                          urllib.parse.unquote(body.decode('utf-8', 'replace'))) is not None)
     check('fenêtre d’export sans compte, ce qu’un compte apporte', invited(body))
     status, _, body = manager.get(f'/{hidden_slug}/{hidden_station}/{hidden_code}')
     check('fenêtre d’export d’une chronique cachée, avec le droit, avec ses conditions',
@@ -2572,7 +2579,8 @@ def open_data_checks(side, console, runner, base, checks):
     check('page de suivi, sans compte : y revenir par son adresse, une heure',
           'y revenir plus tard par son adresse' in text and 'une heure après la fin de l\'export' in text)
     check('page de suivi, sans compte : ce qu’un compte apporte, et son formulaire',
-          b'class="export-invite"' in body and f'action="{page}/account"'.encode() in body and f'href="/{slug}/login"'.encode() in body)
+          b'class="export-invite"' in body and f'action="{page}/account"'.encode() in body
+          and f'href="/{slug}/login?_target_path={page}"' in urllib.parse.unquote(body.decode('utf-8', 'replace')))
     check('archive pas encore prête', anonymous.get(f'{page}/file')[0] == 404)
     drain(console, runner, base)
     status, headers, body = anonymous.get(page)
@@ -2607,22 +2615,35 @@ def open_data_checks(side, console, runner, base, checks):
     # prennent le compte, et son lien part par courriel (ExportController::accountAction)
     inbox = lambda: json.loads(urllib.request.urlopen(MAILPIT + '/api/v1/messages', timeout=60).read())['messages']
     visitor = Client(side, None, slug)
+    # « Créer un compte et exporter » : la page de création du compte, puis la page d'attente (Lou, 2026-12-12)
     status, headers, _ = export(visitor, slug, visible, account='1')
-    found = re.search(r'/mesure/export/(\d+)/([0-9a-f]{32})\?account=1$', headers.get('Location', ''))
-    check('« Exporter et créer un compte », vers la page d’attente', status == 302 and found, f"statut {status}, {headers.get('Location')}")
+    found = re.search(r'/mesure/export/(\d+)/([0-9a-f]{32})/signup$', headers.get('Location', ''))
+    check('« Créer un compte et exporter », vers la création du compte', status == 302 and found, f"statut {status}, {headers.get('Location')}")
     if found:
         job2, token2 = found.groups()
         page2 = f'/{slug}/mesure/export/{job2}/{token2}'
-        _, _, body = visitor.get(page2 + '?account=1')
+        _, _, body = visitor.get(page2 + '/signup')
         csrf = re.search(rb'name="irstea_bdohsecuritybundle_newutilisateurtype\[_token\]"[^>]*value="([^"]+)"', body)
-        check('page d’attente, formulaire d’inscription ouvert', csrf is not None and b'data-signup-form hidden' not in body)
+        check('création du compte : formulaire, connexion, et de quoi continuer sans compte',
+              csrf is not None and b'name="from" value="signup"' in body and f'href="{page2}"'.encode() in body
+              and f'href="/{slug}/login?_target_path=' in urllib.parse.unquote(body.decode('utf-8', 'replace')))
         field = lambda name: f'irstea_bdohsecuritybundle_newutilisateurtype[{name}]'
         address = f'attente-{job2}@compare.invalid'
         category = query(base, 'SELECT min(id) FROM categorie', NEW_SERVER)[0][0]
-        status, headers, _ = visitor.get(f'{page2}/account', urllib.parse.urlencode({
-            field('email'): address, field('prenom'): 'Camille', field('nom'): 'Attente', field('organisme'): 'Organisme essai',
-            field('categorie'): category, field('_token'): csrf.group(1).decode() if csrf else ''}).encode(), {'Referer': side.url + page2})
-        check('compte créé depuis la page d’attente', status == 302 and headers.get('Location', '').endswith(page2), f'statut {status}')
+        signup = lambda email: visitor.get(f'{page2}/account', urllib.parse.urlencode({
+            field('email'): email, field('prenom'): 'Camille', field('nom'): 'Attente', field('organisme'): 'Organisme essai',
+            field('categorie'): category, field('_token'): csrf.group(1).decode() if csrf else '', 'from': 'signup'}).encode(),
+            {'Referer': side.url + page2 + '/signup'})
+        taken = query(base, 'SELECT email FROM utilisateur ORDER BY id LIMIT 1', NEW_SERVER)[0][0]
+        status, _, body = signup(taken)
+        check('création du compte, adresse prise : la même page, avec l’erreur', status == 200 and b'export-two-steps' in body
+              and b'has-error' in body, f'statut {status}')
+        status, headers, _ = signup(address)
+        check('compte créé depuis la création du compte, vers la page d’attente', status == 302 and headers.get('Location', '').endswith(page2), f'statut {status}')
+        # La tâche n'a pas encore tourné : le dernier courriel de l'adresse est celui de bienvenue
+        welcome = last_mail(address)
+        check('courriel de bienvenue : le lien de connexion ramène à l’export',
+              f'_target_path={page2}' in urllib.parse.unquote(html.unescape(welcome['HTML'] or welcome['Text'])))
         check('export rattaché au compte, sa marque changée',
               (exports_dir / f'{token2}.owner').is_file() and not (exports_dir / f'{token2}.anon').is_file())
         drain(console, runner, base)
@@ -4818,7 +4839,8 @@ def run_accounts(args):
               f"{[l for l in portal if 'logout' in l or 'login' in l]}, observatoire {[l for l in home if 'logout' in l]}")
         user.get('/logout')
         home = page_lines(side.url, *user.get(f'/{slug}/'))
-        check('déconnexion depuis le portail, partout', f'A /{slug}/login' in home and f'A /{slug}/logout' not in home,
+        # (le lien de connexion porte la page où revenir : ReturnPath, 2026-12-12)
+        check('déconnexion depuis le portail, partout', any(l.startswith(f'A /{slug}/login') for l in home) and f'A /{slug}/logout' not in home,
               str([l for l in home if 'login' in l or 'logout' in l]))
         asker = Client(side, None, slug)
         token = dict(form_of(asker, '/login').fields).get('_csrf_token', '')

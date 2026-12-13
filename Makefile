@@ -22,7 +22,7 @@ ENCORE = docker run --rm --network none --user $(HOST_UID):$(HOST_GID) -e HOME=/
 	-v $(CURDIR):/var/www/bdoh bdoh-app node_modules/.bin/encore
 DB_CONTAINER = $(if $(filter new,$(SERVER)),bdoh-db,bdoh-reference-db)
 
-.PHONY: help app-install assets start stop composer phpstan browser-check anonymize db db-small inspect fingerprint migrate reference-app reference-start reference-stop reference-base reference-17-start mail-start worker-start test-kit test-contacts vm-deps vm-env vm-build vm-db vm-anubis vm-apache vm-certificate vm-mail vm-mail-test vm-worker vm-backup vm-update vm-merge-othu vm-unmerge-othu vm-status merge-othu release
+.PHONY: help app-install assets start stop composer phpstan browser-check anonymize db db-small inspect fingerprint migrate reference-app reference-start reference-stop reference-base reference-17-start mail-start worker-start test-kit test-contacts vm-deps vm-env vm-build vm-db vm-anubis vm-apache vm-certificate vm-mail vm-mail-test vm-worker vm-backup vm-update vm-merge-othu vm-unmerge-othu vm-hidden vm-status merge-othu release
 
 help: ## Liste les commandes
 	@grep -E '^[a-z0-9-]+:.*## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*## "} {printf "  %-19s %s\n", $$1, $$2}'
@@ -158,6 +158,10 @@ vm-merge-othu: ## VM : fond OTHU dans la production, base sauvegardée avant : s
 
 vm-unmerge-othu: ## VM : retire OTHU de la production, tant que personne n'y a écrit : sudo make vm-unmerge-othu
 	NOM=$(NOM) $(VM) unmerge-othu
+
+vm-hidden: ## VM : masque des observatoires à qui n'en est pas membre : sudo make vm-hidden OBS=OTHU (OBS= pour aucun)
+	# OBS= donné vide démasque tout ; OBS absent est refusé, pour ne rien démasquer par oubli
+	NOM=$(NOM) $(if $(filter undefined,$(origin OBS)),,OBS=$(OBS)) $(VM) hidden
 
 vm-status: ## VM : version installée, services, réponse du site : sudo make vm-status
 	NOM=$(NOM) $(VM) status

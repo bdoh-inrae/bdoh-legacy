@@ -474,6 +474,18 @@ cmd_unmerge_othu() {
     step "OTHU est retiré de la production ; le site rouvre"
 }
 
+# Les observatoires masqués à tous sauf à leurs membres (HIDDEN_OBSERVATORIES, Security/HiddenObservatoires.php) :
+# OTHU jusqu'au vote de son comité de gestion, le 20 janvier 2027 (Lou, 2026-12-12). OBS= les démasque tous. Le site
+# lit .env à chaque requête : rien à relancer.
+cmd_hidden() {
+    instance
+    [[ -v OBS ]] || die "Préciser OBS= : les slugs des observatoires à masquer, séparés par des virgules (OBS= pour aucun)"
+    [[ $OBS =~ ^[A-Z0-9_,-]*$ ]] || die "OBS= : des slugs en majuscules, séparés par des virgules, comme OTHU"
+    grep -q '^HIDDEN_OBSERVATORIES=' .env || echo 'HIDDEN_OBSERVATORIES=' >> .env
+    printf '%s' "$OBS" | env_set HIDDEN_OBSERVATORIES
+    echo "Observatoires masqués : ${OBS:-aucun}"
+}
+
 cmd_status() {
     instance
     echo "Version : $(git describe --tags --always)"
@@ -482,5 +494,5 @@ cmd_status() {
 }
 
 [[ $(id -u) == 0 ]] || die "En root : sudo make vm-…"
-[[ $# -eq 1 && $(type -t "cmd_${1//-/_}") == function ]] || die "Étapes : deps env build db anubis apache certificate mail mail-test worker backup update merge-othu unmerge-othu status"
+[[ $# -eq 1 && $(type -t "cmd_${1//-/_}") == function ]] || die "Étapes : deps env build db anubis apache certificate mail mail-test worker backup update merge-othu unmerge-othu hidden status"
 "cmd_${1//-/_}"; exit

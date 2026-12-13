@@ -539,6 +539,115 @@ def control_points(trip, manager_session, station, code, cid, unit, quality):
     s.step('points de contrôle : importés', f'/{slug}/admin/controle/import', import_points)
 
 
+# --- Revenir à la page où l'on était (Lou, 2026-12-12) ------------------------------------------------------
+
+def ask_link(page, email):
+    """La page de connexion : l'adresse, puis le lien par courriel."""
+    page.locator('#email').fill(email)
+    submit(page)
+
+
+def return_after_login(trip, chronique_page):
+    """« Se connecter » depuis la fenêtre d'export ramène à la chronique, la fenêtre rouverte ; « Créer un compte »
+    depuis une page y ramène, et le lien du courriel de bienvenue aussi (ReturnPath)."""
+    s = trip.new_session('retour après connexion')
+    email = trip.one("""SELECT email FROM utilisateur WHERE roleadmin IS NULL AND (finacces IS NULL OR finacces > now())
+                         ORDER BY id DESC LIMIT 1""")
+
+    def from_export(page):
+        page.locator('[data-target^="#export-"]').first.click()
+        visible(page, '.modal.in .export-login a')
+        with page.expect_navigation(wait_until='networkidle'):
+            page.locator('.modal.in .export-login a').click()
+        assert '_target_path=' in page.url, f'la page n’est pas portée : {page.url}'
+        ask_link(page, email)
+        trip.follow_mailed_link(page, email)
+        assert page.url == trip.site + chronique_page, f'pas revenu à la chronique : {page.url}'
+        visible(page, '.modal.in [name=exportFormat]')
+        visible(page, ACCOUNT)
+
+    s.step('depuis la fenêtre d’export, la chronique et sa fenêtre', chronique_page, from_export)
+
+    other = trip.new_session('retour après inscription')
+    address = f'retour-{int(time.time())}@example.invalid'
+
+    def signup(page):
+        with page.expect_navigation(wait_until='networkidle'):
+            page.locator('#userbar a[href*="/user/new"]').first.click()
+        field = lambda name: page.locator(f'[name$="[{name}]"]').first
+        field('email').fill(address)
+        field('prenom').fill('Camille')
+        field('nom').fill('Retour')
+        field('organisme').fill('INRAE')
+        field('categorie').select_option(index=1)
+        submit(page, '.signup-form')
+        assert page.url == trip.site + chronique_page, f'pas revenu à la chronique : {page.url}'
+        assert 'e-mail' in notice(page), f'pas de message : {notice(page)[:200]}'
+        trip.follow_mailed_link(page, address)
+        assert page.url == trip.site + chronique_page, f'le lien de bienvenue ne ramène pas à la chronique : {page.url}'
+        visible(page, ACCOUNT)
+
+    other.step('inscription depuis une chronique, puis son lien', chronique_page, signup)
+
+
+# --- Un observatoire masqué (Lou, 2026-12-12 : OTHU) ------------------------------------------------------------
+
+def hidden_observatory(trip):
+    """Un observatoire masqué le temps du parcours (HIDDEN_OBSERVATORIES) : absent du portail pour qui n'en est pas
+    membre, ses pages derrière la connexion, refusées à un compte sans rôle, ouvertes à un gestionnaire."""
+    row = trip.rows(f"""SELECT o.slug, u.email FROM observatoire o JOIN role r ON r.observatoire_id = o.id
+        JOIN utilisateur u ON u.id = r.utilisateur_id
+        WHERE o.slug <> '{trip.slug}' AND r.valeur = 'gestionnaire' AND u.roleadmin IS NULL
+          AND (u.finacces IS NULL OR u.finacces > now()) ORDER BY o.id, u.id LIMIT 1""")
+    outsider = trip.one("""SELECT email FROM utilisateur u WHERE roleadmin IS NULL AND (finacces IS NULL OR finacces > now())
+        AND NOT EXISTS (SELECT 1 FROM role r WHERE r.utilisateur_id = u.id) ORDER BY id LIMIT 1""")
+    if not row or not outsider:
+        return
+    slug, member = row[0]
+    station = trip.one(f"""SELECT st.code FROM station st JOIN stations_sites ss ON ss.station_id = st.id
+        JOIN siteexperimental si ON si.id = ss.site_id JOIN observatoire o ON o.id = si.observatoire_id
+        WHERE o.slug = '{slug}' ORDER BY st.code LIMIT 1""")
+    page_path = f'/{slug}/station/{station}'
+    env = c.ENV_LOCAL.read_text()
+    c.ENV_LOCAL.write_text(env + f'HIDDEN_OBSERVATORIES={slug}\n')
+    try:
+        s = trip.new_session(f'observatoire masqué ({slug})')
+
+        def portal(page):
+            assert page.locator(f'a.observatory-card[href*="/{slug}/"]').count() == 0, 'sa fiche est au portail'
+            assert page.locator(f'a[href^="/{slug}/"]').count() == 0, 'un lien y mène depuis le portail'
+
+        s.step('absent du portail', '/', portal)
+
+        def login_first(page):
+            assert f'/{slug}/login' in page.url, f'pas de connexion demandée : {page.url}'
+            assert 'membres' in page.locator('.alert-info').inner_text(), 'la page ne dit pas pourquoi'
+
+        s.step('ses pages demandent de se connecter', page_path, login_first)
+
+        def outsider_refused(page):
+            ask_link(page, outsider)
+            trip.follow_mailed_link(page, outsider)
+            response = page.goto(trip.site + page_path, wait_until='networkidle')
+            assert response.status == 403, f'statut {response.status}'
+            s.problems.clear()  # ce refus est celui qu'on attend
+
+        s.step('refusées à un compte sans rôle', page_path, outsider_refused)
+
+        m = trip.new_session(f'observatoire masqué ({slug}), gestionnaire')
+
+        def member_back(page):
+            ask_link(page, member)
+            trip.follow_mailed_link(page, member)
+            assert page.url == trip.site + page_path, f'pas revenu à la page demandée : {page.url}'
+            page.goto(trip.site + '/', wait_until='networkidle')
+            assert page.locator(f'a.observatory-card[href*="/{slug}/"]').count() == 1, 'sa fiche manque au portail'
+
+        m.step('ouvertes à un gestionnaire, qui revient à la page demandée', page_path, member_back)
+    finally:
+        c.ENV_LOCAL.write_text(env)
+
+
 def jobs_page(trip, admin_session):
     """Les pages de suivi des tâches se lisent, et une tâche se suit jusqu'à sa page."""
     s, slug = admin_session, trip.slug
