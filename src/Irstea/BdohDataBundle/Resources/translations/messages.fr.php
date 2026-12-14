@@ -79,7 +79,6 @@ HELP
         // (Lou, 2026-12-03 ; dev/plans/2026-12-03_account-invitation.md)
         'invite'       => [
             'question'        => 'Exporter avec un compte ?',
-            'title'           => 'Créer un compte ?',
             'text'            => "Un compte aide les gestionnaires à mieux connaître l'intérêt porté à leurs données, pour orienter leurs projets et faire vivre l'observatoire.",
             'mail'            => "Le lien de l'export par e-mail",
             'keep(%days%)'    => "Le lien gardé %days% jours, au lieu d'une heure",
@@ -104,7 +103,6 @@ HELP
             'step2'          => 'Votre export',
             'formTitle'      => 'Votre compte',
             'preparing'      => "Votre export se prépare pendant ce temps. Il vous attend à l'étape suivante, une fois votre adresse confirmée.",
-            'withoutAccount' => 'Télécharger sans créer de compte',
             'submit'         => 'Créer mon compte',
         ],
         // Le volume d'une demande et ses deux seuils (ExportController, réglés dans l'environnement ; Lou, 2026-11-16)
@@ -117,13 +115,12 @@ HELP
         'tooMany'      => "Trop d'exports demandés depuis votre adresse : réessayez dans une heure, ou connectez-vous.",
         'busy'         => "La file des exports est chargée : réessayez plus tard, ou connectez-vous.",
         'status'       => [
-            'title'             => 'Export de chroniques',
             'waiting'           => "Votre export attend son tour. Cette page se met à jour d'elle-même, et vous pouvez y revenir plus tard par son adresse.",
             'running'           => "L'export se prépare. Cette page se met à jour d'elle-même, et vous pouvez y revenir plus tard par son adresse.",
             'finished(%days%)'  => 'Votre export est prêt. Ce lien reste valable %days% jours.',
             // Sans compte, une heure après la fin de l'export (Lou, 2026-12-03 ; ExportFiles)
-            'finishedAnonymous' => "[0,1] Sans compte, ce lien reste valable une heure après la fin de l'export : encore une minute. Avec un compte, %days% jours, et il arrive par e-mail. | ]1,Inf] Sans compte, ce lien reste valable une heure après la fin de l'export : encore %count% minutes. Avec un compte, %days% jours, et il arrive par e-mail.",
-            'linkAnonymous(%days%)' => "Sans compte, son lien restera valable une heure après la fin de l'export. Avec un compte, %days% jours, et il arrive par e-mail.",
+            'finishedAnonymous' => "[0,1] Sans compte, ce lien reste valable une heure après la fin de l'export : encore une minute. | ]1,Inf] Sans compte, ce lien reste valable une heure après la fin de l'export : encore %count% minutes.",
+            'linkAnonymous'     => "Sans compte, son lien restera valable une heure après la fin de l'export.",
             // La page d'attente remise en forme (dev/plans/2026-12-03_account-invitation.md)
             'card'              => 'Votre export',
             'steps'             => ['waiting' => 'Demandé', 'running' => 'En cours', 'finished' => 'Prêt'],

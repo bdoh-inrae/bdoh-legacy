@@ -208,7 +208,7 @@ GONE_KEYS = """Bad credentials. | User account has expired. | consult.help.chron
 NEW_KEYS = """Error.file.cantWrite(%file%) | dateMonthShort | oneMonth | admin.sendJson.missingCredentials | export.exportMail.body(%link%, %days%)
     map.onMap | map.seeStation | map.sites | map.title | map.withoutPosition | map.zoomHint | overview.hint | overview.title | measure.export.busy | measure.export.licence | measure.export.status.download
     measure.export.status.expired | measure.export.status.failed | measure.export.status.finished(%days%)
-    measure.export.status.running | measure.export.status.title | measure.export.status.waiting | measure.export.tooHeavy
+    measure.export.status.running | measure.export.status.waiting | measure.export.tooHeavy
     measure.export.status.keep(%days%) | measure.export.tooLarge | measure.export.values.read | measure.export.values.computed
     historique.withoutAccount | measure.export.account | measure.export.accountFull | consult.help.chronique.reserved
     reserved.subtitle | reserved.what | reserved.distribution | reserved.producer(%producer%) | reserved.station(%station%)
@@ -970,14 +970,14 @@ RULES = [
         measure.export.invite.formTitle | measure.export.invite.formTitleDone | measure.export.invite.keep(%days%)
         measure.export.invite.login | measure.export.invite.mail | measure.export.invite.owned(%days%)
         measure.export.invite.ownedTitle | measure.export.invite.question | measure.export.invite.submit
-        measure.export.invite.text | measure.export.invite.title | measure.export.invite.volume
+        measure.export.invite.text | measure.export.invite.volume
         measure.export.invite.mineTitle | measure.export.invite.mine(%days%)
         measure.export.signup.title | measure.export.signup.step1 | measure.export.signup.step2 | measure.export.signup.formTitle
-        measure.export.signup.preparing | measure.export.signup.withoutAccount | measure.export.signup.submit
+        measure.export.signup.preparing | measure.export.signup.submit
         measure.export.status.back.chronique | measure.export.status.back.favorites
         measure.export.status.back.observatory | measure.export.status.card | measure.export.status.chroniques
         measure.export.status.downloadArchive | measure.export.status.finishedAnonymous
-        measure.export.status.linkAnonymous(%days%) | measure.export.status.minutes | measure.export.status.period
+        measure.export.status.linkAnonymous | measure.export.status.minutes | measure.export.status.period
         measure.export.status.steps.finished | measure.export.status.steps.running | measure.export.status.steps.waiting
         security.utilisateur.create.note | security.utilisateur.newMailUtilisateur.body.export(%days%)
         statistics.columns.accounts | statistics.columns.category | statistics.columns.organisation

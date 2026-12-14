@@ -210,6 +210,14 @@ button.favorite-star {
         }
     }
 }
+// Les boutons de la barre d'outils d'une page (« Exporter la chronique », la modification, le vidage) : l'icône et le
+// texte centrés l'un sur l'autre. L'icône flottait (base.less, .iconText) sur une ligne de texte plus basse qu'elle, et
+// le texte passait 2 pixels au-dessus de son milieu (Lou, 2026-12-14 ; mesuré sur les pixels dessinés)
+.toolbox-btns > a.iconText {
+    display: inline-flex;
+    align-items: center;
+    & > * { float: none; }
+}
 // Le lien vers le site d'un observatoire, à côté du titre de son accueil : une icône qui n'était pas dans Silk
 .icon-external {
     .bdoh-icon(open_in_new);
@@ -382,6 +390,11 @@ a.row-link-view:not(:focus) {
     .export-back { margin: 16px 0 0; }
 }
 .export-side { flex: 5 1 320px; }
+// « Créer un compte et exporter », aux deux étapes : le compte à gauche, l'export à droite, de même largeur (Lou,
+// 2026-12-14)
+.export-page-account-first {
+    .export-side, .export-card { flex: 1 1 360px; }
+}
 // Les trois étapes d'un export : faites, en cours (le symbole de chargement), à venir
 .export-steps {
     display: flex;
@@ -517,14 +530,59 @@ a.row-link-view:not(:focus) {
     &:hover, &:focus { color: @link-hover-color; text-decoration: underline; }
 }
 .signup-info p { font-size: 13px; line-height: 1.5; color: #4a5155; }
+// L'en-tête des fenêtres, toutes les mêmes : un seul trait sous le titre, de la couleur du thème comme sous le titre
+// d'une page, au lieu du trait gris de Bootstrap en plus du filet des titres (#main h1) ; la croix dans l'angle,
+// « Aide » à sa gauche, comme une entrée de menu, de la même couleur, et le titre sur leur ligne, assez bas pour ne pas
+// coller au haut ; sous le trait, le même espace que sous le titre d'une page (Lou, 2026-12-14 ; essayés et écartés :
+// la croix dans une case sur la ligne du titre, le titre sous une barre blanche)
+@modal-corner: 8px;     // la distance de la case de la croix au bord droit de la fenêtre
+@modal-top: 12px;       // la distance de « Aide » et de la case de la croix au haut de la fenêtre
+@modal-corner-box: 34px; // la case de la croix, et la hauteur de « Aide »
+.modal-content { position: relative; }
+.modal-header {
+    margin: 0 15px;
+    // En haut, 9 pixels : le milieu des capitales du titre sur celui de la croix et de « Aide » (mesuré sur les pixels
+    // dessinés) ; à droite, la place de la croix, et dans la fenêtre d'export celle de « Aide »
+    padding: 9px 30px 6px 0;
+    border-bottom: 1px solid @lineColor;
+    h1, h2 { margin: 0; }
+    .close, .export-help-link {
+        position: absolute;
+        top: @modal-top;
+        height: @modal-corner-box;
+        display: flex;
+        align-items: center;
+        margin: 0;
+        color: #6b7378;
+        opacity: 1;
+        text-decoration: none;
+        &:hover, &:focus { color: @inkColor; opacity: 1; }
+    }
+    .close {
+        // Deux pixels plus haut que « Aide » : le trait de la croix au milieu de sa hauteur (mesuré sur les pixels dessinés)
+        top: @modal-top - 2px;
+        right: @modal-corner;
+        width: @modal-corner-box;
+        justify-content: center;
+        font-size: 26px;
+        font-weight: 400;
+        line-height: 1;
+    }
+    .export-help-link { right: @modal-corner + @modal-corner-box + 12px; font-size: 15px; }
+}
+.export-modal .modal-header { padding-right: 100px; }
+#main .modal-header h1, #main.modal-header h1 { margin: 0; padding: 0; border-bottom: 0; }
+// Le choix des chroniques du visualiseur (Viewer/selector-template.html.twig) porte id="main" sur son en-tête : la
+// règle des pages (#main, sans marge) l'emporterait sur celle des fenêtres
+#main.modal-header { margin: 0 15px; padding-bottom: 6px; }
+.modal-header ~ .modal-body, .modal-header ~ form > .modal-body:first-child { padding-top: 26px; }
 // La fenêtre d'export (Modal/export.html.twig), plus compacte et plus large : le format et le type d'export sur une
-// ligne, la période dans le fuseau à côté du fuseau, les chroniques en étiquettes, l'aide en icône, puis l'invitation,
+// ligne, la période dans le fuseau à côté du fuseau, les chroniques en étiquettes, puis l'invitation,
 // le texte à gauche et ce qu'un compte apporte à droite, et le pied (dev/plans/2026-12-03_account-invitation.md)
 @media (min-width: 768px) { .export-modal .modal-dialog { width: 720px; } }
 .export-modal {
     .modal-body { padding-bottom: 6px; }
     .modal-body .form-group { margin-bottom: 12px; }
-    .export-help-link { margin: 4px 10px 0 0; color: @inkColor; }
     .export-pair {
         display: flex;
         align-items: center;
@@ -545,7 +603,7 @@ a.row-link-view:not(:focus) {
     .export-range { color: #6b7378; font-size: 12.5px; line-height: 1.35; }
     .export-chips { display: flex; flex-wrap: wrap; gap: 6px; padding-top: 4px; }
     .export-chip { padding: 3px 10px; border: 1px solid @lineColor; border-radius: @border-radius-small; font-size: 13px; }
-    .export-invite { margin: 6px 0 4px; padding: 12px 16px; }
+    .export-invite { margin: 24px 0 0; padding: 12px 16px; }
     .export-invite h2 { font-size: 15px; margin-bottom: 4px; }
     .export-invite p { margin: 0; }
     .export-invite-cols {
@@ -555,12 +613,12 @@ a.row-link-view:not(:focus) {
         align-items: center;
         @media (max-width: 600px) { grid-template-columns: 1fr; gap: 10px; }
     }
-    .export-terms { margin: 2px 0 10px; }
+    // Entre le cadre du compte et les boutons, sans trait, la licence avec de l'air autour, puis « Déjà un compte ?
+    // Se connecter » à gauche des boutons (Lou, 2026-12-14)
+    .export-footer { text-align: left; border-top: 0; padding-top: 10px; }
+    .export-terms { margin: 0 0 16px; }
     .export-licence { font-size: 12.5px; color: #6b7378; line-height: 1.4; }
     .export-licence a { color: #6b7378; text-decoration: underline; }
-    .export-invite p.export-login { margin-top: 6px; }
-    // Les boutons, juste sous le cadre du compte, l'action d'abord (dev/plans/2026-12-14_export-path.md)
-    .export-footer { border-top: 0; padding-top: 4px; }
     .export-actions {
         display: flex;
         align-items: center;
@@ -569,5 +627,6 @@ a.row-link-view:not(:focus) {
         gap: 8px;
         .btn + .btn { margin-left: 0; }
         .btn-link { color: @text-color; }
+        .export-login { margin-right: auto; font-size: 13px; }
     }
 }

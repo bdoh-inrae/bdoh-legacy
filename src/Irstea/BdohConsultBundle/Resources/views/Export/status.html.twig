@@ -2,7 +2,9 @@
 
 {#- L'état d'un export, par son lien : un visiteur sans compte n'a ni courriel ni page des tâches. À gauche, l'export :
  # ce qui est exporté, où il en est, puis l'archive ; à droite, sans compte, l'invitation à en créer un
- # (dev/plans/2026-12-03_account-invitation.md). Seul l'encadré de l'export se met à jour (js/export-status.js). -#}
+ # (dev/plans/2026-12-03_account-invitation.md). À la seconde étape de « Créer un compte et exporter », le compte à
+ # gauche et l'export à droite, comme à la première et dans l'ordre du bouton (Lou, 2026-12-14). Seul l'encadré de
+ # l'export se met à jour (js/export-status.js). -#}
 {%- import '@IrsteaBdohConsult/macros.html.twig' as macros -%}
 {%- set single = chroniques|length == 1 ? chroniques|first : null -%}
 {%- set pending = state in ['waiting', 'running'] -%}
@@ -14,7 +16,9 @@
     {%- endif %}
 {% endblock %}
 
-{%- set title = (twoSteps ? 'measure.export.signup.title' : 'measure.export.status.title')|trans -%}
+{#- Le titre reprend ce qui a été demandé : la fenêtre « Exporter la chronique » (ou « les chroniques »), ou le bouton
+ # « Créer un compte et exporter » (Lou, 2026-12-14) -#}
+{%- set title = twoSteps ? 'measure.export.signup.title'|trans : 'measure.export.title'|trans({'%count%': chroniques|length}) -%}
 
 {% block title %}{{ title }}{% endblock %}
 
@@ -44,7 +48,8 @@
     {{ include('@IrsteaBdohConsult/Export/_two-steps.html.twig', {now: 2}) }}
     {%- endif %}
 
-    <div class="export-page">
+    <div class="export-page{% if twoSteps %} export-page-account-first{% endif %}">
+        {%- if twoSteps %}{{ block('account') }}{% endif %}
         <div class="export-card" id="export-card" data-state="{{ state }}" aria-live="polite">
             <h2>{{ 'measure.export.status.card'|trans }}</h2>
             {{ include('@IrsteaBdohConsult/Export/_what.html.twig') }}
@@ -69,7 +74,7 @@
             </p>
             <p class="export-note">
                 {%- if anonymous %}
-                {{- 'measure.export.status.finishedAnonymous'|trans({'%count%': minutesLeft, '%days%': keepDays}) -}}
+                {{- 'measure.export.status.finishedAnonymous'|trans({'%count%': minutesLeft}) -}}
                 {%- else %}
                 {{- 'measure.export.status.finished(%days%)'|trans({'%days%': keepDays}) -}}
                 {%- endif -%}
@@ -77,7 +82,7 @@
             {%- elseif pending %}
             <p>{{ ('measure.export.status.' ~ state)|trans }}</p>
             {%- if anonymous %}
-            <p class="export-note">{{ 'measure.export.status.linkAnonymous(%days%)'|trans({'%days%': keepDays}) }}</p>
+            <p class="export-note">{{ 'measure.export.status.linkAnonymous'|trans }}</p>
             {%- endif %}
             {%- else %}
             <p>{{ ('measure.export.status.' ~ state)|trans }}</p>
@@ -96,7 +101,12 @@
             {%- endif %}
         </div>
 
-        {#- À droite, le compte (dev/plans/2026-12-14_export-path.md) : le code qu'attend la demande de connexion de ce
+        {%- if not twoSteps %}{{ block('account') }}{% endif %}
+    </div>
+{% endblock %}
+
+{% block account %}
+        {#- Le compte (dev/plans/2026-12-14_export-path.md) : le code qu'attend la demande de connexion de ce
          # navigateur ; l'export de ce compte ; un export rattaché à un compte, vu sans être connecté ; sans compte,
          # l'invitation, et le formulaire d'inscription ouvert sur place (js/export-status.js ; sans JavaScript, le
          # bouton mène à la page d'inscription). -#}
@@ -125,7 +135,7 @@
         <div class="export-side">
             <div class="export-invite" data-signup>
                 <h2 data-open-title="{{ 'measure.export.invite.formTitleDone'|trans }}">
-                    {{- (withAccount ? 'measure.export.invite.formTitleDone' : 'measure.export.invite.title')|trans -}}
+                    {{- (withAccount ? 'measure.export.invite.formTitleDone' : 'measure.export.invite.question')|trans -}}
                 </h2>
                 <p>{{ 'measure.export.invite.text'|trans }}</p>
                 <div data-signup-closed{% if withAccount %} hidden{% endif %}>
@@ -141,5 +151,4 @@
             </div>
         </div>
         {%- endif %}
-    </div>
 {% endblock %}

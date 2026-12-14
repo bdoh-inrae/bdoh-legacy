@@ -2,8 +2,8 @@
 
 {#- « Créer un compte et exporter », la première de deux étapes (Lou, 2026-12-12) : la création du compte, pendant que
  # l'export se prépare, puis la page de téléchargement, où cette page continue d'elle-même une fois l'adresse confirmée
- # (Security/EmailLogin.php). Les mêmes blocs aux mêmes places que la page de téléchargement : l'export à gauche, le
- # compte à droite (dev/plans/2026-12-14_export-path.md). -#}
+ # (Security/EmailLogin.php). Dans l'ordre du bouton, aux deux étapes : le compte à gauche, l'export à droite ; aucun
+ # lien pour télécharger sans compte, qui brouillerait les deux étapes (Lou, 2026-12-14). -#}
 {%- import '@IrsteaBdohConsult/macros.html.twig' as macros -%}
 {%- set single = chroniques|length == 1 ? chroniques|first : null -%}
 {%- set status = path('bdoh_data_measure_export_status', {id: id, token: token}) -%}
@@ -26,13 +26,7 @@
     <h1>{{ 'measure.export.signup.title'|trans }}</h1>
     {{ include('@IrsteaBdohConsult/Export/_two-steps.html.twig', {now: 1}) }}
 
-    <div class="export-page">
-        <div class="export-card">
-            <h2>{{ 'measure.export.status.card'|trans }}</h2>
-            {{ include('@IrsteaBdohConsult/Export/_what.html.twig') }}
-            <p class="export-note">{{ 'measure.export.signup.preparing'|trans }}</p>
-            <p class="export-back"><a href="{{ status }}">{{ 'measure.export.signup.withoutAccount'|trans }}</a></p>
-        </div>
+    <div class="export-page export-page-account-first">
         <div class="export-side">
             <div class="export-invite">
                 <h2>{{ 'measure.export.signup.formTitle'|trans }}</h2>
@@ -44,6 +38,11 @@
                 <p class="export-login">{{ 'measure.export.invite.login'|trans({'%login%': accountPath('login')})|raw }}</p>
                 {%- endif %}
             </div>
+        </div>
+        <div class="export-card">
+            <h2>{{ 'measure.export.status.card'|trans }}</h2>
+            {{ include('@IrsteaBdohConsult/Export/_what.html.twig') }}
+            <p class="export-note">{{ 'measure.export.signup.preparing'|trans }}</p>
         </div>
     </div>
 {% endblock %}

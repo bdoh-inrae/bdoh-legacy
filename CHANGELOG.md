@@ -4,6 +4,17 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 
 ## Non publié
 
+### Modifié
+
+- "Créer un compte et exporter" suit l'ordre de son bouton : le compte à gauche et l'export à droite, à la création du compte comme au téléchargement. La création du compte n'a plus de lien pour télécharger sans compte, qui brouillait les deux étapes : qui n'en veut pas a le bouton "Exporter".
+- La page de téléchargement prend le titre de la fenêtre, "Exporter la chronique" (ou "Exporter les chroniques"), au lieu de "Export de chroniques", et son invitation celui de la fenêtre, "Exporter avec un compte ?". Sans compte, la note sous l'export ne redit plus les avantages d'un compte, que l'invitation liste à côté.
+- Dans la fenêtre d'export, la licence revient entre le cadre du compte et les boutons, et "Déjà un compte ? Se connecter" à gauche des boutons, comme dans la 0.11.0, avec plus d'air autour du cadre.
+- L'en-tête des fenêtres : un seul trait sous le titre, au lieu de deux, la croix dans l'angle, et le titre sur sa ligne, avec plus d'espace sous le trait. Dans la fenêtre d'export, "Aide" en toutes lettres à côté de la croix, de la même couleur, au lieu d'une icône "?".
+
+### Corrigé
+
+- Dans les boutons de la barre d'outils d'une page ("Exporter la chronique", la modification, le vidage), le texte est centré sur son icône. Il passait 2 pixels au-dessus.
+
 ## 0.12.0 - 2026-12-14
 
 Le parcours d'export en deux étapes, la connexion par un lien ou un code, et les corrections relevées pendant les essais.

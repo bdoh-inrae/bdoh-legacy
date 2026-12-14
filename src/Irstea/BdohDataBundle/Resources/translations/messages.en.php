@@ -80,7 +80,6 @@ HELP
         // (Lou, 2026-12-03; dev/plans/2026-12-03_account-invitation.md)
         'invite'       => [
             'question'        => 'Download with an account?',
-            'title'           => 'Create an account?',
             'text'            => 'An account helps the managers better understand the interest in their data, to steer their projects and keep the observatory alive.',
             'mail'            => 'The download link by e-mail',
             'keep(%days%)'    => 'The link kept %days% days, instead of one hour',
@@ -105,7 +104,6 @@ HELP
             'step2'          => 'Your download',
             'formTitle'      => 'Your account',
             'preparing'      => 'Your download is being prepared meanwhile. It waits for you at the next step, once your address is confirmed.',
-            'withoutAccount' => 'Download without creating an account',
             'submit'         => 'Create my account',
         ],
         'tooHeavy'     => 'This download amounts to %volume% %what%: without an account, the limit is %max%. Sign in (the link to the download is then sent by e-mail), or reduce the period, the number of time series, or increase the time step.',
@@ -117,13 +115,12 @@ HELP
         'tooMany'      => 'Too many downloads requested from your address: try again in an hour, or sign in.',
         'busy'         => 'The download queue is busy: try again later, or sign in.',
         'status'       => [
-            'title'             => 'Time series download',
             'waiting'           => 'Your download is waiting for its turn. This page updates itself, and you can come back to it later through its address.',
             'running'           => 'Your download is being prepared. This page updates itself, and you can come back to it later through its address.',
             'finished(%days%)'  => 'Your download is ready. This link remains valid for %days% days.',
             // Without an account, one hour after the export ends (Lou, 2026-12-03; ExportFiles)
-            'finishedAnonymous' => '[0,1] Without an account, this link remains valid for one hour after the export ends: one more minute. With an account, %days% days, and it arrives by e-mail. | ]1,Inf] Without an account, this link remains valid for one hour after the export ends: %count% more minutes. With an account, %days% days, and it arrives by e-mail.',
-            'linkAnonymous(%days%)' => 'Without an account, its link will remain valid for one hour after the export ends. With an account, %days% days, and it arrives by e-mail.',
+            'finishedAnonymous' => '[0,1] Without an account, this link remains valid for one hour after the export ends: one more minute. | ]1,Inf] Without an account, this link remains valid for one hour after the export ends: %count% more minutes.',
+            'linkAnonymous'     => 'Without an account, its link will remain valid for one hour after the export ends.',
             // The waiting page, redesigned (dev/plans/2026-12-03_account-invitation.md)
             'card'              => 'Your download',
             'steps'             => ['waiting' => 'Requested', 'running' => 'Underway', 'finished' => 'Ready'],

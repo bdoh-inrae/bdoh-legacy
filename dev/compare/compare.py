@@ -2612,7 +2612,8 @@ def open_data_checks(side, console, runner, base, checks):
     os.utime(exports_dir / f'{token}.zip')
 
     # « Créer un compte et exporter », en deux étapes (Lou, 2026-12-12) : la création du compte, l'export déjà parti,
-    # puis la page de téléchargement. Le compte créé, l'export le rejoint (son lien vaut 7 jours, ses lignes
+    # puis la page de téléchargement, le compte avant l'export aux deux étapes, et aucun lien pour télécharger sans
+    # compte à la première (Lou, 2026-12-14). Le compte créé, l'export le rejoint (son lien vaut 7 jours, ses lignes
     # d'historique prennent le compte, son lien part par courriel), et la page attend le code du courriel de
     # bienvenue ; le lien de ce courriel, dans ce navigateur, connecte, et la page mène alors à la seconde étape
     # (ExportController::signupAction, accountAction ; Security/EmailLogin.php)
@@ -2626,8 +2627,10 @@ def open_data_checks(side, console, runner, base, checks):
         page2 = f'/{slug}/mesure/export/{job2}/{token2}'
         _, _, body = visitor.get(page2 + '/signup')
         csrf = re.search(rb'name="irstea_bdohsecuritybundle_newutilisateurtype\[_token\]"[^>]*value="([^"]+)"', body)
-        check('création du compte : le formulaire, et le téléchargement sans compte à côté',
-              csrf is not None and b'name="from" value="signup"' in body and f'href="{page2}"'.encode() in body)
+        account_first = lambda body: -1 < body.find(b'class="export-side"') < body.find(b'class="export-card"')
+        check('création du compte : le formulaire, le compte avant l’export, aucun téléchargement sans compte',
+              csrf is not None and b'name="from" value="signup"' in body and f'href="{page2}"'.encode() not in body
+              and account_first(body))
         field = lambda name: f'irstea_bdohsecuritybundle_newutilisateurtype[{name}]'
         address = f'attente-{job2}@compare.invalid'
         category = query(base, 'SELECT min(id) FROM categorie', NEW_SERVER)[0][0]
@@ -2654,8 +2657,10 @@ def open_data_checks(side, console, runner, base, checks):
              AND h.date BETWEEN j.startedat - interval '1 second' AND j.closedat + interval '1 second'""", NEW_SERVER)
         check('historique : l’export rattaché prend le compte', author == [[address]], str(author))
         check('lien de l’export rattaché, par courriel', any(m['To'][0]['Address'] == address and 'Export' in m['Subject'] for m in inbox()))
-        text = html.unescape(visitor.get(page2 + '?step=2')[2].decode('utf-8', 'replace'))
-        check('seconde étape : l’export du compte, lien de 7 jours', 'Exporté avec votre compte' in text and 'Ce lien reste valable 7 jours' in text)
+        body = visitor.get(page2 + '?step=2')[2]
+        text = html.unescape(body.decode('utf-8', 'replace'))
+        check('seconde étape : l’export du compte, lien de 7 jours, le compte avant l’export',
+              'Exporté avec votre compte' in text and 'Ce lien reste valable 7 jours' in text and account_first(body))
 
     # « Exporter », puis « Se connecter » depuis la page de téléchargement : l'export demandé depuis ce navigateur rejoint
     # le compte ; ouvert par un autre navigateur connecté, son lien ne le rejoint pas (ExportController::claimIfMine)
