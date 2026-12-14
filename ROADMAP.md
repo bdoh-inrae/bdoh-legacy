@@ -69,7 +69,7 @@ Puis la 1.0.0, le jour de l'ouverture : une version qui ne fait que retirer le m
 
 - PHP dans Apache ou à part (PHP-FPM), à décider avant l'ouverture (`dev/plans/2026-10-26_deployment.md`, "La machine"). Proposé (14 décembre) : garder PHP dans Apache pour l'ouverture, ce qui a été comparé et essayé, et passer à PHP-FPM plus tard.
 - Le mot de passe d'accès retiré, les renvois de courriels vidés (`dev/deploy/README.md`, "À l'ouverture au public").
-- La 1.0.0 vient avec la bascule ; Lou branche alors le webhook de Software Heritage.
+- La 1.0.0 vient avec la bascule.
 
 ## Modernisations
 
