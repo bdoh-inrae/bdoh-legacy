@@ -226,9 +226,6 @@ cmd_apache() {
     systemctl is-active --quiet "anubis@bdoh-$NOM" || die "Anubis ne tourne pas : sudo make vm-anubis d'abord"
     sed -e "s/@NOM@/$NOM/g" -e "s/@PORT@/$port/g" -e "s/@NAME@/$name/g" config/deploy/apache-site.conf \
         > "/etc/apache2/sites-available/bdoh-$NOM.conf"
-    local access=/etc/apache2/bdoh-$NOM.htpasswd
-    [[ -f $access ]] || { echo "Mot de passe d'accès des essais, compte « test » :"; htpasswd -c "$access" test; }
-    chgrp www-data "$access" && chmod 640 "$access"
     a2enmod -q proxy proxy_http remoteip headers
     a2ensite -q "bdoh-$NOM"
     apache2ctl configtest
@@ -236,7 +233,7 @@ cmd_apache() {
     # Un rechargement accepté peut finir en arrêt d'Apache, une fois la configuration relue (Suivi du 26 novembre)
     sleep 3
     systemctl is-active --quiet apache2 || die "Apache s'est arrêté en rechargeant : journalctl -u apache2"
-    echo "Site en ligne sur le port $port, derrière Anubis et le mot de passe d'accès."
+    echo "Site en ligne sur le port $port, derrière Anubis."
 }
 
 # Le certificat du nom public, par mod_md (dev/deploy/README.md, section 3), une fois le nom mené à la VM et le
@@ -302,17 +299,17 @@ env_set() {
         file_put_contents(".env", $t);' "$1"
 }
 
-# Les courriels d'une instance, dans cet ordre, pour qu'aucun ne parte ailleurs que chez Lou : l'adresse
-# où tout part pendant les essais (MAILER_DIVERT_TO), puis le relais de l'infra, avec le compte de
-# l'ancienne production, dont l'identifiant et le mot de passe se lisent au clavier, le mot de passe sans
-# s'afficher, et s'écrivent encodés dans MAILER_DSN. Le relais se donne à la commande : le dépôt ne le nomme pas.
+# Les courriels d'une instance : le relais de l'infra, avec le compte de l'ancienne production, dont l'identifiant
+# et le mot de passe se lisent au clavier, le mot de passe sans s'afficher, et s'écrivent encodés dans MAILER_DSN.
+# Le relais se donne à la commande : le dépôt ne le nomme pas. Pour une instance d'essai, RENVOI= écrit d'abord
+# l'adresse où tout part (MAILER_DIVERT_TO), pour qu'aucun courriel ne parte ailleurs ; depuis l'ouverture au public
+# (1.0.0, vm-open), la production l'a vide.
 cmd_mail() {
     instance
     [[ -n ${RELAIS:-} ]] || die "Préciser RELAIS= : le relais de courrier, hôte:port"
     if [[ -n ${RENVOI:-} ]]; then
         printf '%s' "$RENVOI" | env_set MAILER_DIVERT_TO
     fi
-    grep -q '^MAILER_DIVERT_TO=.' .env || die "Préciser RENVOI= : l'adresse où partent les courriels pendant les essais"
     local user pass
     read -rp 'Identifiant du relais : ' user
     read -rsp 'Mot de passe du relais : ' pass; echo
@@ -321,11 +318,12 @@ cmd_mail() {
     unset user pass
     # La file lit .env à son démarrage
     systemctl try-restart "bdoh-job-worker@$NOM" || true
-    echo "MAILER_DIVERT_TO et MAILER_DSN écrits. Puis : sudo make vm-mail-test, qui doit arriver à MAILER_DIVERT_TO"
+    echo "MAILER_DSN écrit. Puis : sudo make vm-mail-test TO=…"
 }
 
-# Avant la file de tâches, qui enverra les courriels des tâches restées en attente dans le dump : ce
-# courriel doit arriver à MAILER_DIVERT_TO, et à personne d'autre.
+# Un courriel d'essai, par le relais : il arrive à TO, ou, tant que MAILER_DIVERT_TO est rempli, à cette adresse, et
+# à TO seulement s'il est dans MAILER_ALLOWED_RECIPIENTS. Sur une instance neuve, avant la file de tâches, qui
+# enverra les courriels des tâches restées en attente dans le dump : il doit arriver à MAILER_DIVERT_TO seul.
 cmd_mail_test() {
     instance
     # L'expéditeur de BDOH : celui de Symfony par défaut, from@example.org, serait refusé par le relais
@@ -334,8 +332,6 @@ cmd_mail_test() {
 
 cmd_worker() {
     instance
-    grep -q '^MAILER_DIVERT_TO=.' .env \
-        || die "MAILER_DIVERT_TO est vide dans .env : les courriels partiraient aux vrais destinataires"
     systemctl enable --now "bdoh-job-worker@$NOM"
     systemctl --no-pager status "bdoh-job-worker@$NOM" | head -5
 }
@@ -486,13 +482,32 @@ cmd_hidden() {
     echo "Observatoires masqués : ${OBS:-aucun}"
 }
 
+# L'ouverture au public, une fois, la 1.0.0 installée et vm-apache passé, qui retire le mot de passe d'accès : les
+# courriels partent à leurs vrais destinataires (MAILER_DIVERT_TO et MAILER_ALLOWED_RECIPIENTS vidés, la file relancée
+# pour relire .env), et le compteur des consultations, qui a compté les essais, repart de zéro : la page d'une chronique
+# dit « depuis » sa première date. Un renvoi déjà vide veut dire que c'est fait : rien n'est refait, et surtout pas le
+# compteur.
+cmd_open() {
+    instance
+    grep -q '<Location />' "/etc/apache2/sites-available/bdoh-$NOM.conf" \
+        && die "Le site demande encore le mot de passe des essais : sudo make vm-apache d'abord, avec la 1.0.0"
+    grep -q '^MAILER_DIVERT_TO=.' .env \
+        || die "MAILER_DIVERT_TO est déjà vide : l'ouverture est faite, rien n'est refait"
+    printf '' | env_set MAILER_ALLOWED_RECIPIENTS
+    printf '' | env_set MAILER_DIVERT_TO
+    systemctl try-restart "bdoh-job-worker@$NOM"
+    runuser -u postgres -- psql -d "$base" -qc 'TRUNCATE bdoh.series_views'
+    rm -f "/etc/apache2/bdoh-$NOM.htpasswd"
+    step "BDOH ouvert au public : les courriels partent à leurs destinataires, le compteur des consultations part de zéro"
+}
+
 cmd_status() {
     instance
     echo "Version : $(git describe --tags --always)"
     systemctl is-active postgresql@18-main apache2 "anubis@bdoh-$NOM" "bdoh-job-worker@$NOM" || true
-    curl -sk -o /dev/null -w "Accueil : %{http_code} (401 : en ligne, derrière le mot de passe d'accès)\n" "https://127.0.0.1:$port/"
+    curl -sk -o /dev/null -w "Accueil : %{http_code} (200 : en ligne)\n" "https://127.0.0.1:$port/"
 }
 
 [[ $(id -u) == 0 ]] || die "En root : sudo make vm-…"
-[[ $# -eq 1 && $(type -t "cmd_${1//-/_}") == function ]] || die "Étapes : deps env build db anubis apache certificate mail mail-test worker backup update merge-othu unmerge-othu hidden status"
+[[ $# -eq 1 && $(type -t "cmd_${1//-/_}") == function ]] || die "Étapes : deps env build db anubis apache certificate mail mail-test worker backup update merge-othu unmerge-othu hidden open status"
 "cmd_${1//-/_}"; exit

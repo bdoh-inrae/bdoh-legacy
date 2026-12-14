@@ -144,7 +144,7 @@ sudo runuser -u postgres -- dropdb bdoh_essai
 
 ## 5. Vérifier
 
-- `sudo make vm-status` : version, services, et l'accueil qui répond 401 (derrière le mot de passe d'accès).
+- `sudo make vm-status` : version, services, et l'accueil qui répond 200 (401 avant la 1.0.0, derrière le mot de passe des essais).
 - L'accueil, dans un navigateur ; les logos sont là ; OTHU parmi les observatoires.
 - Un lien de connexion arrive sur une adresse INRAE et sur une adresse extérieure, et le bouton connecte. Une messagerie qui ouvre les liens pour les analyser ne doit pas le consommer.
 - Un courriel vers une adresse hors de la liste arrive à `MAILER_DIVERT_TO`, et pas à son destinataire, son objet commençant par `[ESSAIS : NON ENVOYÉ À …]` (0.9.8). Celui d'une adresse de la liste arrive aux deux, l'objet inchangé.
@@ -213,10 +213,12 @@ Quand un observatoire est renommé quand même :
 
 ## À l'ouverture au public
 
-Retirer le bloc `<Location />` du site (`config/deploy/apache-site.conf`, par une version, puis `make vm-apache`) ; vider `MAILER_DIVERT_TO` et `MAILER_ALLOWED_RECIPIENTS` dans `.env`, puis relancer la file ; ouvrir le flux vers Theia/OZCAR. Anubis et `robots.txt` restent (`dev/plans/2026-11-26_ai-robots.md`). Déjà faits, le 26 novembre : le certificat du nom public, et `SYMFONY_TRUSTED_HOSTS` réduit au nom. Le reste dans `dev/plans/2026-10-26_deployment.md`.
-
-Le compteur des consultations a compté les essais : le vider, pour que le compte public parte de la réouverture (la page d'une chronique dit "depuis" la première date du compteur) :
+La 1.0.0 retire le mot de passe d'accès du site (`config/deploy/apache-site.conf`). Dans le dossier de l'instance, dans une session `tmux` :
 
 ```
-sudo runuser -u postgres -- psql -d bdoh_prod -c 'TRUNCATE bdoh.series_views'
+sudo sh -c 'make vm-update V=v1.0.0 && make vm-apache && make vm-open'
 ```
+
+`vm-apache` réécrit le site sans le mot de passe. `vm-open`, une seule fois, vide `MAILER_DIVERT_TO` et `MAILER_ALLOWED_RECIPIENTS` (les courriels partent à leurs destinataires), relance la file, qui relit `.env`, vide le compteur des consultations, qui a compté les essais (la page d'une chronique dit "depuis" la première date du compteur), et retire le fichier du mot de passe. Il refuse un site qui demande encore le mot de passe, et une instance dont le renvoi est déjà vide : le compteur ne se vide qu'une fois. Puis `sudo make vm-status` : l'accueil répond 200.
+
+Reste à ouvrir le flux vers Theia/OZCAR (l'infra). Anubis et `robots.txt` restent (`dev/plans/2026-11-26_ai-robots.md`). Déjà faits, le 26 novembre : le certificat du nom public, et `SYMFONY_TRUSTED_HOSTS` réduit au nom. Le reste dans `dev/plans/2026-10-26_deployment.md`.
