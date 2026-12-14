@@ -36,18 +36,20 @@ class LoginMailer
         );
     }
 
-    public function send(Utilisateur $user, string $token, string $code): void
+    /** @param ?string $to une autre adresse que celle du compte : la nouvelle, pour une adresse changée */
+    public function send(Utilisateur $user, string $token, string $code, ?string $to = null): void
     {
         $this->mailer->send(
             (new Email())
-                ->subject($this->translator->trans('security.login_link.mail.title'))
+                ->subject($this->translator->trans($to !== null ? 'security.login_link.mail.emailTitle' : 'security.login_link.mail.title'))
                 ->from('bdoh@inrae.fr')
-                ->to($user->getEmail())
+                ->to($to ?? $user->getEmail())
                 ->text($this->twig->render('@IrsteaBdohSecurity/Security/loginLinkMail.txt.twig', [
                     'user'    => $user,
                     'link'    => $this->link($token),
                     'code'    => EmailLogin::display($code),
                     'minutes' => intdiv(EmailLogin::LIFETIME, 60),
+                    'change'  => $to !== null,
                 ]))
         );
     }

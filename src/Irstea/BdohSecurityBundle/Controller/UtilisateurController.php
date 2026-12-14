@@ -28,8 +28,6 @@ use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
-use Symfony\Bundle\SecurityBundle\Security;
-use Symfony\Component\HttpFoundation\RedirectResponse;
 use Irstea\BdohSecurityBundle\Security\EmailLogin;
 use Irstea\BdohSecurityBundle\Security\LoginMailer;
 
@@ -104,7 +102,7 @@ class UtilisateurController extends Controller
      */
     #[Route('/edit', name: 'bdoh_security_utilisateur_edit', methods: ['GET', 'POST'])]
     #[IsGranted(new Expression("is_granted('ROLE_USER')"))]
-    public function editAction(Request $request, Security $security, EmailLogin $emailLogin, LoginMailer $loginMailer)
+    public function editAction(Request $request, EmailLogin $emailLogin, LoginMailer $loginMailer)
     {
         $user = $this->get('security.token_storage')->getToken()->getUser();
         $email = $user->getEmail();
@@ -113,9 +111,16 @@ class UtilisateurController extends Controller
         // Some POST parameters ? Checks the form.
         if (count($request->request) !== 0) {
             $form->handleRequest($request);
+            // Une nouvelle adresse ne s'écrit qu'une fois confirmée, par le lien ou le code envoyés vers elle
+            // (EmailLoginAuthenticator) : d'ici là, le compte garde l'ancienne et reste connecté, et une faute de frappe
+            // ne le ferme plus (Lou, 2026-12-14). Le compte la reprend tout de suite, formulaire valide ou non : la
+            // session le garde aussi, et une autre adresse y vaudrait une déconnexion à la page suivante.
+            $typed = $user->getEmail();
+            $user->setEmail($email);
 
             if ($form->isSubmitted() && $form->isValid()) {
-                // Persists the new user
+                // Le reste du formulaire s'enregistre tout de suite
+                $changed = $typed !== $email ? $typed : null;
                 $em = $this->getEm();
                 $em->flush();
 
@@ -128,19 +133,13 @@ class UtilisateurController extends Controller
                         $user
                     );
 
-                // Une nouvelle adresse se confirme comme à l'inscription : on est déconnecté, et un lien et un code
-                // partent vers elle, que la page de connexion attend (EmailLogin)
-                if ($user->getEmail() !== $email) {
-                    $response = $security->logout(false);
-                    [$token, $code] = $emailLogin->start($user, $user->getEmail(), 'email', null);
-                    $loginMailer->send($user, $token, $code);
-                    $login = $this->generateUrl('bdoh_security_login');
-                    if ($response instanceof RedirectResponse) {
-                        // La réponse de la déconnexion, qui efface le cookie de session de 30 jours
-                        return $response->setTargetUrl($login);
-                    }
+                // Le lien et le code partent vers la nouvelle adresse ; cette page les attend
+                if ($changed !== null) {
+                    $page = $this->generateUrl('bdoh_security_utilisateur_edit');
+                    [$token, $code] = $emailLogin->start($user, $changed, 'email', $page);
+                    $loginMailer->send($user, $token, $code, $changed);
 
-                    return $this->redirect($login);
+                    return $this->redirect($page);
                 }
 
                 // Redirects to home, with a success message
@@ -150,7 +149,17 @@ class UtilisateurController extends Controller
             }
         }
 
-        return $this->render('@IrsteaBdohSecurity/Utilisateur/edit.html.twig', ['form' => $form->createView()]);
+        // Une adresse changée qui attend sa confirmation, de ce compte (EmailLogin)
+        $emailLogin->settle();
+        $pending = $emailLogin->pending();
+        if (($pending['kind'] ?? null) !== 'email' || $emailLogin->pendingUser() !== $user->getId()) {
+            $pending = null;
+        }
+
+        return $this->render('@IrsteaBdohSecurity/Utilisateur/edit.html.twig', [
+            'form'    => $form->createView(),
+            'pending' => $pending,
+        ]);
     }
 
     /**

@@ -1142,7 +1142,7 @@ RESERVED_MEMBER = {'fr': ("Membre de l'observatoire ? Connectez-vous, puis deman
                           'A member of the observatory? Request access from your account menu.')}
 RESERVED_PRODUCER = {'fr': 'Son producteur : {}.', 'en': 'Its producer: {}.'}
 # Le lien du menu du compte, qui ne paraît que dans un observatoire qui a des chroniques réservées
-MEMBER_ACCESS = {'fr': "Accès des membres de l'observatoire", 'en': 'Observatory member access'}
+MEMBER_ACCESS = {'fr': 'Accès aux chroniques réservées', 'en': 'Access to reserved time series'}
 
 
 def reserved_problems(language, path, text, words):
@@ -1153,23 +1153,24 @@ def reserved_problems(language, path, text, words):
 
 def reserved_checks(base, side, slug, report):
     """Les chroniques en accès restreint sont réservées aux membres de leur observatoire, et BDOH n'en assure pas la
-    diffusion (Lou, 2026-11-16 ; dev/differences.md, "Ouverture des données") : aucun texte ne propose plus au public
-    d'en demander l'accès. En français et en anglais, sans compte : les conditions, l'accueil de BDOH, l'aide et
-    l'inscription le disent, et ne parlent plus de "données fermées" fournies "sur demande". Dans la liste des
+    diffusion (Lou, 2026-11-16 ; dev/differences.md, "Ouverture des données"). En français et en anglais, sans compte :
+    les conditions, l'aide et l'inscription le disent, l'accueil de BDOH dit qu'un compte ouvre des données
+    supplémentaires (Lou, 2026-12-14, le texte de Flora Branger), et aucun ne parle plus de "données fermées" fournies
+    "sur demande". Dans la liste des
     chroniques d'une station qui en a une, la mention en clair à côté du cadenas (Lou, 2026-11-19). La page d'une
     chronique réservée, pour qui n'y a pas droit : refusée (403), elle dit ce qu'est la chronique, son producteur s'il est
     renseigné, sa station et les gestionnaires, et propose à un membre de se connecter, ou, connecté, de demander
-    l'accès ; un membre la voit (200). Le lien "Accès des membres de l'observatoire" du menu du compte ne paraît que
+    l'accès ; un membre la voit (200). Le lien "Accès aux chroniques réservées" du menu du compte ne paraît que
     dans un observatoire qui a des chroniques réservées. La page de la demande d'accès se compare dans le mode
     (expected.py)."""
     wanted = {
         'fr': {'/terms_of_use': ['réservées aux membres de leur observatoire', "réservée aux membres de l'observatoire",
                                  'adressez-vous aux partenaires qui la portent', "Un membre de l'observatoire en demande l'accès"],
-               '/': ['sont réservées à ses membres'], '/help': ['réservées à ses membres'],
+               '/': ['accéder à plus de fonctionnalités et des données supplémentaires'], '/help': ['réservées à ses membres'],
                f'/{slug}/user/new': ['réservées aux membres de leur observatoire', 'si vous en êtes membre']},
         'en': {'/terms_of_use': ['reserved for the members of their observatory', 'reserved for the members of the observatory',
                                  'please contact the partners who do', 'A member of the observatory requests access'],
-               '/': ['are reserved for its members'], '/help': ['reserved for its members'],
+               '/': ['User accounts give access to more features and additional data.'], '/help': ['reserved for its members'],
                f'/{slug}/user/new': ['reserved for the members of their observatory', 'if you are a member']},
     }
     hidden = query(base, f"""SELECT c.slug, c.station, c.code, coalesce(p.nom, '') FROM ({CHRONIQUES}) c
@@ -1806,9 +1807,9 @@ CSV_COLUMNS = {
     'meta_series.csv': ['station', 'series', 'name', 'parameter', 'parameter_name', 'unit', 'kind', 'sampling',
                         'direction', 'valid_min', 'valid_max', 'producer', 'dataset', 'dataset_doi', 'access',
                         'licence', 'updated', 'page', 'file', 'n_values', 'n_gaps', 'time_first', 'time_last'],
-    'meta_station.csv': ['station', 'name', 'latitude', 'longitude', 'altitude', 'municipality', 'insee_code',
+    'meta_station.csv': ['station', 'name', 'latitude_wgs84', 'longitude_wgs84', 'altitude', 'municipality', 'insee_code',
                          'sites', 'page'],
-    'meta_quality.csv': ['quality', 'label', 'gap'],
+    'meta_quality.csv': ['quality', 'label', 'is_gap'],
 }
 OPEN_LICENCE_URL = 'https://www.data.gouv.fr/datasets/licence-ouverte-2-0'
 
@@ -4889,17 +4890,26 @@ def run_accounts(args):
               len(received) == 2 and not received[0][1].startswith('[ESSAIS')
               and received[1][1].startswith(f'[ESSAIS : NON ENVOYÉ À {diverted}] '), f'objets : {[r[1] for r in received]}')
 
-        # Changer d'adresse déconnecte, et un lien part vers la nouvelle
+        # Changer d'adresse ne déconnecte pas : un lien et un code partent vers la nouvelle, que le compte ne prend qu'une
+        # fois le lien ouvert dans ce navigateur (Lou, 2026-12-14 ; dev/differences.md, "Connexion par un lien ou un code")
         user = Client(side, NEW_EMAIL, slug)
         changed = 'compte-essai-2@example.invalid'
         user.get(f'/{slug}/user/edit', form_of(user, f'/{slug}/user/edit').filled({'[email]': changed}))
-        status, headers, _ = user.get(f'/{slug}/user/edit')
+        status, _, body = user.get(f'/{slug}/user/edit')
+        stored = lambda: query(base, f"SELECT email FROM utilisateur WHERE email IN ('{NEW_EMAIL}', '{changed}')", NEW_SERVER)[0][0]
+        before = stored()
         try:
             link = mailed_link(changed)
         except RuntimeError:
             link = ''
-        check("changer d'adresse déconnecte", status == 302 and 'login' in headers.get('Location', '') and link,
-              f"statut {status} {headers.get('Location', '')}, lien {'envoyé' if link else 'absent'}")
+        check("changer d'adresse attend la confirmation, connecté",
+              status == 200 and before == NEW_EMAIL and link and 'email-change-pending' in body.decode('utf-8', 'replace'),
+              f"statut {status}, adresse en base {before}, lien {'envoyé' if link else 'absent'}")
+        if link:
+            user.get(link_path(link))
+        after, status = stored(), user.get(f'/{slug}/user/edit')[0]
+        check("le lien de la nouvelle adresse l'écrit, connecté", after == changed and status == 200,
+              f'adresse en base {after}, statut {status}')
 
         # Le cookie de 30 jours, seul, reconnecte et note la dernière connexion
         boss = Client(side, manager, slug)

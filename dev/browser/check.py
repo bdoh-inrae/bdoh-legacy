@@ -681,6 +681,14 @@ def open_data_steps(s, station, chronique, console, hidden):
         side = page.locator('.export-side').inner_text()
         assert 'Exporté avec votre compte' in side, f'pas d’export du compte : {side[:200]}'
         assert exported_by(address) != '0', 'l’export n’a pas rejoint le compte'
+        # « Mes téléchargements » retrouve l'export rattaché, avec son lien, et « Relancer » le refait (Lou, 2026-12-14)
+        page.goto(f'{SITE}/{SLUG}/mesure/exports', wait_until='load')
+        rows = page.locator('table.export-history tbody tr')
+        assert rows.count() == 1 and rows.first.get_attribute('data-state') == 'finished' \
+            and rows.first.locator('a[href$="/file"]').count() == 1, f'Mes téléchargements : {rows.count()} ligne(s)'
+        with page.expect_navigation(wait_until='load'):
+            rows.first.locator('.export-history-again button').click()
+        assert rows.count() == 2 and rows.first.get_attribute('data-state') == 'waiting', 'Relancer n’a pas refait l’export'
 
     s.step('« Exporter », puis le compte et son code sur la page de téléchargement', chronique_page, logged_out(export_then_account))
 

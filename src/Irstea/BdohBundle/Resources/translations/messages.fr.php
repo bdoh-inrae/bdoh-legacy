@@ -53,13 +53,14 @@ $dates = [
 
 $various = [
     'account.create'                          => 'Créer un compte',
+    'account.downloads'                       => 'Mes téléchargements',
     'account.edit'                            => 'Modifier votre compte',
     'account.login'                           => 'Se connecter',
     'account.logout'                          => 'Déconnexion',
     'accueil'                                 => 'Accueil',
-    'accueilMessage'                          => "La Base de Données pour les Observatoires en Hydrologie (BDOH) a pour vocation de permettre la gestion, la bancarisation et la mise à disposition des données hydrologiques et biogéochimiques issues des observatoires de long terme gérés par ou dans lesquels est fortement impliqué INRAE (anciennement Irstea et Cemagref). Il s'agit de sites expérimentaux de terrain sur lesquels sont réalisées en continu ou lors de campagnes récurrentes des mesures de pluviométrie, hauteurs d'eau et débits dans les cours d'eau, niveaux de nappes, flux de matières en suspension, concentrations en diverses substances etc. Le plus ancien observatoire fonctionne depuis 1962.\n\n" .
-        "Ces données sont utilisées à des fins scientifiques par les chercheurs d'INRAE et leurs partenaires, ainsi que par la communauté opérationnelle de l'environnement publique ou privée (services de l'État, collectivités territoriales, bureaux d'études, industriels). Les données ouvertes sont accessibles à tous, gratuitement et sans inscription, sous Licence Ouverte Etalab 2.0 ; quelques chroniques, données intermédiaires d'un observatoire, sont réservées à ses membres.\n\n" .
-        'Dans BDOH, les données sont naturellement organisées par Observatoires, qui sont administrés indépendamment par les unités de recherche qui en ont la charge.',
+    'accueilMessage'                          => "La Base de Données pour les Observatoires en Hydrologie (BDOH) a pour vocation de permettre la gestion, la bancarisation et la mise à disposition des données hydrologiques et biogéochimiques issues de plusieurs observatoires de long terme nés de dispositifs de recherche français. Il s'agit de sites expérimentaux de terrain sur lesquels sont réalisées en continu ou lors de campagnes récurrentes des mesures de pluviométrie, hauteurs d'eau et débits dans les cours d'eau, niveaux de nappes, flux de matières en suspension, concentrations en diverses substances etc. Le plus ancien observatoire fonctionne depuis 1962.\n\n" .
+        "Ces données sont utilisées à des fins scientifiques par les chercheurs et leurs partenaires, ainsi que par la communauté opérationnelle de l'environnement publique ou privée (services de l'État, collectivités territoriales, bureaux d'études, industriels). Les données sont d'une manière générale ouvertes et accessibles gratuitement et sans inscription, sous Licence Ouverte Etalab 2.0. Il est possible de créer des comptes utilisateurs pour accéder à plus de fonctionnalités et des données supplémentaires.\n\n" .
+        'Dans BDOH, les données sont naturellement organisées par Observatoires, qui sont administrés indépendamment par les laboratoires qui en ont la charge.',
     'accueilObservatoires'                    => 'Accueil des Observatoires',
     'administration'                          => 'Administration',
     'advancedSearch'                          => 'Recherche',
@@ -67,7 +68,7 @@ $various = [
     'atBeginning'                             => 'en début',
     'atEnd'                                   => 'en fin',
     'ofMeasureRanges'                         => 'des intervalles de mesures',
-    'askDataAccess'                           => "Accès des membres de l'observatoire",
+    'askDataAccess'                           => 'Accès aux chroniques réservées',
     'askManager'                              => 'Contacter un gestionnaire',
     'backToHome'                              => "Retour à l'accueil",
     'begin'                                   => 'Début',
@@ -159,7 +160,7 @@ $various = [
     'cite.observatoryTitle'                   => 'Citer cet observatoire',
     'cite.datasetTitle'                       => 'Citer ce jeu de données',
     'cite.partOf'                             => 'Fait partie de :',
-    'cite.otherDois'                          => "Autres DOI de l'observatoire",
+    'cite.otherDois'                          => "Articles de données et autres DOI de l'observatoire",
     'managers'                                => 'Gestionnaires',
     'managers.login(%link%)'                  => '<a href="%link%">Connectez-vous</a> pour voir leur adresse.',
     'partners'                                => 'Partenaires',
@@ -222,7 +223,7 @@ $map = [
 
 $meta = [
     // La description d'une page, pour les moteurs de recherche et les aperçus de partage (Lou, 2026-12-07)
-    'meta.portal'                                          => "La Base de Données des Observatoires en Hydrologie diffuse en données ouvertes les mesures d'observatoires de long terme d'INRAE et de ses partenaires : pluie, débits, nappes, sédiments, qualité de l'eau.",
+    'meta.portal'                                          => "La Base de Données des Observatoires en Hydrologie diffuse en données ouvertes les mesures d'observatoires de recherche français de long terme : pluie, débits, nappes, sédiments, qualité de l'eau.",
     'meta.station(%observatoire%,%station%,%parametres%)'  => '%observatoire%, station %station%. Ses chroniques de mesures sur BDOH : %parametres%.',
     'meta.stationEmpty(%observatoire%,%station%)'          => '%observatoire%, station %station%, sur BDOH.',
     'meta.chronique(%observatoire%,%station%,%chronique%)' => '%observatoire%, station %station%. %chronique%, sur BDOH.',

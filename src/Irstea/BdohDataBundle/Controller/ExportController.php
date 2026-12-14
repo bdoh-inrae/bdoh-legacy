@@ -37,6 +37,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Component\Security\Core\Authorization\AuthorizationCheckerInterface;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Symfony\Component\Validator\Constraints\Count;
 use Symfony\Component\Validator\Constraints\GreaterThan;
@@ -60,6 +61,9 @@ class ExportController extends Controller
      * rattache à ce compte (claimIfMine), pas un lien qui circule.
      */
     private const MINE = '_bdoh_exports';
+
+    /** Les exports que montre « Mes téléchargements », les plus récents */
+    private const HISTORY_SIZE = 50;
 
     /**
      * @var JobManagerInterface
@@ -361,6 +365,8 @@ class ExportController extends Controller
     private function attachExport(Job $job, string $token, Utilisateur $user): void
     {
         $this->exportFiles->claim($token, $user->getId());
+        // La tâche porte désormais le compte, comme un export fait connecté : « Mes téléchargements » la retrouve
+        $this->getEm()->getRepository(Job::class)->relate($job, $user);
         $this->getEm()->refresh($job);
         if (!$job->isFinished() || $job->getStartedAt() === null) {
             return;
@@ -389,6 +395,133 @@ class ExportController extends Controller
             fn (int $chroniqueId) => $this->getEm()->find(Chronique::class, $chroniqueId),
             $this->chroniqueIdsOf($job)
         )));
+    }
+
+    /**
+     * « Mes téléchargements », au menu sous le nom du compte (Lou, 2026-12-12 et 14 ; dev/differences.md, « Mes
+     * téléchargements ») : les exports du compte, du plus récent au plus ancien, ce qu'ils contiennent, leur lien tant
+     * qu'il vaut, et « Relancer », qui refait un export fini sur les données du jour. Le but, dit par Lou : que
+     * télécharger avec un compte soit le plus simple possible, pour donner envie d'en créer un sans forcer ni tromper.
+     * Les exports de tous les observatoires, chacun sous l'adresse du sien.
+     */
+    #[Route('/mesure/exports', name: 'bdoh_data_measure_export_history', methods: ['GET'])]
+    #[IsGranted('ROLE_USER')]
+    public function historyAction(): Response
+    {
+        $exports = array_map(
+            fn (Job $job) => $this->historyEntry($job),
+            $this->getEm()->getRepository(Job::class)->findExportsOf($this->getUser(), self::HISTORY_SIZE)
+        );
+
+        return $this->render('@IrsteaBdohConsult/Export/history.html.twig', [
+            'exports'  => $exports,
+            'keepDays' => ExportFiles::KEEP_DAYS,
+            'size'     => self::HISTORY_SIZE,
+        ]);
+    }
+
+    /**
+     * Refait un export du compte, fini, expiré ou en échec, sur les données du jour : les mêmes chroniques, la même
+     * période, le même type, le même format, le même fuseau. Les mêmes règles qu'un export demandé depuis la fenêtre :
+     * le droit de télécharger chaque chronique, les conditions acceptées pour une chronique en accès restreint, le
+     * volume permis avec un compte.
+     */
+    #[Route('/mesure/exports/{id}/again', name: 'bdoh_data_measure_export_again', requirements: ['id' => '\\d{1,18}'], methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
+    public function againAction(Request $request, int $id): Response
+    {
+        $history = $this->redirectToRoute('bdoh_data_measure_export_history');
+        $user = $this->getUser();
+        $job = $this->getEm()->find(Job::class, $id);
+        $repository = $this->getEm()->getRepository(Job::class);
+        if ($job === null || !str_starts_with($job->getCommand(), 'bdoh:export:') || !$repository->isRelatedTo($job, $user)) {
+            throw new NotFoundHttpException();
+        }
+        if (!$this->isCsrfTokenValid('export_again_' . $id, (string) $request->request->get('_csrf_token'))) {
+            return $this->refuse($request, 'measure.export.history.invalidForm');
+        }
+        $entry = $this->historyEntry($job);
+        if (!$entry['canAgain']) {
+            return $this->refuse($request, 'measure.export.history.cannot');
+        }
+        if ($entry['restricted'] && !$request->request->getBoolean('termsOfUses')) {
+            return $this->refuse($request, 'measure.export.history.terms');
+        }
+
+        ['type' => $type, 'step' => $step, 'begin' => $begin, 'end' => $end, 'options' => $options] = $this->exportArguments($job);
+        $beginDate = new \DateTime($begin);
+        $endDate = new \DateTime($end);
+        $chroniques = $entry['chroniques'];
+        $computed = \in_array($type, ['mean', 'cumulative'], true);
+        $pas = $computed ? $this->getEm()->find(PasEchantillonnage::class, (int) $step) : null;
+        if ($computed && $pas === null) {
+            return $this->refuse($request, 'measure.export.history.cannot');
+        }
+        $limit = $computed ? $this->computedMax : $this->readMax;
+        $volume = $this->volume(['exportType' => $type, 'instantStep' => $step, 'meanCumulStep' => $pas], $chroniques, $beginDate, $endDate, $limit);
+        if ($volume > $limit) {
+            return $this->refuse($request, 'measure.export.tooLarge', [
+                '%volume%' => number_format($volume, 0, ',', ' '),
+                '%max%'    => number_format($limit, 0, ',', ' '),
+                '%what%'   => $this->getTranslator()->trans('measure.export.values.' . ($computed ? 'computed' : 'read')),
+            ]);
+        }
+
+        $timezone = trim($options['timezone'] ?? '', "'");
+        $token = $this->exportFiles->newToken();
+        $this->jobManager->enqueueExport(
+            $user,
+            $type,
+            $options['format'] ?? 'bdoh',
+            $beginDate,
+            $endDate,
+            $chroniques,
+            $this->exportFiles->path($token),
+            $step,
+            new \DateTimeZone($timezone === '' ? '+00:00' : $timezone),
+            $this->isLocaleEn() ? 'en' : 'fr'
+        );
+        $request->getSession()->getFlashBag()->add('info', $this->getTranslator()->trans('measure.export.history.queued'));
+
+        return $history;
+    }
+
+    /**
+     * Une ligne de « Mes téléchargements » : ce qu'exporte la tâche (describe), son état, son lien et jusqu'à quand il
+     * vaut, l'observatoire dont l'adresse porte ses pages, et si « Relancer » vaut pour elle.
+     */
+    private function historyEntry(Job $job): array
+    {
+        $token = $this->tokenOf($job);
+        $state = $this->stateOf($job, $token);
+        $described = $this->describe($job);
+        $chroniques = $described['chroniques'];
+        $complete = $chroniques && \count($chroniques) === \count($this->chroniqueIdsOf($job));
+        $allowed = $complete && array_reduce($chroniques, fn (bool $ok, Chronique $c) => $ok && $this->authChecker->isGranted('DOWNLOAD', $c), true);
+        $arguments = $this->exportArguments($job);
+
+        return $described + [
+            'id'         => $job->getId(),
+            'token'      => $token,
+            'state'      => $state,
+            'createdAt'  => $job->getCreatedAt(),
+            'expiresAt'  => $state === 'finished' ? $this->exportFiles->expiresAt($token) : null,
+            'slug'       => $chroniques ? $chroniques[0]->getObservatoire()->getSlug() : null,
+            'missing'    => !$complete,
+            'restricted' => (bool) array_filter($chroniques, fn (Chronique $c) => !$c->getEstVisible()),
+            'canAgain'   => \in_array($state, ['finished', 'expired', 'failed'], true) && $allowed
+                && $arguments['begin'] !== null && $arguments['end'] !== null,
+        ];
+    }
+
+    /**
+     * Le jeton de l'archive d'une tâche, lu dans son chemin (--write-to) ; null pour un export d'avant le portage.
+     */
+    private function tokenOf(Job $job): ?string
+    {
+        $path = $this->exportArguments($job)['options']['write-to'] ?? '';
+
+        return preg_match('/^([0-9a-f]{32})\.zip$/', basename($path), $match) ? $match[1] : null;
     }
 
     /**
@@ -437,10 +570,11 @@ class ExportController extends Controller
         ], new Response('', $code));
     }
 
-    private function stateOf(Job $job, string $token): string
+    /** @param ?string $token null pour un export sans archive à lui, d'avant le portage */
+    private function stateOf(Job $job, ?string $token): string
     {
         if ($job->isFinished()) {
-            return $this->exportFiles->isAvailable($token) ? 'finished' : 'expired';
+            return $token !== null && $this->exportFiles->isAvailable($token) ? 'finished' : 'expired';
         }
         if ($job->isRunning()) {
             return 'running';

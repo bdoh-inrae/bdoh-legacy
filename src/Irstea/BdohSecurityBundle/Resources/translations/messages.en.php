@@ -26,8 +26,10 @@ $user = [
             'title'                 => 'Modify my BDOH account',
             'submit'                => 'Save the changes',
             'isCompleted'           => 'Your BDOH account has been updated.',
+            'emailChanged'          => 'Your new address is saved.',
+            'emailTaken'            => 'This address already belongs to another account: yours has not changed.',
             'info'                  => [
-                'changeEmail' => 'Changing your e-mail address signs you out: you will sign in again with a link and a code sent to the new address.',
+                'changeEmail' => 'A new address receives a link and a code: it replaces the old one only once confirmed, without signing you out.',
             ],
         ],
         'right'                        => [
@@ -193,6 +195,9 @@ $various = [
                 'code'   => 'Or type this code in the BDOH page waiting for it:',
                 'validity(%minutes%)' => 'The link and the code are valid for %minutes% minutes, once only. Do not give this code to anyone.',
                 'notYou' => 'If you did not ask for anything, ignore this message: without this link or this code, nobody can sign in to your account.',
+                'emailTitle'  => 'BDOH: confirm your new address',
+                'emailBody'   => 'To confirm this new address for your BDOH account, open this link in the browser where you entered it:',
+                'emailNotYou' => 'If you did not ask for anything, ignore this message: without this link or this code, no account takes this address.',
                 'footer' => 'This e-mail is generated automatically, please do not reply.',
             ],
         ],
@@ -226,6 +231,8 @@ $various = [
             'done'      => [
                 'title'    => 'Signed in',
                 'text'     => 'The page where you asked to sign in has gone on by itself, if it is still open: you can close this tab.',
+                'emailTitle' => 'Address confirmed',
+                'emailText'  => 'Your new address is saved. Your account page has gone on by itself, if it is still open: you can close this tab.',
                 'continue' => 'Go on here',
             ],
         ],

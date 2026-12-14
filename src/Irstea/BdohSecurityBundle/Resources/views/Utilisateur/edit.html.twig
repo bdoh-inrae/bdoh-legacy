@@ -22,6 +22,16 @@
 
         <h1>{{ 'security.utilisateur.edit.title' | trans }}</h1>
 
+        {#- Une nouvelle adresse qui attend son lien ou son code (UtilisateurController::editAction) : le compte garde
+         # l'ancienne jusque-là, et la page se recharge d'elle-même quand le lien l'a confirmée #}
+        {% if pending %}
+            {% set page = path('bdoh_security_utilisateur_edit') %}
+            <div class="alert alert-info email-change-pending">
+                <h4 class="alert-heading">{{ 'security.login_code.title.email'|trans }}</h4>
+                {% include '@IrsteaBdohSecurity/Security/_waiting.html.twig' with {'pending': pending, 'target': page, 'back': page} %}
+            </div>
+        {% endif %}
+
         <form action="{{ path('bdoh_security_utilisateur_edit') }}" method="post"
               class="form-horizontal" {% if form.vars.multipart %}enctype="multipart/form-data"{% endif %}>
 

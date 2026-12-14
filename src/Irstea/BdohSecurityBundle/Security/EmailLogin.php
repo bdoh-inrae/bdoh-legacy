@@ -18,8 +18,10 @@ use Symfony\Contracts\Translation\TranslatorInterface;
  * autre session : quiconque saisit l'adresse d'un autre ne connecte que son propre navigateur, et seulement s'il a le
  * code.
  *
- * La session garde le compte, les empreintes du lien et du code (HMAC du secret de l'application), l'heure de fin et
- * les essais. Une nouvelle demande remplace la précédente : seul le dernier code vaut. Pour une adresse sans compte, la
+ * La session garde le compte, l'adresse où le courriel est parti, les empreintes du lien et du code (HMAC du secret de
+ * l'application), l'heure de fin et les essais. Pour une adresse changée (email), l'adresse est la nouvelle, que le
+ * compte ne prend qu'une fois le lien ouvert ou le code tapé (EmailLoginAuthenticator) : une faute de frappe ne ferme
+ * plus le compte (Lou, 2026-12-14). Une nouvelle demande remplace la précédente : seul le dernier code vaut. Pour une adresse sans compte, la
  * demande existe aussi, sans compte : la page attend un code qui n'arrivera pas, et ne dit pas que l'adresse n'a pas de
  * compte.
  */
@@ -114,9 +116,10 @@ class EmailLogin
     }
 
     /**
-     * Le lien ouvert dans ce navigateur : le compte et la page où revenir, et la demande close ; null sinon.
+     * Le lien ouvert dans ce navigateur : le compte, la page où revenir, la sorte de la demande et son adresse, et la
+     * demande close ; null sinon.
      *
-     * @return ?array{user: int, target: ?string}
+     * @return ?array{user: int, target: ?string, kind: string, email: string}
      */
     public function checkLink(string $token): ?array
     {
@@ -127,14 +130,14 @@ class EmailLogin
         }
         $this->forget();
 
-        return ['user' => $entry['user'], 'target' => $entry['target']];
+        return self::found($entry);
     }
 
     /**
-     * Un code tapé dans la page de départ : le compte et la page où revenir, la demande close ; sinon la raison du refus,
-     * none (aucune demande dans ce navigateur), expired, exhausted (plus d'essai) ou wrong. Chaque essai compte.
+     * Un code tapé dans la page de départ : comme checkLink, la demande close ; sinon la raison du refus, none (aucune
+     * demande dans ce navigateur), expired, exhausted (plus d'essai) ou wrong. Chaque essai compte.
      *
-     * @return array{user: int, target: ?string}|string
+     * @return array{user: int, target: ?string, kind: string, email: string}|string
      */
     public function checkCode(string $code): array|string
     {
@@ -156,7 +159,7 @@ class EmailLogin
         }
         $this->forget();
 
-        return ['user' => $entry['user'], 'target' => $entry['target']];
+        return self::found($entry);
     }
 
     public function forget(): void
@@ -170,6 +173,12 @@ class EmailLogin
     public static function display(string $code): string
     {
         return substr($code, 0, 3) . "\u{a0}" . substr($code, 3);
+    }
+
+    /** @return array{user: int, target: ?string, kind: string, email: string} */
+    private static function found(array $entry): array
+    {
+        return ['user' => $entry['user'], 'target' => $entry['target'], 'kind' => $entry['kind'], 'email' => $entry['email']];
     }
 
     private function entry(): ?array

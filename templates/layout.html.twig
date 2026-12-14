@@ -6,7 +6,9 @@
     {% block htmlmeta %}
         <meta http-equiv="Content-Type" content="text/html; charset=utf-8"/>
     {% endblock %}
+    {#-- L'icône de BDOH, celle des téléphones, et l'image des aperçus plus bas (og:image) : dev/icon/render.py #}
     <link rel="shortcut icon" href="{{ asset('favicon.ico') }}"/>
+    <link rel="apple-touch-icon" href="{{ asset('apple-touch-icon.png') }}"/>
     <title>{% block title %}{{ pageTitle() }}{% endblock title %}</title>
     {# Ce qu'un moteur de recherche, un aperçu de partage et un téléphone montrent de la page (Lou, 2026-12-07 ;
      # dev/differences.md, « Description des pages et aperçus de partage ») : la largeur de l'écran, sans laquelle un
@@ -32,6 +34,10 @@
     <meta property="og:description" content="{{ block('description') }}">
     <meta property="og:url" content="{{ app.request.schemeAndHttpHost ~ app.request.baseUrl ~ app.request.pathInfo }}">
     <meta property="og:locale" content="{{ app.session.get('_locale')|slice(0, 2) == 'en' ? 'en_GB' : 'fr_FR' }}">
+    <meta property="og:image" content="{{ absolute_url(asset('images/og-bdoh.png')) }}">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="BDOH, Base de Données des Observatoires en Hydrologie">
 
     {#-- Common stylesheets #}
     <link rel="stylesheet" href="{{ asset('assets/bdoh.css') }}" />

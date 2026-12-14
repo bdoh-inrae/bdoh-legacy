@@ -1,0 +1,75 @@
+{% extends '@IrsteaBdohConsult/layout.html.twig' %}
+
+{#- « Mes téléchargements », au menu sous le nom du compte (ExportController::historyAction ; Lou, 2026-12-12 et 14) :
+ # les exports du compte, du plus récent au plus ancien, ce qu'ils contiennent, leur lien tant qu'il vaut, et
+ # « Relancer », qui refait un export fini sur les données du jour. Chaque export garde l'adresse de son observatoire. -#}
+{%- set title = 'measure.export.history.title'|trans -%}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block breadcrumb %}
+    <ul class="breadcrumb">
+        {% from 'macros.html.twig' import breadcrumbRoot %}{{ breadcrumbRoot() }}
+        <li class="active">{{ title }}</li>
+    </ul>
+{% endblock %}
+
+{% block main %}
+    <h1>{{ title }}</h1>
+    <p class="text-muted">{{ 'measure.export.history.intro(%days%,%size%)'|trans({'%days%': keepDays, '%size%': size}) }}</p>
+
+    {%- if exports is empty %}
+    <p>{{ 'measure.export.history.empty'|trans }}</p>
+    {%- else %}
+    <table class="table export-history">
+        <thead>
+            <tr>
+                <th>{{ 'measure.export.history.requested'|trans }}</th>
+                <th>{{ 'measure.export.history.what'|trans }}</th>
+                <th>{{ 'measure.export.history.link'|trans }}</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+        {%- for export in exports %}
+            {%- set where = export.slug and export.token ? {'_observatoire': export.slug, 'id': export.id, 'token': export.token} : null %}
+            <tr data-state="{{ export.state }}">
+                <td class="export-history-date">{{ export.createdAt ? export.createdAt|date('d/m/Y H:i') : '' }}</td>
+                <td>
+                    {{- include('@IrsteaBdohConsult/Export/_what.html.twig', export) -}}
+                    {%- if export.missing %}
+                    <p class="text-muted">{{ 'measure.export.history.missing'|trans }}</p>
+                    {%- endif %}
+                </td>
+                <td class="export-history-link">
+                    {%- if export.state == 'finished' and where %}
+                    <a class="btn btn-primary btn-sm" href="{{ path('bdoh_data_measure_export_file', where) }}"><i class="fam-database-save"></i>&ensp;{{ 'measure.export.history.download'|trans }}</a>
+                    <div class="text-muted">{{ 'measure.export.history.ready(%date%)'|trans({'%date%': export.expiresAt|date('d/m/Y H:i')}) }}</div>
+                    {%- elseif export.state in ['waiting', 'running'] %}
+                    {{ ('measure.export.history.' ~ export.state)|trans }}
+                    {%- if where %} · <a href="{{ path('bdoh_data_measure_export_status', where) }}">{{ 'measure.export.history.follow'|trans }}</a>{% endif %}
+                    {%- else %}
+                    <span class="text-muted">{{ ('measure.export.history.' ~ export.state)|trans }}</span>
+                    {%- endif %}
+                </td>
+                <td class="export-history-again">
+                    {%- if export.canAgain %}
+                    <form action="{{ path('bdoh_data_measure_export_again', {'id': export.id}) }}" method="post">
+                        <input type="hidden" name="_csrf_token" value="{{ csrf_token('export_again_' ~ export.id) }}"/>
+                        {%- if export.restricted %}
+                        {#- Une chronique en accès restreint : les conditions, à chaque export comme dans la fenêtre #}
+                        <label class="export-history-terms">
+                            <input type="checkbox" name="termsOfUses" value="agreed" required="required"/>
+                            {{ 'IAgreeWith'|trans }} <a href="{{ path('bdoh_data_observatoire_conditions_export', {'_observatoire': export.slug}) }}">{{ 'TermsOfUses(the)'|trans }}</a>
+                        </label>
+                        {%- endif %}
+                        <button type="submit" class="btn btn-default btn-sm" title="{{ 'measure.export.history.againTitle'|trans }}">{{ 'measure.export.history.again'|trans }}</button>
+                    </form>
+                    {%- endif %}
+                </td>
+            </tr>
+        {%- endfor %}
+        </tbody>
+    </table>
+    {%- endif %}
+{% endblock %}

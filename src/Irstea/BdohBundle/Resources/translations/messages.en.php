@@ -53,12 +53,13 @@ $dates = [
 
 $various = [
     'account.create'                          => 'Register',
+    'account.downloads'                       => 'My downloads',
     'account.edit'                            => 'Modify your account',
     'account.login'                           => 'Sign in',
     'account.logout'                          => 'Sign out',
     'accueil'                                 => 'Home',
-    'accueilMessage'                          => "The Hydrology Observatory Database (Base de Données des Observatoires en Hydrologie, BDOH) aims at managing, banking and providing hydrological and biogeochemical data from long-term observatories managed by or where INRAE (formerly Irstea and Cemagref) is strongly involved. These observatories consist of experimental sites in which data are collected continuously or during recurring campaigns: rainfall, water height and river flow rates, groundwater levels, suspended matter flow, concentration of various substances, etc. The oldest observatory has been operating since 1962.\n\n" .
-        "These data are used for research by scientists of INRAE and their partners, as well as the public or private operational community for environment (State services, local authorities, design offices, industry). Open data are accessible to everyone free of charge, without registration, under the Etalab Open Licence 2.0; a few time series, intermediate data of an observatory, are reserved for its members.\n\n" .
+    'accueilMessage'                          => "The Hydrology Observatory Database (Base de Données des Observatoires en Hydrologie, BDOH) aims at managing, banking and providing hydrological and biogeochemical data from long-term observatories managed by French research organisations. These observatories consist of experimental sites in which data are collected continuously or during recurring campaigns: rainfall, water levels and river flow rates, groundwater levels, suspended matter fluxes, concentration of various substances, etc. The oldest observatory has been operating since 1962.\n\n" .
+        "These data are used for research by scientists and their partners, as well as the public or private stakeholders in environmental protection and water management (State services, local authorities, engineering offices, industry). Open data are accessible free of charge, without registration, under the Etalab Open Licence 2.0. User accounts give access to more features and additional data.\n\n" .
         'In BDOH, data are naturally organised by Observatories, which are independently managed by the research units in charge.',
     'accueilObservatoires'                    => 'Observatories main page',
     'administration'                          => 'Administration',
@@ -68,7 +69,7 @@ $various = [
     'atBeginning'                             => 'at the beginning',
     'atEnd'                                   => 'at the end',
     'ofMeasureRanges'                         => 'of data time ranges',
-    'askDataAccess'                           => 'Observatory member access',
+    'askDataAccess'                           => 'Access to reserved time series',
     'askManager'                              => 'Contact a manager',
     'backToHome'                              => 'Home',
     'begin'                                   => 'Start',
@@ -161,7 +162,7 @@ $various = [
     'cite.observatoryTitle'                   => 'Cite this observatory',
     'cite.datasetTitle'                       => 'Cite this dataset',
     'cite.partOf'                             => 'Part of:',
-    'cite.otherDois'                          => 'Other DOIs of the observatory',
+    'cite.otherDois'                          => 'Data papers and other DOIs of the observatory',
     'managers'                                => 'Managers',
     'managers.login(%link%)'                  => '<a href="%link%">Log in</a> to see their address.',
     'partners'                                => 'Partners',
@@ -224,7 +225,7 @@ $map = [
 
 $meta = [
     // The description of a page, for search engines and link previews (Lou, 2026-12-07)
-    'meta.portal'                                          => 'The Hydrology Observatory Database provides as open data the measurements of long-term observatories run by INRAE and its partners: rainfall, river flows, groundwater, sediments, water quality.',
+    'meta.portal'                                          => 'The Hydrology Observatory Database provides as open data the measurements of long-term French research observatories: rainfall, river flows, groundwater, sediments, water quality.',
     'meta.station(%observatoire%,%station%,%parametres%)'  => '%observatoire%, station %station%. Its time series on BDOH: %parametres%.',
     'meta.stationEmpty(%observatoire%,%station%)'          => '%observatoire%, station %station%, on BDOH.',
     'meta.chronique(%observatoire%,%station%,%chronique%)' => '%observatoire%, station %station%. %chronique%, on BDOH.',

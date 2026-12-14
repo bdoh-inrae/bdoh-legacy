@@ -129,6 +129,22 @@ def new_account(trip):
 
     s.step('modifier son compte', f'/{slug}/user/edit', edit_account)
 
+    def change_address(page):
+        """Une nouvelle adresse ne s'écrit qu'une fois son code tapé, sans déconnecter : une faute de frappe ne ferme plus
+        le compte (Lou, 2026-12-14). Puis le retour à la première, pour les étapes suivantes."""
+        stored = lambda: trip.one(f"SELECT email FROM utilisateur WHERE email IN ('{email}', '{changed}')")
+        changed = email.replace('@', '-nouvelle@')
+        for old, new in ((email, changed), (changed, email)):
+            field(page, 'email').fill(new)
+            submit(page, wait='load')
+            waiting_for_code(page, new)
+            assert stored() == old, f'adresse changée avant sa confirmation : {stored()}'
+            type_mailed_code(page, new)
+            assert stored() == new, f'adresse non changée par le code : {stored()}'
+            assert page.locator(ACCOUNT).count() == 1, 'le changement d’adresse a déconnecté'
+
+    s.step('changer d’adresse, confirmée par son code', f'/{slug}/user/edit', change_address)
+
     def ask_access(page):
         before = trip.one(f"""SELECT count(*) FROM besoin b JOIN utilisateur u ON u.id = b.utilisateur_id WHERE u.email = '{email}'""")
         form = page.locator('form[action*="besoin"]')

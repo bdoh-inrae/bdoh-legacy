@@ -1,12 +1,12 @@
 {{ 'security.login_link.mail.hello'|trans }} {{ user.prenom|default('') }} {{ user.nom|default('') }},
 
-{{ 'security.login_link.mail.body'|trans }}
+{{ (change|default(false) ? 'security.login_link.mail.emailBody' : 'security.login_link.mail.body')|trans }}
 {{ link }}
 
 {{ 'security.login_link.mail.code'|trans }}
 {{ code }}
 
 {{ 'security.login_link.mail.validity(%minutes%)'|trans({'%minutes%': minutes}) }}
-{{ 'security.login_link.mail.notYou'|trans }}
+{{ (change|default(false) ? 'security.login_link.mail.emailNotYou' : 'security.login_link.mail.notYou')|trans }}
 
 {{ 'security.login_link.mail.footer'|trans }}

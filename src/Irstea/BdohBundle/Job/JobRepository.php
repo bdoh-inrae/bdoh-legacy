@@ -47,9 +47,63 @@ class JobRepository extends EntityRepository
     }
 
     /**
-     * La prochaine tâche à lancer : en attente, sans exécuteur, à son heure, hors des files
-     * occupées ; par priorité, puis dans l'ordre d'arrivée.
+     * Les exports d'une entité liée, un compte (ExportController::historyAction), du plus récent au plus ancien.
+     *
+     * @return Job[]
      */
+    public function findExportsOf(object $relatedEntity, int $limit): array
+    {
+        [$class, $id] = $this->relatedKey($relatedEntity);
+        $ids = $this->getEntityManager()->getConnection()->fetchFirstColumn(
+            "SELECT j.id FROM jms_jobs j INNER JOIN jms_job_related_entities r ON r.job_id = j.id
+              WHERE r.related_class = :class AND r.related_id = :id AND j.command LIKE 'bdoh:export:%'
+              ORDER BY j.id DESC LIMIT " . max(1, $limit),
+            ['class' => $class, 'id' => $id]
+        );
+
+        return array_values(array_filter(array_map(fn ($jobId) => $this->find($jobId), $ids)));
+    }
+
+    /**
+     * Si une tâche a cette entité liée.
+     */
+    public function isRelatedTo(Job $job, object $relatedEntity): bool
+    {
+        [$class, $id] = $this->relatedKey($relatedEntity);
+
+        return (bool) $this->getEntityManager()->getConnection()->fetchOne(
+            'SELECT count(*) FROM jms_job_related_entities WHERE job_id = :job AND related_class = :class AND related_id = :id',
+            ['job' => $job->getId(), 'class' => $class, 'id' => $id]
+        );
+    }
+
+    /**
+     * Lie une entité à une tâche déjà écrite, si elle ne l'est pas : un export sans compte qui rejoint un compte.
+     */
+    public function relate(Job $job, object $relatedEntity): void
+    {
+        [$class, $id] = $this->relatedKey($relatedEntity);
+        $this->getEntityManager()->getConnection()->executeStatement(
+            'INSERT INTO jms_job_related_entities (job_id, related_class, related_id) VALUES (:job, :class, :id)
+             ON CONFLICT DO NOTHING',
+            ['job' => $job->getId(), 'class' => $class, 'id' => $id]
+        );
+    }
+
+    /**
+     * La classe et l'identifiant d'une entité tels que les écrit JobRelatedEntities::save.
+     *
+     * @return array{0: string, 1: string}
+     */
+    private function relatedKey(object $entity): array
+    {
+        $metadata = $this->getEntityManager()->getClassMetadata(get_class($entity));
+        $id = $metadata->getIdentifierValues($entity);
+        asort($id);
+
+        return [$metadata->getName(), json_encode($id)];
+    }
+
     /**
      * Les tâches d'une file qui n'ont pas encore commencé.
      */
@@ -61,6 +115,10 @@ class JobRepository extends EntityRepository
         );
     }
 
+    /**
+     * La prochaine tâche à lancer : en attente, sans exécuteur, à son heure, hors des files
+     * occupées ; par priorité, puis dans l'ordre d'arrivée.
+     */
     public function findStartableJob(array $excludedQueues)
     {
         $builder = $this->createQueryBuilder('j')

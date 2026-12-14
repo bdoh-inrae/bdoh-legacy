@@ -4,8 +4,19 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 
 ## Non publié
 
+### Ajouté
+
+- "Mes téléchargements", au menu sous le nom du compte : les exports du compte, de tous les observatoires, avec ce qu'ils contiennent, leur état, et "Télécharger" tant que leur lien vaut. "Relancer" refait un export sur les données du jour, et son lien arrive par e-mail. Un export fait sans compte puis rattaché au compte y paraît aussi.
+- L'icône de BDOH, "BD" sur "OH" à l'encre du titre sur un carré blanc, à la place de celle d'Irstea, avec l'icône des téléphones et l'image des aperçus de partage.
+
 ### Modifié
 
+- Changer l'adresse de son compte ne déconnecte plus : la nouvelle adresse reçoit un lien et un code, et ne remplace l'ancienne qu'une fois confirmée, depuis la page du compte qui attend le code. Une faute de frappe ne ferme plus le compte.
+- La présentation de BDOH sur le portail, en français et en anglais, reprend le texte proposé par une gestionnaire pendant les essais : des observatoires nés de dispositifs de recherche français, et des données d'une manière générale ouvertes. La licence de la fenêtre d'export est plus courte.
+- Les conditions d'utilisation disent que les observatoires mettent leurs chroniques à disposition, et la mention de source proposée devient "observatoire [nom], BDOH, données téléchargées le [date]".
+- Sur l'accueil d'un observatoire, "Articles de données et autres DOI de l'observatoire" au lieu de "Autres DOI de l'observatoire".
+- Le lien de la demande d'accès, dans la barre d'un compte, devient "Accès aux chroniques réservées".
+- Dans les exports CSV, `latitude_wgs84` et `longitude_wgs84` au lieu de `latitude` et `longitude` dans `meta_station.csv`, et `is_gap` au lieu de `gap` dans `meta_quality.csv`.
 - "Créer un compte et exporter" suit l'ordre de son bouton : le compte à gauche et l'export à droite, à la création du compte comme au téléchargement. La création du compte n'a plus de lien pour télécharger sans compte, qui brouillait les deux étapes : qui n'en veut pas a le bouton "Exporter".
 - La page de téléchargement prend le titre de la fenêtre, "Exporter la chronique" (ou "Exporter les chroniques"), au lieu de "Export de chroniques", et son invitation celui de la fenêtre, "Exporter avec un compte ?". Sans compte, la note sous l'export ne redit plus les avantages d'un compte, que l'invitation liste à côté.
 - Dans la fenêtre d'export, la licence revient entre le cadre du compte et les boutons, et "Déjà un compte ? Se connecter" à gauche des boutons, comme dans la 0.11.0, avec plus d'air autour du cadre.

@@ -6,10 +6,12 @@
 {#- Le lien d'une demande, ouvert dans le navigateur qui l'a faite (EmailLoginAuthenticator) : la session est connectée,
  # et la page de départ, si elle est encore ouverte, a continué d'elle-même ; on peut aussi continuer ici. -#}
 {% block main %}
-    <h1>{{ 'security.login_code.done.title'|trans }}</h1>
+    {#- Une adresse changée, confirmée par son lien (kind : la sorte de la demande, EmailLogin) #}
+    {%- set email = (kind ?? null) == 'email' %}
+    <h1>{{ (email ? 'security.login_code.done.emailTitle' : 'security.login_code.done.title')|trans }}</h1>
     <div class="account-page">
         <div class="account-box">
-            <p>{{ 'security.login_code.done.text'|trans }}</p>
+            <p>{{ (email ? 'security.login_code.done.emailText' : 'security.login_code.done.text')|trans }}</p>
             <a class="btn btn-primary" href="{{ target }}">{{ 'security.login_code.done.continue'|trans }}</a>
         </div>
     </div>

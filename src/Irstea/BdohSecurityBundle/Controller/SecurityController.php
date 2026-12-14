@@ -102,10 +102,18 @@ class SecurityController extends Controller
 
         $user = $this->findUser($email);
         // Une demande renvoyée garde sa sorte (le compte créé, l'adresse changée), qui donne le titre de la page
-        $kind = $emailLogin->pending()['kind'] ?? 'login';
-        [$token, $code] = $emailLogin->start($user, $email, $back !== null ? $kind : 'login', $target);
+        $pending = $emailLogin->pending();
+        $kind = $pending['kind'] ?? 'login';
+        // Une adresse changée n'est encore celle d'aucun compte : le code repart vers elle, pour le compte connecté
+        $to = null;
+        if ($back !== null && $kind === 'email' && $this->getUser() instanceof Utilisateur
+            && $emailLogin->pendingUser() === $this->getUser()->getId() && mb_strtolower($email) === mb_strtolower($pending['email'])) {
+            $user = $this->getUser();
+            $to = $pending['email'];
+        }
+        [$token, $code] = $emailLogin->start($user, $to ?? $email, $back !== null ? $kind : 'login', $target);
         if (null !== $user) {
-            $loginMailer->send($user, $token, $code);
+            $loginMailer->send($user, $token, $code, $to);
         }
 
         return $page();
@@ -138,9 +146,11 @@ class SecurityController extends Controller
     #[Route('/login/wait', name: 'bdoh_security_login_wait', methods: ['GET'])]
     public function waitAction(EmailLogin $emailLogin)
     {
+        // Une adresse changée attend sous une session déjà connectée : elle n'est faite qu'une fois la demande close
+        $pending = $emailLogin->pending();
         $response = new JsonResponse([
-            'connected' => $this->isGranted('IS_AUTHENTICATED'),
-            'pending'   => $emailLogin->pending() !== null,
+            'connected' => $this->isGranted('IS_AUTHENTICATED') && ($pending['kind'] ?? null) !== 'email',
+            'pending'   => $pending !== null,
         ]);
         $response->headers->set('Cache-Control', 'no-store');
 

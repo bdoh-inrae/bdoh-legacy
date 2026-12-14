@@ -133,8 +133,8 @@ final class Tables
                 'columns' => [
                     ['station', 'string', null, 'Code de la station.', 'Code of the station.', 'station'],
                     ['name', 'string', null, 'Nom de la station.', 'Name of the station.', 'nom'],
-                    ['latitude', 'double', 'degree', 'Latitude, en degrés décimaux, WGS 84 (EPSG:4326) ; NA si la station n\'est pas placée.', 'Latitude, in decimal degrees, WGS 84 (EPSG:4326); NA if the station has no position.', 'latitude'],
-                    ['longitude', 'double', 'degree', 'Longitude, en degrés décimaux, WGS 84 (EPSG:4326) ; NA si la station n\'est pas placée.', 'Longitude, in decimal degrees, WGS 84 (EPSG:4326); NA if the station has no position.', 'longitude'],
+                    ['latitude_wgs84', 'double', 'degree', 'Latitude, en degrés décimaux, WGS 84 (EPSG:4326) ; NA si la station n\'est pas placée.', 'Latitude, in decimal degrees, WGS 84 (EPSG:4326); NA if the station has no position.', 'latitude'],
+                    ['longitude_wgs84', 'double', 'degree', 'Longitude, en degrés décimaux, WGS 84 (EPSG:4326) ; NA si la station n\'est pas placée.', 'Longitude, in decimal degrees, WGS 84 (EPSG:4326); NA if the station has no position.', 'longitude'],
                     ['altitude', 'double', 'm', 'Altitude ; NA si elle n\'est pas renseignée.', 'Altitude; NA if not given.', 'altitude'],
                     ['municipality', 'string', null, 'Commune ; NA si elle n\'est pas renseignée.', 'Municipality; NA if not given.', 'commune'],
                     ['insee_code', 'string', null, 'Code INSEE de la commune ; NA s\'il n\'est pas renseigné.', 'INSEE code of the municipality; NA if not given.', 'code INSEE'],
@@ -151,7 +151,7 @@ final class Tables
                 'columns' => [
                     ['quality', 'string', null, 'Code de qualité, tel qu\'il apparaît dans la colonne quality des valeurs.', 'Quality code, as it appears in the quality column of the values.', 'qualité'],
                     ['label', 'string', null, 'Signification du code.', 'Meaning of the code.', 'signification'],
-                    ['gap', 'boolean', null, 'true : le code marque une lacune, sans valeur ; false sinon.', 'true: the code marks a gap, without value; false otherwise.', 'lacune'],
+                    ['is_gap', 'boolean', null, 'true : le code marque une lacune, sans valeur (ainsi le code gap, propre à BDOH) ; false sinon.', 'true: the code marks a gap, without value (such as the gap code, specific to BDOH); false otherwise.', 'lacune'],
                 ],
             ],
         ];

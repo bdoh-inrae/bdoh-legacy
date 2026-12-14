@@ -160,8 +160,8 @@ SIGNUP_CODE = (
     '+T Un lien et un code de connexion arrivent par e-mail. Votre organisme et votre catégorie servent aux statistiques '
     'des gestionnaires (données personnelles).',
 )
-EDIT_CODE = ("+T Changer d'adresse e-mail vous déconnecte : vous vous reconnecterez par un lien et un code envoyés à la "
-             "nouvelle adresse.",)
+EDIT_CODE = ("+T Une nouvelle adresse reçoit un lien et un code : elle ne remplace l'ancienne qu'une fois confirmée, sans "
+             "vous déconnecter.",)
 # La page qui attend le code, à la place de la page de connexion que montrait l'ancien après une inscription
 SIGNUP_WAITING = (
     '-D div data-notices={"success":["Votre compte BDOH a bien \\u00e9t\\u00e9 cr\\u00e9\\u00e9. Vous pouvez '
@@ -932,7 +932,7 @@ RULES = [
          lines=('-D i data-placement=top data-toggle=tooltip', "+T Réservée aux membres de l'observatoire")),
     # Le lien du menu du compte, renommé ; il quitte le menu d'un observatoire sans chronique réservée
     *(Rule(mode, r'.*', RESERVED,
-           lines=('-T Demander un accès aux données', "+T Accès des membres de l'observatoire", RX(rf'-A {OBS}/besoin/new')))
+           lines=('-T Demander un accès aux données', '+T Accès aux chroniques réservées', RX(rf'-A {OBS}/besoin/new')))
       for mode in ('pages', 'accounts')),
     # Le courriel de bienvenue d'un observatoire sans chronique réservée ne dit que ceci, sans la demande d'accès ni le
     # contact des gestionnaires

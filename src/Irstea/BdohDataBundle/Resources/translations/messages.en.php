@@ -68,8 +68,30 @@ $export = [
 HELP
         ,
         'underway'     => 'The download of the time series is underway. You will shortly receive a link by e-mail.',
+        'history'      => [
+            'title'                => 'My downloads',
+            'intro(%days%,%size%)' => 'Your exports, from the most recent (the last %size%). The link of an archive is valid for %days% days. The Relaunch button runs an export again on current data, and its link reaches you by e-mail.',
+            'empty'                => 'No export yet: those you make with your account will appear here.',
+            'requested'            => 'Requested on (UTC)',
+            'what'                 => 'Export',
+            'link'                 => 'Link',
+            'waiting'              => 'Waiting',
+            'running'              => 'In progress',
+            'follow'               => 'Follow',
+            'ready(%date%)'        => 'Valid until %date% UTC',
+            'download'             => 'Download',
+            'expired'              => 'Expired',
+            'failed'               => 'Failed',
+            'missing'              => 'A time series of this export has been deleted since.',
+            'again'                => 'Relaunch',
+            'againTitle'           => 'Run this export again on current data: its link will reach you by e-mail',
+            'queued'               => 'The export is relaunched: its link will reach you by e-mail, and will appear here.',
+            'invalidForm'          => 'The form has expired: please try again.',
+            'cannot'               => 'This export cannot be relaunched.',
+            'terms'                => 'To relaunch an export of restricted time series, accept the general terms of use.',
+        ],
         // The licence, in the export window, in two sentences; the terms of use page details it (Lou, 2026-11-19)
-        'licence'      => 'These data are under the <a href="https://www.data.gouv.fr/datasets/licence-ouverte-2-0" target="_blank" rel="noopener">Etalab Open Licence 2.0</a>: you may reuse them freely, mentioning their source. The <a href="%url%">terms of use</a> explain how, and how to cite them in a publication.',
+        'licence'      => 'These data are available under the <a href="https://www.data.gouv.fr/datasets/licence-ouverte-2-0" target="_blank" rel="noopener">Etalab Open Licence 2.0</a>: you may reuse them freely, mentioning their source (see <a href="%url%">terms of use</a>).',
         // What an account brings, said to whoever downloads without one: in the export window, in two lines, so that
         // "Download" stays on a laptop screen; on the tracking page, with the labels (Lou, 2026-11-16 and 19;
         // dev/plans/2026-11-16_reopening.md, point 4)

@@ -26,8 +26,11 @@ $user = [
             'title'                 => 'Modifier mon compte BDOH',
             'submit'                => 'Enregistrer les modifications',
             'isCompleted'           => 'Votre compte BDOH a été mis à jour.',
+            // Une nouvelle adresse ne s'écrit qu'une fois confirmée (Lou, 2026-12-14 ; EmailLoginAuthenticator)
+            'emailChanged'          => 'Votre nouvelle adresse est enregistrée.',
+            'emailTaken'            => "Cette adresse est déjà celle d'un autre compte : la vôtre n'a pas changé.",
             'info'                  => [
-                'changeEmail' => "Changer d'adresse e-mail vous déconnecte : vous vous reconnecterez par un lien et un code envoyés à la nouvelle adresse.",
+                'changeEmail' => "Une nouvelle adresse reçoit un lien et un code : elle ne remplace l'ancienne qu'une fois confirmée, sans vous déconnecter.",
             ],
         ],
         'right'                        => [
@@ -193,6 +196,10 @@ $various = [
                 'code'   => "Ou tapez ce code dans la page de BDOH qui l'attend :",
                 'validity(%minutes%)' => 'Le lien et le code valent %minutes% minutes, une seule fois. Ne communiquez ce code à personne.',
                 'notYou' => "Si vous n'avez rien demandé, ignorez ce message : sans ce lien ni ce code, personne ne peut se connecter à votre compte.",
+                // Une adresse changée, que ce courriel confirme (LoginMailer)
+                'emailTitle'  => 'BDOH : confirmez votre nouvelle adresse',
+                'emailBody'   => "Pour confirmer cette nouvelle adresse pour votre compte BDOH, ouvrez ce lien dans le navigateur où vous l'avez saisie :",
+                'emailNotYou' => "Si vous n'avez rien demandé, ignorez ce message : sans ce lien ni ce code, aucun compte ne prend cette adresse.",
                 'footer' => 'Cet e-mail est généré automatiquement, merci de ne pas y répondre.',
             ],
         ],
@@ -226,6 +233,8 @@ $various = [
             'done'      => [
                 'title'    => 'Connexion réussie',
                 'text'     => "La page où vous avez demandé la connexion a continué d'elle-même, si elle est encore ouverte : vous pouvez fermer cet onglet.",
+                'emailTitle' => 'Adresse confirmée',
+                'emailText'  => "Votre nouvelle adresse est enregistrée. La page de votre compte a continué d'elle-même, si elle est encore ouverte : vous pouvez fermer cet onglet.",
                 'continue' => 'Continuer ici',
             ],
         ],

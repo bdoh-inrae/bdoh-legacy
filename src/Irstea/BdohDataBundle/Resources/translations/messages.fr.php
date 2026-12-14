@@ -68,8 +68,31 @@ $export = [
 HELP
         ,
         'underway'     => "L'export de chronique est en cours. Vous recevrez prochainement un lien par e-mail.",
+        // « Mes téléchargements », au menu sous le nom du compte (ExportController::historyAction ; Lou, 2026-12-12 et 14)
+        'history'      => [
+            'title'                => 'Mes téléchargements',
+            'intro(%days%,%size%)' => "Vos exports, du plus récent au plus ancien (les %size% derniers). Le lien d'une archive vaut %days% jours. Le bouton Relancer refait un export sur les données du jour, et son lien vous arrive par e-mail.",
+            'empty'                => "Aucun export pour l'instant : ceux que vous ferez avec votre compte paraîtront ici.",
+            'requested'            => 'Demandé le (UTC)',
+            'what'                 => 'Export',
+            'link'                 => 'Lien',
+            'waiting'              => 'En attente',
+            'running'              => 'En cours',
+            'follow'               => 'Suivre',
+            'ready(%date%)'        => "Valable jusqu'au %date% UTC",
+            'download'             => 'Télécharger',
+            'expired'              => 'Expiré',
+            'failed'               => 'Échec',
+            'missing'              => 'Une chronique de cet export a été supprimée depuis.',
+            'again'                => 'Relancer',
+            'againTitle'           => 'Refaire cet export sur les données du jour : son lien vous arrivera par e-mail',
+            'queued'               => "L'export est relancé : son lien vous arrivera par e-mail, et paraîtra ici.",
+            'invalidForm'          => 'Le formulaire a expiré : réessayez.',
+            'cannot'               => 'Cet export ne peut pas être relancé.',
+            'terms'                => "Pour relancer un export de chroniques en accès restreint, acceptez les conditions générales d'utilisation.",
+        ],
         // La licence, dans la fenêtre d'export, en deux phrases ; la page des conditions la détaille (Lou, 2026-11-19)
-        'licence'      => 'Ces données sont sous <a href="https://www.data.gouv.fr/datasets/licence-ouverte-2-0" target="_blank" rel="noopener">Licence Ouverte Etalab 2.0</a> : vous pouvez les réutiliser librement, en mentionnant leur source. Les <a href="%url%">conditions d\'utilisation</a> expliquent comment, et comment les citer dans une publication.',
+        'licence'      => 'Ces données sont sous <a href="https://www.data.gouv.fr/datasets/licence-ouverte-2-0" target="_blank" rel="noopener">Licence Ouverte Etalab 2.0</a> : vous pouvez les réutiliser librement, en mentionnant leur source (voir <a href="%url%">conditions d\'utilisation</a>).',
         // Ce qu'un compte apporte, dit à qui exporte sans compte : dans la fenêtre d'export, en deux lignes, pour que
         // « Exporter » reste à l'écran d'un portable ; sur la page de suivi, avec les étiquettes (Lou, 2026-11-16 et 19 ;
         // dev/plans/2026-11-16_reopening.md, point 4)

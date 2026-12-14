@@ -351,7 +351,7 @@ class Readme implements ReporterInterface
         $this->lines[] = '  values$time <- lubridate::ymd_hms(values$time)'
             . $this->t('  # lit le décalage +01:00', '  # reads the +01:00 offset');
         // La position des stations reste dans meta_station.csv : une jointure la donne à chaque valeur (Lou, 2026-11-19)
-        $this->lines[] = '  pos <- read.csv("meta_station.csv")[c("station", "latitude", "longitude")]';
+        $this->lines[] = '  pos <- read.csv("meta_station.csv")[c("station", "latitude_wgs84", "longitude_wgs84")]';
         $this->lines[] = '  values <- merge(values, pos, by = "station")';
         $this->lines[] = $this->t('En Python :', 'In Python:');
         $this->lines[] = '  import glob, pandas';
@@ -359,7 +359,7 @@ class Readme implements ReporterInterface
         $this->lines[] = '  values = pandas.concat(pandas.read_csv(f) for f in files)';
         $this->lines[] = '  values["time"] = pandas.to_datetime(values["time"])';
         $this->lines[] = '  pos = pandas.read_csv("meta_station.csv")';
-        $this->lines[] = '  values = values.merge(pos[["station", "latitude", "longitude"]], on="station")';
+        $this->lines[] = '  values = values.merge(pos[["station", "latitude_wgs84", "longitude_wgs84"]], on="station")';
         $this->paragraph($this->t(
             'La colonne parameter, le code du paramètre, sépare les grandeurs de la table longue : tous les débits, '
             . 'toutes les températures, quel que soit le code de leur chronique (leur nom : meta_series.csv).',
