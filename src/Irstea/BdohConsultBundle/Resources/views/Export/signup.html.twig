@@ -1,0 +1,49 @@
+{% extends '@IrsteaBdohConsult/layout.html.twig' %}
+
+{#- « Créer un compte et exporter », la première de deux étapes (Lou, 2026-12-12) : la création du compte, pendant que
+ # l'export se prépare, puis la page de téléchargement, où cette page continue d'elle-même une fois l'adresse confirmée
+ # (Security/EmailLogin.php). Les mêmes blocs aux mêmes places que la page de téléchargement : l'export à gauche, le
+ # compte à droite (dev/plans/2026-12-14_export-path.md). -#}
+{%- import '@IrsteaBdohConsult/macros.html.twig' as macros -%}
+{%- set single = chroniques|length == 1 ? chroniques|first : null -%}
+{%- set status = path('bdoh_data_measure_export_status', {id: id, token: token}) -%}
+
+{% block title %}{{ 'measure.export.signup.title'|trans }}{% endblock %}
+
+{% block breadcrumb %}
+    <ul class="breadcrumb">
+        {% from 'macros.html.twig' import breadcrumbRoot %}{{ breadcrumbRoot() }}
+        {%- if single %}
+        <li><a href="{{ path('bdoh_consult_advancedSearch') }}">{{ 'advancedSearch'|trans }}</a></li>
+        <li>{{ macros.station_view(single.station, single.station.nom, 'text') }}</li>
+        <li><a href="{{ path('bdoh_consult_chronique', {'station': single.station.code, 'chronique': single.code}) }}">{{ single.code }}</a></li>
+        {%- endif %}
+        <li class="active">{{ 'measure.export.signup.title'|trans }}</li>
+    </ul>
+{% endblock %}
+
+{% block main %}
+    <h1>{{ 'measure.export.signup.title'|trans }}</h1>
+    {{ include('@IrsteaBdohConsult/Export/_two-steps.html.twig', {now: 1}) }}
+
+    <div class="export-page">
+        <div class="export-card">
+            <h2>{{ 'measure.export.status.card'|trans }}</h2>
+            {{ include('@IrsteaBdohConsult/Export/_what.html.twig') }}
+            <p class="export-note">{{ 'measure.export.signup.preparing'|trans }}</p>
+            <p class="export-back"><a href="{{ status }}">{{ 'measure.export.signup.withoutAccount'|trans }}</a></p>
+        </div>
+        <div class="export-side">
+            <div class="export-invite">
+                <h2>{{ 'measure.export.signup.formTitle'|trans }}</h2>
+                {%- if pending %}
+                {{ include('@IrsteaBdohSecurity/Security/_waiting.html.twig', {pending: pending, target: status ~ '?step=2', back: app.request.requestUri}) }}
+                {%- else %}
+                <p>{{ 'measure.export.invite.text'|trans }}</p>
+                {{ include('@IrsteaBdohSecurity/Utilisateur/_signup-form.html.twig', {form: signupForm, submitLabel: 'measure.export.signup.submit'|trans, from: 'signup'}) }}
+                <p class="export-login">{{ 'measure.export.invite.login'|trans({'%login%': accountPath('login')})|raw }}</p>
+                {%- endif %}
+            </div>
+        </div>
+    </div>
+{% endblock %}

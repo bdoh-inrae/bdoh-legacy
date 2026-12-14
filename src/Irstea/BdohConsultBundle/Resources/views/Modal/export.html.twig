@@ -184,25 +184,12 @@
                             </div>
                         </div>
                     </div>
-                    {#- Sans compte, l'invitation à en créer un : le texte à gauche, ce qu'il apporte à droite, en liste
-                     # (Lou, 2026-12-03 ; dev/plans/2026-12-03_account-invitation.md) #}
-                    {%- if not app.user %}
-                    <div class="export-invite export-invite-cols">
-                        <div>
-                            <h2>{{ 'measure.export.invite.question'|trans }}</h2>
-                            <p>{{ 'measure.export.invite.text'|trans }}</p>
-                        </div>
-                        {{ include('@IrsteaBdohConsult/Export/_benefits.html.twig') }}
-                    </div>
-                    {%- endif %}
-                </div>
-                <!-- END_Modal body -->
-
-                <!-- Modal footer -->
-                <div class="modal-footer export-footer">
+                    {#- La licence, ou la case des conditions d'une chronique réservée, sous ce qui est exporté : rien ne sépare
+                     # alors le cadre du compte de ses boutons (dev/plans/2026-12-14_export-path.md). Les marques qui les
+                     # entourent : la comparaison avec l'ancien les met de côté. #}
                     <!-- Link which triggers the modal for Terms of Uses -->
-                    <div class="form-group">
-                        {% if hasHiddenChronique %}
+                    <div class="form-group export-terms">
+                        {%- if hasHiddenChronique %}
                         <div>
                             <input id="{{ modalId }}_termsofuseid" type="checkbox" name="termsOfUses" value="agreed" required="required"
                                 {%- if is_granted('ROLE_ADMIN') %} checked="checked"{% endif %}
@@ -211,27 +198,42 @@
                                 <a href="{{ path('bdoh_data_observatoire_conditions_export') }}">{{ 'TermsOfUses(the)'|trans }}</a>.
                             </label>
                         </div>
-                        {% else %}
+                        {%- else %}
                         <div class="export-licence">{{ 'measure.export.licence'|trans({'%url%': path('bdoh_terms_of_use')})|raw }}</div>
-                        {% endif %}
+                        {%- endif %}
                         <div class="error-report help-block" style="margin-top:0;margin-bottom:0;">
                             <div class="errors"></div>
                         </div>
                     </div>
-
                     <!-- Submit and close buttons -->
-                    {#- Sans compte, deux envois : « Exporter », discret, et « Exporter et créer un compte », mis en avant, qui
-                     # ouvre le formulaire d'inscription sur la page d'attente. Connecté, « Exporter » seul. « Exporter » puis
-                     # « Fermer » dans la page, comme l'ancien ; « Fermer » s'affiche avant (appearance.less, order). #}
+
+                    {#- Sans compte, l'invitation à en créer un, et la connexion pour qui en a déjà un : le texte à gauche, ce
+                     # qu'un compte apporte à droite (Lou, 2026-12-03 ; dev/plans/2026-12-03_account-invitation.md) #}
+                    {%- if not app.user %}
+                    <div class="export-invite export-invite-cols">
+                        <div>
+                            <h2>{{ 'measure.export.invite.question'|trans }}</h2>
+                            <p>{{ 'measure.export.invite.text'|trans }}</p>
+                            <p class="export-login">{{ 'measure.export.invite.login'|trans({'%login%': accountPath('login', 'export')})|raw }}</p>
+                        </div>
+                        {{ include('@IrsteaBdohConsult/Export/_benefits.html.twig') }}
+                    </div>
+                    {%- endif %}
+                </div>
+                <!-- END_Modal body -->
+
+                <!-- Modal footer -->
+                {#- L'action d'abord, puis « Fermer », comme les autres fenêtres et formulaires de BDOH (Lou : la cohérence
+                 # compte plus que le choix). Sans compte, « Créer un compte et exporter » mène à la création du compte,
+                 # puis au téléchargement (deux étapes, Lou, 2026-12-12) ; « Exporter », au téléchargement, le compte
+                 # proposé à côté. Connecté, « Exporter ». #}
+                <div class="modal-footer export-footer">
                     <div class="export-actions">
                         {%- if not app.user %}
-                        <span class="export-login">{{ 'measure.export.invite.login'|trans({'%login%': accountPath('login', 'export')})|raw }}</span>
+                        <button type="submit" name="account" value="1" class="btn btn-primary">{{ 'measure.export.invite.createAndExport'|trans }}</button>
                         {%- endif %}
                         {{ submit('export'|trans, app.user ? 'btn btn-primary export-submit' : 'btn btn-default export-submit') }}
                         <button type="button" class="btn btn-link export-close" data-dismiss="modal" aria-hidden="true">{{ 'close'|trans }}</button>
-                        {%- if not app.user %}
-                        <button type="submit" name="account" value="1" class="btn btn-primary">{{ 'measure.export.invite.exportAndCreate'|trans }}</button>
-                        {%- endif %}
                     </div>
                 </div>
 

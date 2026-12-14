@@ -221,7 +221,7 @@ Celles qui s'accumulent pendant que Claude avance seul (Lou, 19 novembre au soir
 
 Après le 13 décembre :
 0. La VM est à la 0.11.0 ; rien n'y est installé depuis. La prochaine version y demande `sudo make vm-apache` après `vm-update`, pour le renvoi de `/DRAIX/` (`dev/deploy/README.md`, "Installer une nouvelle version"). Ce qui y reste à faire : le Suivi de `dev/plans/2026-10-26_deployment.md`.
-1. Le code : `ROADMAP.md`, "Avant la réouverture". Le parcours d'export, revenu à la 0.11.0, se refait avec Lou sur le site de développement (point 1).
+1. Le code : `ROADMAP.md`, "Avant la réouverture". Le parcours d'export, codé le 14 décembre, a son plan : [2026-12-14_export-path.md](2026-12-14_export-path.md), "Pour reprendre".
 2. Le poste : le site de développement lit `bdoh_small` depuis la passe du 13 décembre au soir. `bdoh_look`, une copie de `merge_small` (avec OTHU), sert aux captures, OTHU masqué par `HIDDEN_OBSERVATORIES=OTHU` dans `.env.local`, que `use-base.sh` récrit sans cette ligne. Avant toute passe : `dev/compare/use-base.sh bdoh_small`. Restent à jouer : les lignes cliquables dans Firefox (`.python_env/bin/playwright install firefox`) et l'étape à 390 pixels de `check.py` dans un contexte émulé (`dev/browser/README.md`, dernier paragraphe).
 3. Puis toutes les passes et `make browser-check`, et la version. Aucune passe n'a tourné depuis le retour du parcours d'export à la 0.11.0 ; seuls les tests de l'outil, `lint:twig` et `lint:container`.
 

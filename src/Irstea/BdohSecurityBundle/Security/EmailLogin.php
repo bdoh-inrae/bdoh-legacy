@@ -105,6 +105,15 @@ class EmailLogin
     }
 
     /**
+     * Le compte de la demande en cours, pour borner les essais de code par compte (EmailLoginAuthenticator) ; null sans
+     * demande, ou pour une adresse sans compte.
+     */
+    public function pendingUser(): ?int
+    {
+        return $this->entry()['user'] ?? null;
+    }
+
+    /**
      * Le lien ouvert dans ce navigateur : le compte et la page où revenir, et la demande close ; null sinon.
      *
      * @return ?array{user: int, target: ?string}

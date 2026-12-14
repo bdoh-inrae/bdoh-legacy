@@ -10,6 +10,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 - Chaque page dit ce qu'elle est aux moteurs de recherche et aux aperçus d'un lien partagé : une description (BDOH sur le portail, la présentation d'un observatoire sur son accueil, l'observatoire, la commune et les paramètres d'une station, le libellé, l'unité et les années de mesures d'une chronique, la description d'un jeu de données), les balises Open Graph, et la couleur de l'observatoire pour la barre des navigateurs de téléphone.
 - Sous le nom d'un observatoire, son formulaire dit que le modifier change l'adresse de toutes ses pages, et demande de prévenir le support avant.
 - Les gestionnaires choisissent l'ordre des partenaires sur l'accueil de leur observatoire : un rang par partenaire, qu'on donne directement dans la liste Administration, Partenaires (colonne "Ordre sur l'accueil"). Les partenaires sans rang viennent ensuite, par ordre alphabétique, au lieu d'un ordre qui changeait à chaque modification.
+- Sur la page de téléchargement, se connecter rattache l'export au compte, comme le créer, s'il a été demandé depuis ce navigateur.
 - L'ancienne adresse d'un observatoire renommé renvoie vers la nouvelle : `/DRAIX/` mène à `/DRAIX-BLEONE/`, l'adresse de Draix depuis son renommage pendant les essais. Une ligne de la configuration d'Apache, à installer par `make vm-apache`.
 
 ### Corrigé
@@ -24,6 +25,9 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 
 ### Modifié
 
+- La connexion se fait par un lien ou un code, envoyés ensemble par e-mail et valables 10 minutes. Le lien ne connecte que le navigateur où la connexion a été demandée, et la page restée ouverte continue alors d'elle-même. Sur un autre appareil, on tape le code dans cette page. Il en va de même pour l'inscription et le changement d'adresse.
+- "Créer un compte et exporter" (au lieu de "Exporter et créer un compte") mène à deux étapes : la création du compte, pendant que l'export se prépare, puis la page de téléchargement, une fois l'adresse confirmée. Un lien permet de télécharger sans compte dès la première.
+- La fenêtre d'export, la création du compte et la page de téléchargement montrent les mêmes blocs aux mêmes places : l'export d'abord, le compte ensuite, dans un même cadre. Dans la fenêtre, la licence passe sous la chronique, "Se connecter" dans le cadre du compte, et les boutons suivent l'ordre des autres fenêtres, l'action d'abord. La page de connexion prend le même cadre.
 - À l'import d'un barème, la copie exacte d'un barème de l'observatoire (même nom, mêmes unités, mêmes valeurs) est refusée, avec la date de son import. Un nom déjà pris par un barème aux autres valeurs ou aux autres unités se signale à l'étape de validation, et l'import reste possible, pour réimporter une version corrigée sous son nom. Les barèmes déjà en base ne changent pas.
 - Dans la liste des chroniques d'une station ou d'un jeu de données, "Réservée aux membres de l'observatoire" passe à gauche du cadenas, un peu plus grand et d'un gris plus foncé, plus lisible.
 

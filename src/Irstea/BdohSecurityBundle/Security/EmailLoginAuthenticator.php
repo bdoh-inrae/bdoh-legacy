@@ -47,6 +47,7 @@ class EmailLoginAuthenticator extends AbstractAuthenticator
         private BdohAuthenticationHandler $handler,
         private CsrfTokenManagerInterface $csrf,
         private RateLimiterFactoryInterface $loginCodeIpLimiter,
+        private RateLimiterFactoryInterface $loginCodeAccountLimiter,
         private TranslatorInterface $translator,
         private UrlGeneratorInterface $urlGenerator,
         private ObservatoireManagerInterface $observatoireManager,
@@ -69,7 +70,10 @@ class EmailLoginAuthenticator extends AbstractAuthenticator
             if (!$this->csrf->isTokenValid(new CsrfToken('login_code', (string) $request->request->get('_csrf_token')))) {
                 throw new CustomUserMessageAuthenticationException('security.login_link.invalidForm');
             }
-            if (!$this->loginCodeIpLimiter->create((string) $request->getClientIp())->consume()->isAccepted()) {
+            // Par adresse IP, et par compte : des essais répartis sur beaucoup d'adresses IP et de demandes restent bornés
+            $account = $this->emailLogin->pendingUser();
+            if (!$this->loginCodeIpLimiter->create((string) $request->getClientIp())->consume()->isAccepted()
+                || ($account !== null && !$this->loginCodeAccountLimiter->create((string) $account)->consume()->isAccepted())) {
                 throw new CustomUserMessageAuthenticationException('security.tooManyRequests');
             }
             $found = $this->emailLogin->checkCode((string) $request->request->get('code'));

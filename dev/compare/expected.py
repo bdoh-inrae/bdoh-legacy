@@ -92,6 +92,17 @@ PRIVACY_FORM = (f"+T Données personnelles : {PRIVACY_NOTICE}",)
 # Le formulaire d'inscription, le même que sur la page d'attente d'un export (Lou, 2026-12-03) : les libellés au-dessus des
 # champs, sans les blocs « Informations », un bouton au lieu d'un champ d'envoi, et ce que deviennent l'organisme et la catégorie
 INVITE = "L'invitation à créer un compte, la fenêtre d'export et la page d'attente"
+# La connexion par le lien ou le code d'une demande, le lien ne valant que dans le navigateur de la demande (2026-12-14)
+CODE = 'Connexion par un lien ou un code'
+CODE_KEYS = '''security.login_code.title.login | security.login_code.title.signup | security.login_code.title.email
+    security.login_code.sent.login | security.login_code.sent.signup | security.login_code.sent.email
+    security.login_code.howTo | security.login_code.label | security.login_code.submit
+    security.login_code.validity(%minutes%) | security.login_code.resend | security.login_code.again
+    security.login_code.wrong | security.login_code.exhausted | security.login_code.expired | security.login_code.none
+    security.login_code.elsewhere.title | security.login_code.elsewhere.text(%minutes%) | security.login_code.elsewhere.here
+    security.login_code.done.title | security.login_code.done.text | security.login_code.done.continue
+    security.login_link.mail.code | security.login_link.mail.validity(%minutes%)
+    security.utilisateur.newMailUtilisateur.body.code | security.utilisateur.newMailUtilisateur.body.confirmLater(%minutes%)'''
 SIGNUP_FORM = (
     '-T Informations :', '-T Informations de connexion', '-T Informations personnelles',
     '-I input submit Créer le compte', '-D input data-loading-text=Chargement', '-D a data-loading-text=Annulation en cours',
@@ -170,9 +181,9 @@ NEW_KEYS = """Error.file.cantWrite(%file%) | dateMonthShort | oneMonth | admin.s
     security.login_form.createAccount | security.login_form.info | security.login_form.noAccount
     security.login_link.invalidForm | security.login_link.mail.body | security.login_link.mail.footer
     security.login_link.mail.hello | security.login_link.mail.notYou | security.login_link.mail.title
-    security.login_link.sent(%email%) | security.tooManyRequests | security.utilisateur.edit.emailChanged(%email%)
+    security.tooManyRequests
     security.utilisateur.edit.info.changeEmail | security.utilisateur.newMailUtilisateur.body.confirm
-    security.utilisateur.newMailUtilisateur.body.confirmLater | readLess | readMore
+    readLess | readMore
     favorite.menu | favorite.title | favorite.add | favorite.remove | favorite.intro | favorite.empty
     favorite.checkAll | favorite.export | favorite.labels.title | favorite.labels.hint | favorite.labels.none
     favorite.labels.name | favorite.labels.add | favorite.labels.remove | favorite.removeChecked
@@ -182,7 +193,7 @@ NEW_KEYS = """Error.file.cantWrite(%file%) | dateMonthShort | oneMonth | admin.s
     favorite.exportModal.nothing"""
 CHANGED_KEYS = """accueilMessage | askDataAccess | consult.help.chronique.notVisible | measure.export.help-content | measure.export.job_queued(%job_id%) | measure.export.underway
     security.besoin.create.title | security.login_form.connectTo | security.utilisateur.create.info.isTheFirstStep
-    security.utilisateur.create.info.yourIdentifier | security.utilisateur.create.isCompleted
+    security.utilisateur.create.info.yourIdentifier
     security.utilisateur.newMailUtilisateur.body.step2 | security.utilisateur.newMailUtilisateur.body.step4
     utilisateur.newAccountMail.body"""
 
@@ -915,12 +926,15 @@ RULES = [
     # Les textes de l'invitation à créer un compte, de la page d'attente et de « Qui télécharge » (3 décembre), et ceux
     # des barèmes proposés selon leurs unités (30 novembre)
     Rule('pages', rf'{ROLE} /translations/messages\.js', INVITE, lines=(translation(r'\+', '''
-        measure.export.invite.create | measure.export.invite.exportAndCreate | measure.export.invite.favorites
+        measure.export.invite.create | measure.export.invite.createAndExport | measure.export.invite.favorites
         measure.export.invite.formTitle | measure.export.invite.formTitleDone | measure.export.invite.keep(%days%)
         measure.export.invite.login | measure.export.invite.mail | measure.export.invite.owned(%days%)
         measure.export.invite.ownedTitle | measure.export.invite.question | measure.export.invite.submit
         measure.export.invite.text | measure.export.invite.title | measure.export.invite.volume
-        measure.export.status.accountCreated | measure.export.status.back.chronique | measure.export.status.back.favorites
+        measure.export.invite.mineTitle | measure.export.invite.mine(%days%)
+        measure.export.signup.title | measure.export.signup.step1 | measure.export.signup.step2 | measure.export.signup.formTitle
+        measure.export.signup.preparing | measure.export.signup.withoutAccount | measure.export.signup.submit
+        measure.export.status.back.chronique | measure.export.status.back.favorites
         measure.export.status.back.observatory | measure.export.status.card | measure.export.status.chroniques
         measure.export.status.downloadArchive | measure.export.status.finishedAnonymous
         measure.export.status.linkAnonymous(%days%) | measure.export.status.minutes | measure.export.status.period
@@ -928,6 +942,8 @@ RULES = [
         security.utilisateur.create.note | security.utilisateur.newMailUtilisateur.body.export(%days%)
         statistics.columns.accounts | statistics.columns.category | statistics.columns.organisation
         statistics.csvDownloaders | statistics.downloaders | statistics.downloadersIntro | statistics.noDownloaders'''),)),
+    Rule('pages', rf'{ROLE} /translations/messages\.js', CODE,
+         lines=(translation(r'\+', CODE_KEYS), translation('-', 'security.utilisateur.create.isCompleted'))),
     # Le message d'un observatoire masqué (Lou, 2026-12-12)
     Rule('pages', rf'{ROLE} /translations/messages\.js', 'Observatoires masqués', lines=(translation(r'\+', 'security.login_form.hiddenObservatoire'),)),
     Rule('pages', rf'{ROLE} /translations/messages\.js', RENAME, lines=(translation(r'\+', 'admin.help.observatoire.nom-info'),)),

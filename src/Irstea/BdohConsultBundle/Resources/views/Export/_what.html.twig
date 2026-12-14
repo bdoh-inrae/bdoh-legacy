@@ -1,0 +1,14 @@
+{#- Ce qu'exporte une tâche : la chronique, ou combien, l'observatoire, la période, le format et le type. Pour la page de
+ # téléchargement et la page de création du compte qui la précède. -#}
+{%- set single = chroniques|length == 1 ? chroniques|first : null %}
+<p class="export-what">
+    {%- if single %}
+    <b>{{ single.station.code }} / {{ single.code }}</b>, {{ (app.request.locale[:2] == 'en' and single.parametre.nomEn) ? single.parametre.nomEn : single.parametre.nom }}, {{ single.observatoire.nom }}
+    {%- elseif chroniques %}
+    <b>{{ 'measure.export.status.chroniques'|trans({'%count%': chroniques|length}) }}</b>, {{ (chroniques|first).observatoire.nom }}
+    {%- endif %}
+    <br><span class="text-muted">
+        {%- if begin and end %}{{ 'measure.export.status.period'|trans({'%begin%': begin|date('d/m/Y H:i', 'UTC'), '%end%': end|date('d/m/Y H:i', 'UTC')}) }} (UTC{{ timezone }}) · {% endif -%}
+        {{ ('export.' ~ format)|trans }} · {{ ('historique.exportTypes.' ~ type)|trans|lower }}{% if step %}, {{ step }}{% endif -%}
+    </span>
+</p>

@@ -14,7 +14,9 @@
     {%- endif %}
 {% endblock %}
 
-{% block title %}{{ "measure.export.status.title"|trans }}{% endblock %}
+{%- set title = (twoSteps ? 'measure.export.signup.title' : 'measure.export.status.title')|trans -%}
+
+{% block title %}{{ title }}{% endblock %}
 
 {% block javascripts %}
     {{ parent() }}
@@ -32,27 +34,20 @@
         {%- elseif app.user %}
         <li><a href="{{ path('bdoh_portal_favorites') }}">{{ 'favorite.title'|trans }}</a></li>
         {%- endif %}
-        <li class="active">{{ 'measure.export.status.title'|trans }}</li>
+        <li class="active">{{ title }}</li>
     </ul>
 {% endblock %}
 
 {% block main %}
-    <h1>{{ 'measure.export.status.title'|trans }}</h1>
+    <h1>{{ title }}</h1>
+    {%- if twoSteps %}
+    {{ include('@IrsteaBdohConsult/Export/_two-steps.html.twig', {now: 2}) }}
+    {%- endif %}
 
     <div class="export-page">
         <div class="export-card" id="export-card" data-state="{{ state }}" aria-live="polite">
             <h2>{{ 'measure.export.status.card'|trans }}</h2>
-            <p class="export-what">
-                {%- if single %}
-                <b>{{ single.station.code }} / {{ single.code }}</b>, {{ (app.request.locale[:2] == 'en' and single.parametre.nomEn) ? single.parametre.nomEn : single.parametre.nom }}, {{ single.observatoire.nom }}
-                {%- elseif chroniques %}
-                <b>{{ 'measure.export.status.chroniques'|trans({'%count%': chroniques|length}) }}</b>, {{ (chroniques|first).observatoire.nom }}
-                {%- endif %}
-                <br><span class="text-muted">
-                    {%- if begin and end %}{{ 'measure.export.status.period'|trans({'%begin%': begin|date('d/m/Y H:i', 'UTC'), '%end%': end|date('d/m/Y H:i', 'UTC')}) }} (UTC{{ timezone }}) · {% endif -%}
-                    {{ ('export.' ~ format)|trans }} · {{ ('historique.exportTypes.' ~ type)|trans|lower }}{% if step %}, {{ step }}{% endif -%}
-                </span>
-            </p>
+            {{ include('@IrsteaBdohConsult/Export/_what.html.twig') }}
 
             {%- if state in ['waiting', 'running', 'finished'] %}
             {%- set reached = {'waiting': 1, 'running': 1, 'finished': 3}[state] %}
@@ -101,10 +96,25 @@
             {%- endif %}
         </div>
 
-        {#- Sans compte, devant un export sans compte : l'invitation, et le formulaire d'inscription, ouvert d'emblée après
-         # « Exporter et créer un compte » ou au clic sur « Créer un compte » (js/export-status.js ; sans JavaScript, le
-         # bouton mène à la page d'inscription). Le compte créé, l'export le rejoint et la page le dit. #}
-        {%- if owned and not app.user %}
+        {#- À droite, le compte (dev/plans/2026-12-14_export-path.md) : le code qu'attend la demande de connexion de ce
+         # navigateur ; l'export de ce compte ; un export rattaché à un compte, vu sans être connecté ; sans compte,
+         # l'invitation, et le formulaire d'inscription ouvert sur place (js/export-status.js ; sans JavaScript, le
+         # bouton mène à la page d'inscription). -#}
+        {%- if loginPending and not app.user %}
+        <div class="export-side">
+            <div class="export-invite">
+                <h2>{{ 'measure.export.signup.formTitle'|trans }}</h2>
+                {{ include('@IrsteaBdohSecurity/Security/_waiting.html.twig', {pending: loginPending, target: app.request.requestUri, back: app.request.requestUri}) }}
+            </div>
+        </div>
+        {%- elseif mine %}
+        <div class="export-side">
+            <div class="export-invite">
+                <h2>{{ 'measure.export.invite.mineTitle'|trans }}</h2>
+                <p>{{ 'measure.export.invite.mine(%days%)'|trans({'%days%': keepDays}) }}</p>
+            </div>
+        </div>
+        {%- elseif owned and not app.user %}
         <div class="export-side">
             <div class="export-invite">
                 <h2>{{ 'measure.export.invite.ownedTitle'|trans }}</h2>
@@ -114,22 +124,21 @@
         {%- elseif signupForm %}
         <div class="export-side">
             <div class="export-invite" data-signup>
-                <h2 data-open-title="{{ (pending ? 'measure.export.invite.formTitle' : 'measure.export.invite.formTitleDone')|trans }}">
-                    {{- (withAccount ? (pending ? 'measure.export.invite.formTitle' : 'measure.export.invite.formTitleDone') : 'measure.export.invite.title')|trans -}}
+                <h2 data-open-title="{{ 'measure.export.invite.formTitleDone'|trans }}">
+                    {{- (withAccount ? 'measure.export.invite.formTitleDone' : 'measure.export.invite.title')|trans -}}
                 </h2>
                 <p>{{ 'measure.export.invite.text'|trans }}</p>
                 <div data-signup-closed{% if withAccount %} hidden{% endif %}>
                     {{ include('@IrsteaBdohConsult/Export/_benefits.html.twig') }}
                     <p class="export-invite-actions">
                         <a class="btn btn-primary" href="{{ accountPath('new') }}" data-signup-open>{{ 'measure.export.invite.create'|trans }}</a>
-                        <span>{{ 'measure.export.invite.login'|trans({'%login%': accountPath('login')})|raw }}</span>
                     </p>
                 </div>
                 <div data-signup-form{% if not withAccount %} hidden{% endif %}>
                     {{ include('@IrsteaBdohSecurity/Utilisateur/_signup-form.html.twig', {form: signupForm, submitLabel: 'measure.export.invite.submit'|trans}) }}
                 </div>
+                <p class="export-login">{{ 'measure.export.invite.login'|trans({'%login%': accountPath('login')})|raw }}</p>
             </div>
-            <p class="export-invite-login" data-signup-form{% if not withAccount %} hidden{% endif %}>{{ 'measure.export.invite.login'|trans({'%login%': accountPath('login')})|raw }}</p>
         </div>
         {%- endif %}
     </div>

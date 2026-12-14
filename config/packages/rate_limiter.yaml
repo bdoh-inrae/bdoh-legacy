@@ -21,6 +21,13 @@ framework:
             policy: sliding_window
             limit: 30
             interval: '15 minutes'
+        # Les codes tapés pour un même compte, de toutes adresses IP et de toutes demandes : un compte reçoit au plus
+        # quelques courriels par heure, et des essais en nombre ne passent pas en changeant d'adresse IP. Le lien, lui,
+        # reste ouvert au navigateur de la demande.
+        login_code_account:
+            policy: sliding_window
+            limit: 20
+            interval: '1 hour'
         # Chaque envoi du formulaire d'inscription, réussi ou non : de quoi corriger ses erreurs, pas
         # d'essayer des adresses en masse
         signup_ip:

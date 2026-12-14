@@ -42,14 +42,10 @@
                         <button type="submit" class="btn btn-primary">{{ 'security.login_form.connectTo'|trans }}</button>
                     </div>
                 </form>
+                <p class="export-login">{{ 'security.login_form.noAccount'|trans }} <a href="{{ path(accountRoute('new'), target ? {_target_path: target} : {}) }}">{{ 'security.login_form.createAccount'|trans }}</a></p>
                 {%- endif %}
             </div>
-            <p class="account-after">
-                {%- if not pending %}
-                {{ 'security.login_form.noAccount'|trans }} <a href="{{ path(accountRoute('new'), target ? {_target_path: target} : {}) }}">{{ 'security.login_form.createAccount'|trans }}</a> ·
-                {%- endif %}
-                <a href="{{ target ?: path(accountRoute('home')) }}">{{ 'cancel'|trans }}</a>
-            </p>
+            <p class="account-after"><a href="{{ target ?: path(accountRoute('home')) }}">{{ 'cancel'|trans }}</a></p>
         </div>
 
     </div>

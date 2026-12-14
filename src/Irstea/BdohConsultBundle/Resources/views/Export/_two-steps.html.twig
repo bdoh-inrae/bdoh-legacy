@@ -1,0 +1,5 @@
+{#- Les deux étapes de « Créer un compte et exporter » (Lou, 2026-12-12 et 13) : le compte, puis l'export. Reçoit now. -#}
+<ol class="export-two-steps">
+    <li class="{{ now == 1 ? 'now' : 'done' }}">{{ 'measure.export.signup.step1'|trans }}</li>
+    <li class="{{ now == 2 ? 'now' : '' }}">{{ 'measure.export.signup.step2'|trans }}</li>
+</ol>

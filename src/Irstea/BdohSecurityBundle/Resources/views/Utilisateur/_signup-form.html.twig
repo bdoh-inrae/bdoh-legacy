@@ -17,6 +17,10 @@
     </div>
     {%- endfor %}
     {{ form_rest(form) }}
+    {#- La page d'où vient le formulaire, pour un export : la création du compte, ou la page de téléchargement #}
+    {%- if from|default(null) %}
+    <input type="hidden" name="from" value="{{ from }}"/>
+    {%- endif %}
     {%- if target|default(null) %}
     <input type="hidden" name="_target_path" value="{{ target }}"/>
     {%- endif %}

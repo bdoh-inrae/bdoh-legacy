@@ -599,36 +599,71 @@ def open_data_steps(s, station, chronique, console, hidden):
     s.step('export sans compte, jusqu’au fichier', chronique_page, export_to_file)
     s.step('export CSV sans compte, jusqu’au fichier', chronique_page, lambda page: export_to_file(page, 'Csv'))
 
-    def export_and_account(page):
-        """« Exporter et créer un compte » : la page d'attente ouvre le formulaire d'inscription, qui garde sa saisie
-        pendant qu'elle se met à jour, et l'export rejoint le compte créé (dev/plans/2026-12-03_account-invitation.md)."""
+    def signup(page, address):
+        field = lambda name: page.locator(f'form.signup-form [name$="[{name}]"]')
+        field('email').fill(address)
+        field('prenom').fill('Camille')
+        field('nom').fill('Attente')
+        if not field('organisme').input_value():
+            field('organisme').fill('Organisme essai')
+        field('categorie').select_option(index=1)
+        with page.expect_navigation(wait_until='load'):
+            page.locator('form.signup-form button[type=submit]').click()
+        assert page.locator('[data-login-wait] [name=code]').is_visible(), 'la page n’attend pas le code'
+
+    def exported_by(address):
+        return c.query(BASE, f"""SELECT count(*) FROM historique h JOIN utilisateur u ON u.id = h.auteur_id
+                                  WHERE u.email = '{address}' AND h.dtype = 'donneesExport'""", c.NEW_SERVER)[0][0]
+
+    def create_and_export(page):
+        """« Créer un compte et exporter », en deux étapes (Lou, 2026-12-12) : la création du compte, puis le
+        téléchargement. Le lien du courriel, ouvert dans un autre onglet, connecte ce navigateur, et la page de
+        l'étape 1 passe d'elle-même à l'étape 2 (dev/plans/2026-12-14_export-path.md)."""
+        open_export(page)
+        with page.expect_navigation(wait_until='load'):
+            page.locator('.modal.in button[name=account]').click()
+        assert page.url.endswith('/signup'), f'pas d’étape de création du compte : {page.url}'
+        address = f"creer-{datetime.datetime.now():%Y%m%d%H%M%S}@example.invalid"
+        signup(page, address)
+        tab = page.context.new_page()
+        tab.goto(SITE + c.link_path(c.mailed_link(address)), wait_until='load')
+        assert 'Connexion réussie' in tab.locator('h1').inner_text(), 'le lien n’a pas connecté ce navigateur'
+        tab.close()
+        page.wait_for_url(re.compile(r'\?step=2$'), timeout=15000)
+        c.drain(console, 'bdoh:jobs:run', BASE)
+        page.wait_for_selector('#export-card[data-state="finished"]', timeout=30000)
+        side = page.locator('.export-side').inner_text()
+        assert 'Exporté avec votre compte' in side, f'pas d’export du compte : {side[:200]}'
+        assert exported_by(address) != '0', 'l’export n’a pas rejoint le compte'
+
+    s.step('« Créer un compte et exporter », le lien dans un autre onglet', chronique_page, create_and_export)
+
+    def export_then_account(page):
+        """« Exporter », puis le compte sur la page de téléchargement : le formulaire garde sa saisie pendant que la
+        page se met à jour, le code tapé sur place connecte, et l'export rejoint le compte."""
         open_export(page)
         page.locator('.modal.in .start').fill('01/01/2024 00:00')
         page.locator('.modal.in .end').fill('01/02/2024 00:00')
         page.locator('.modal.in .end').press('Tab')
         with page.expect_navigation(wait_until='networkidle'):
-            page.locator('.modal.in button[name=account]').click()
-        assert page.url.endswith('?account=1'), f'pas de page d’attente : {page.url}'
+            page.locator('.modal.in .export-submit').click()
+        page.locator('[data-signup-open]').click()
         field = lambda name: page.locator(f'[data-signup-form] [name$="[{name}]"]')
-        assert field('email').is_visible(), 'le formulaire d’inscription n’est pas ouvert'
+        assert field('email').is_visible(), 'le formulaire d’inscription ne s’ouvre pas'
         field('organisme').fill('Organisme essai')
         c.drain(console, 'bdoh:jobs:run', BASE)
         page.wait_for_selector('#export-card[data-state="finished"]', timeout=30000)
         assert field('organisme').input_value() == 'Organisme essai', 'la mise à jour de la page a effacé la saisie'
         address = f"attente-{datetime.datetime.now():%Y%m%d%H%M%S}@example.invalid"
-        field('email').fill(address)
-        field('prenom').fill('Camille')
-        field('nom').fill('Attente')
-        field('categorie').select_option(index=1)
-        with page.expect_navigation(wait_until='networkidle'):
-            page.locator('.signup-form button[type=submit]').click()
+        signup(page, address)
+        page.locator('[data-login-wait] [name=code]').fill(c.mailed_code(address))
+        with page.expect_navigation(wait_until='load'):
+            page.locator('.login-code-form button[type=submit]').click()
         side = page.locator('.export-side').inner_text()
-        assert 'Compte créé' in side, f'pas de compte créé : {side[:200]}'
-        rows = c.query(BASE, f"""SELECT count(*) FROM historique h JOIN utilisateur u ON u.id = h.auteur_id
-                                   WHERE u.email = '{address}' AND h.dtype = 'donneesExport'""", c.NEW_SERVER)[0][0]
-        assert rows != '0', 'l’export n’a pas rejoint le compte'
+        assert 'Exporté avec votre compte' in side, f'pas d’export du compte : {side[:200]}'
+        assert exported_by(address) != '0', 'l’export n’a pas rejoint le compte'
 
-    s.step('« Exporter et créer un compte », jusqu’au compte', chronique_page, export_and_account)
+    s.step('« Exporter », puis le compte et son code sur la page de téléchargement', chronique_page, export_then_account)
 
     if hidden:
         def refused(page):

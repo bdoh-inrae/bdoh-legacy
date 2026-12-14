@@ -8,10 +8,11 @@
     <form action="{{ path(accountRoute('login_code')) }}" method="post" class="login-code-form">
         <input type="hidden" name="_csrf_token" value="{{ csrf_token('login_code') }}"/>
         <input type="hidden" name="_back" value="{{ back }}"/>
+        {#- Sans motif imposé au champ : un code collé depuis le courriel garde son espace insécable, que le serveur retire #}
         <label for="login-code">{{ 'security.login_code.label'|trans }}</label>
         <div class="login-code-row">
             <input id="login-code" name="code" class="form-control" type="text" inputmode="numeric" autocomplete="one-time-code"
-                   pattern="[0-9 ]{6,7}" maxlength="7" required="required" autofocus="autofocus"/>
+                   maxlength="12" required="required" autofocus="autofocus"/>
             <button type="submit" class="btn btn-primary">{{ 'security.login_code.submit'|trans }}</button>
         </div>
     </form>

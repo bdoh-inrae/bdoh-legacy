@@ -2610,40 +2610,75 @@ def open_data_checks(side, console, runner, base, checks):
     # L'archive reprend son heure : le prochain export la retirerait, et « lien échu », plus bas, la vieillit à son tour
     os.utime(exports_dir / f'{token}.zip')
 
-    # Le compte créé depuis la page d'attente : l'export le rejoint, son lien vaut 7 jours, ses lignes d'historique
-    # prennent le compte, et son lien part par courriel (ExportController::accountAction)
+    # « Créer un compte et exporter », en deux étapes (Lou, 2026-12-12) : la création du compte, l'export déjà parti,
+    # puis la page de téléchargement. Le compte créé, l'export le rejoint (son lien vaut 7 jours, ses lignes
+    # d'historique prennent le compte, son lien part par courriel), et la page attend le code du courriel de
+    # bienvenue ; le lien de ce courriel, dans ce navigateur, connecte, et la page mène alors à la seconde étape
+    # (ExportController::signupAction, accountAction ; Security/EmailLogin.php)
     inbox = lambda: json.loads(urllib.request.urlopen(MAILPIT + '/api/v1/messages', timeout=60).read())['messages']
     visitor = Client(side, None, slug)
     status, headers, _ = export(visitor, slug, visible, account='1')
-    found = re.search(r'/mesure/export/(\d+)/([0-9a-f]{32})\?account=1$', headers.get('Location', ''))
-    check('« Exporter et créer un compte », vers la page d’attente', status == 302 and found, f"statut {status}, {headers.get('Location')}")
+    found = re.search(r'/mesure/export/(\d+)/([0-9a-f]{32})/signup$', headers.get('Location', ''))
+    check('« Créer un compte et exporter », vers la création du compte', status == 302 and found, f"statut {status}, {headers.get('Location')}")
     if found:
         job2, token2 = found.groups()
         page2 = f'/{slug}/mesure/export/{job2}/{token2}'
-        _, _, body = visitor.get(page2 + '?account=1')
+        _, _, body = visitor.get(page2 + '/signup')
         csrf = re.search(rb'name="irstea_bdohsecuritybundle_newutilisateurtype\[_token\]"[^>]*value="([^"]+)"', body)
-        check('page d’attente, formulaire d’inscription ouvert', csrf is not None and b'data-signup-form hidden' not in body)
+        check('création du compte : le formulaire, et le téléchargement sans compte à côté',
+              csrf is not None and b'name="from" value="signup"' in body and f'href="{page2}"'.encode() in body)
         field = lambda name: f'irstea_bdohsecuritybundle_newutilisateurtype[{name}]'
         address = f'attente-{job2}@compare.invalid'
         category = query(base, 'SELECT min(id) FROM categorie', NEW_SERVER)[0][0]
         status, headers, _ = visitor.get(f'{page2}/account', urllib.parse.urlencode({
             field('email'): address, field('prenom'): 'Camille', field('nom'): 'Attente', field('organisme'): 'Organisme essai',
-            field('categorie'): category, field('_token'): csrf.group(1).decode() if csrf else ''}).encode(), {'Referer': side.url + page2})
-        check('compte créé depuis la page d’attente', status == 302 and headers.get('Location', '').endswith(page2), f'statut {status}')
-        # La tâche n'a pas encore tourné : le dernier courriel de l'adresse est celui de bienvenue (ReturnPath)
+            field('categorie'): category, field('_token'): csrf.group(1).decode() if csrf else '', 'from': 'signup'}).encode(),
+            {'Referer': side.url + page2 + '/signup'})
+        check('compte créé, la création du compte attend le code', status == 302 and headers.get('Location', '').endswith(page2 + '/signup')
+              and b'name="code"' in visitor.get(page2 + '/signup')[2], f'statut {status}')
+        # La tâche n'a pas encore tourné : le dernier courriel de l'adresse est celui de bienvenue, qui redonne l'export
         welcome = last_mail(address)
-        check('courriel de bienvenue : le lien de connexion ramène à l’export',
-              f'_target_path={page2}' in urllib.parse.unquote(html.unescape(welcome['HTML'] or welcome['Text'])))
+        check('courriel de bienvenue : le lien et le code, et la page de l’export',
+              '/login/link?token=' in (welcome['HTML'] or '') and MAILED_CODE.search(html.unescape(welcome['HTML'] or ''))
+              and page2 in (welcome['HTML'] or ''))
         check('export rattaché au compte, sa marque changée',
               (exports_dir / f'{token2}.owner').is_file() and not (exports_dir / f'{token2}.anon').is_file())
+        status, _, _ = visitor.get(link_path(mailed_link(address)))
+        status, headers, _ = visitor.get(page2 + '/signup')
+        check('adresse confirmée par le lien : la seconde étape', status == 302 and headers.get('Location', '').endswith(f'{page2}?step=2'),
+              f"statut {status}, {headers.get('Location')}")
         drain(console, runner, base)
         author = query(base, f"""SELECT DISTINCT coalesce(u.email, '') FROM historique h LEFT JOIN utilisateur u ON u.id = h.auteur_id
             JOIN jms_jobs j ON j.id = {job2} WHERE h.dtype = 'donneesExport'
              AND h.date BETWEEN j.startedat - interval '1 second' AND j.closedat + interval '1 second'""", NEW_SERVER)
         check('historique : l’export rattaché prend le compte', author == [[address]], str(author))
         check('lien de l’export rattaché, par courriel', any(m['To'][0]['Address'] == address and 'Export' in m['Subject'] for m in inbox()))
-        text = html.unescape(visitor.get(page2)[2].decode('utf-8', 'replace'))
-        check('page d’attente : compte créé, lien de 7 jours', 'Compte créé' in text and 'Ce lien reste valable 7 jours' in text)
+        text = html.unescape(visitor.get(page2 + '?step=2')[2].decode('utf-8', 'replace'))
+        check('seconde étape : l’export du compte, lien de 7 jours', 'Exporté avec votre compte' in text and 'Ce lien reste valable 7 jours' in text)
+
+    # « Exporter », puis « Se connecter » depuis la page de téléchargement : l'export demandé depuis ce navigateur rejoint
+    # le compte ; ouvert par un autre navigateur connecté, son lien ne le rejoint pas (ExportController::claimIfMine)
+    walker = Client(side, None, slug)
+    status, headers, _ = export(walker, slug, visible)
+    found = re.search(r'/mesure/export/(\d+)/([0-9a-f]{32})$', headers.get('Location', ''))
+    if found:
+        job3, token3 = found.groups()
+        page3 = f'/{slug}/mesure/export/{job3}/{token3}'
+        other = Client(side, role(slug, 'gestionnaire'), slug)
+        other.get(page3)
+        check('lien d’un export ouvert par un autre compte : rien de rattaché', (exports_dir / f'{token3}.anon').is_file())
+        token = re.search(rb'name="_csrf_token" value="([^"]+)"', walker.get(f'/{slug}/login?_target_path={page3}')[2])
+        member = role(slug, 'gestionnaire')
+        walker.get(f'/{slug}/login', urllib.parse.urlencode({'email': member, '_target_path': page3,
+                                                              '_csrf_token': token.group(1).decode() if token else ''}).encode())
+        status, headers, _ = send_code(walker, slug, mailed_code(member), f'/{slug}/login')
+        check('connexion depuis la page de téléchargement : retour à elle', status == 302 and headers.get('Location', '').endswith(page3),
+              f"statut {status}, {headers.get('Location')}")
+        text = html.unescape(walker.get(page3)[2].decode('utf-8', 'replace'))
+        check('export demandé depuis ce navigateur : rattaché au compte qui s’y connecte',
+              (exports_dir / f'{token3}.owner').is_file() and 'Exporté avec votre compte' in text)
+        drain(console, runner, base)
+    limiter()
 
     # Le même fichier qu'avec un compte, dont le lien arrive par courriel
     mails = lambda: json.loads(urllib.request.urlopen(MAILPIT + '/api/v1/messages', timeout=60).read())['messages']
@@ -4127,7 +4162,9 @@ def run_imports(args):
 # --- Comptes ---------------------------------------------------------------------------------------
 
 CAPTCHA_BYPASS = 'comparaison'  # passe outre le captcha de l'ancien (install-app.sh)
-LOGIN_LINK = re.compile(r'(<site>)?/[\w-]+/login_check\?[^\s"<]+')
+LOGIN_LINK = re.compile(r'(<site>)?(?:/[\w-]+)?/(?:login_check\?|login/link\?token=)[^\s"<]+')
+# Le code d'une demande de connexion, dans un courriel : deux groupes de trois chiffres (EmailLogin::display)
+MAILED_CODE = re.compile(r'(?<!\d)(\d{3})[\s\u00a0](\d{3})(?!\d)')
 
 
 @contextlib.contextmanager
@@ -4186,12 +4223,36 @@ def last_mail(email, wait=10):
 
 
 def mailed_link(email):
-    """Le lien de connexion du dernier courriel reçu par une adresse."""
+    """Le lien de connexion du dernier courriel reçu par une adresse : celui d'une demande (/login/link, qui ne vaut que
+    dans le navigateur qui l'a faite, Security/EmailLogin.php), ou celui de l'ancien BDOH (/login_check)."""
     m = last_mail(email)
-    found = re.search(r'https?://[^\s"<]+/login_check\?[^\s"<]+', m['HTML'] or m['Text'])
+    found = re.search(r'https?://[^\s"<]+/(?:login_check\?|login/link\?token=)[^\s"<]+', m['HTML'] or m['Text'])
     if not found:
         raise RuntimeError(f'aucun lien de connexion pour {email}')
     return html.unescape(found.group(0))
+
+
+def mailed_code(email):
+    """Le code de connexion du dernier courriel reçu par une adresse, ses six chiffres."""
+    m = last_mail(email)
+    found = MAILED_CODE.search(html.unescape(m['HTML'] or m['Text']))
+    if not found:
+        raise RuntimeError(f'aucun code de connexion pour {email}')
+    return found.group(1) + found.group(2)
+
+
+def link_path(url):
+    """Le chemin d'un lien de courriel, à ouvrir avec un Client."""
+    parts = urllib.parse.urlsplit(html.unescape(url))
+    return f'{parts.path}?{parts.query}'
+
+
+def send_code(client, slug, code, back):
+    """Tape un code dans la page qui l'attend (back), jeton CSRF compris ; rend la réponse."""
+    token = re.search(rb'name="_csrf_token" value="([^"]+)"', client.get(back)[2])
+    prefix = f'/{slug}' if slug else ''
+    return client.get(f'{prefix}/login/code', urllib.parse.urlencode({
+        'code': code, '_back': back, '_csrf_token': token.group(1).decode() if token else ''}).encode())
 NEW_EMAIL = 'compte-essai@example.invalid'  # .invalid : le DNS de développement lui donne un MX
 
 
@@ -4619,10 +4680,11 @@ def run_accounts(args):
                 steps[name] = ['connexion refusée']
 
         if side.login_link:
-            # Par le lien du courriel de bienvenue, qui confirme l'adresse
-            user = Client(side, None, slug)
-            status, headers = user.follow_login_link(mailed_link(NEW_EMAIL))
-            accepted = status == 302 and 'login' not in headers.get('Location', '')
+            # Par le lien du courriel de bienvenue, qui confirme l'adresse, dans le navigateur de l'inscription : il
+            # ne vaut que là (Security/EmailLogin.php)
+            user = anonymous
+            status, _, body = user.get(link_path(mailed_link(NEW_EMAIL)))
+            accepted = status == 200 and f'/{slug}/logout'.encode() in body
             steps['connexion du nouveau compte'] = ['connexion acceptée' if accepted else 'connexion refusée']
         else:
             user = login('connexion du nouveau compte', NEW_EMAIL, 'essai-2026')
@@ -4683,7 +4745,7 @@ def run_accounts(args):
     def snapshot(side, base):
         """Les courriels et les tables de comptes d'une copie, après les parcours. Deux courriels d'une
         même requête partent dans un ordre ou l'autre (l'ancien les met en file)."""
-        mails = [LOGIN_LINK.sub('<lien de connexion>', line.replace(side.url, '<site>'))
+        mails = [MAILED_CODE.sub('<code>', LOGIN_LINK.sub('<lien de connexion>', line.replace(side.url, '<site>')))
                  for line in mail_lines(ordered=False)]
         return {'courriels': mails,
                 **{table: ['\t'.join(row) for row in query(base, sql.format(**marks), NEW_SERVER)]
@@ -4708,11 +4770,56 @@ def run_accounts(args):
         def notices(client):
             return next((l for l in page_lines(side.url, *client.get(f'/{slug}/login')) if 'data-notices' in l), '')
 
-        # Le message de la page de connexion cite l'adresse saisie, échappée
+        # La page qui attend le code cite l'adresse saisie, échappée
         anonymous = Client(side, None, slug)
         ask_link(anonymous, '<b>x</b>@example.invalid')
-        shown = notices(anonymous)
-        check("message de la page de connexion échappé", '&lt;b&gt;' in shown and '<b>' not in shown, shown)
+        shown = anonymous.get(f'/{slug}/login')[2].decode('utf-8', 'replace')
+        check("adresse échappée dans la page qui attend le code", '&lt;b&gt;x&lt;/b&gt;' in shown and '<b>x</b>' not in shown)
+
+        # La connexion par le lien ou le code d'une demande (Security/EmailLogin.php, 2026-12-14). Le lien ne connecte
+        # que le navigateur de la demande ; ailleurs, il ne connecte rien et le code, tapé dans la page de départ, le
+        # fait ; 5 essais par code ; le lien ou le code servi ne sert plus ; la page de départ apprend la connexion
+        # par /login/wait ; une adresse sans compte reçoit le même accueil, sans courriel.
+        page = f'/{slug}/login'
+        wait = lambda client: json.loads(client.get(f'/{slug}/login/wait')[2])
+        connected = lambda client: f'/{slug}/logout'.encode() in client.get(f'/{slug}/')[2]
+        asker, stranger = Client(side, None, slug), Client(side, None, slug)
+        status, headers, _ = ask_link(asker, manager)
+        link, code = mailed_link(manager), mailed_code(manager)
+        check('demande : la page attend le code', status == 302 and b'name="code"' in asker.get(page)[2]
+              and wait(asker) == {'connected': False, 'pending': True}, f'statut {status}, attente {wait(asker)}')
+        status, _, body = stranger.get(link_path(link))
+        check('lien ouvert dans un autre navigateur : rien de connecté', status == 200 and not connected(stranger)
+              and "ne s'ouvre pas ici" in html.unescape(body.decode('utf-8', 'replace')) and wait(asker)['pending'], f'statut {status}')
+        wrong = '000000' if code != '000000' else '111111'
+        send_code(asker, slug, wrong, page)
+        told = notices(asker)
+        check('code faux : refusé, essais restants dits', not connected(asker) and 'il reste 4 essais' in html.unescape(told), told)
+        status, headers, _ = send_code(asker, slug, code, page)
+        check('code juste, dans la page de départ : connecté', status == 302 and connected(asker), f'statut {status}')
+        status, _, body = Client(side, None, slug).get(link_path(link))
+        check('lien après le code : ne sert plus', status == 200 and "ne s'ouvre pas ici" in html.unescape(body.decode('utf-8', 'replace')))
+        same = Client(side, None, slug)
+        ask_link(same, manager)
+        link = mailed_link(manager)
+        status, _, body = same.get(link_path(link))
+        check('lien ouvert dans le navigateur de la demande : connecté, et la page de départ le sait',
+              status == 200 and connected(same) and wait(same)['connected'], f'statut {status}')
+        guesser = Client(side, None, slug)
+        ask_link(guesser, manager)
+        code = mailed_code(manager)
+        for _ in range(5):
+            send_code(guesser, slug, '000000' if code != '000000' else '111111', page)
+        status = send_code(guesser, slug, code, page)[0]
+        check('5 codes faux : la demande ne vaut plus, même avec le bon code', not connected(guesser), f'statut {status}')
+        before = len(mail_messages())
+        nobody = Client(side, None, slug)
+        ask_link(nobody, 'personne-sans-compte@example.invalid')
+        time.sleep(2)
+        check('adresse sans compte : la même page, aucun courriel', b'name="code"' in nobody.get(page)[2]
+              and wait(nobody)['pending'] and len(mail_messages()) == before, f'{len(mail_messages()) - before} courriel(s)')
+        limiter = lambda: subprocess.run([*console, 'cache:pool:clear', 'cache.rate_limiter', '--env=prod'], check=True, capture_output=True)
+        limiter()
 
         # Un nom d'hôte que BDOH ne connaît pas : 400, et pas de lien à ce nom
         status = Client(side, None, slug).get(f'/{slug}/login', None, {'Host': 'piege.invalid'})[0]
@@ -4814,18 +4921,19 @@ def run_accounts(args):
         except RuntimeError:
             link = ''
         check('inscription depuis le portail', status == 302 and logged == ['1', '1'] and
-              urllib.parse.urlsplit(link).path == '/login_check',
+              urllib.parse.urlsplit(link).path == '/login/link',
               f'statut {status}, historique sans observatoire {logged}, lien {urllib.parse.urlsplit(link).path or "absent"}')
         before = len(mail_messages())
-        user = Client(side, None, slug)
-        status, headers = user.follow_login_link(link) if link else (0, {})
+        # Le lien, dans le navigateur de l'inscription, où il vaut ; sa page propose de continuer vers le portail
+        user = guest
+        status, _, body = user.get(link_path(link)) if link else (0, {}, b'')
         time.sleep(2)  # les courriels partent après la réponse (DeferredMailer)
         sent = len(mail_messages()) - before
         portal, home = page_lines(side.url, *user.get('/')), page_lines(side.url, *user.get(f'/{slug}/'))
         check('connexion depuis le portail, partout, sans prévenir de gestionnaire',
-              status == 302 and headers.get('Location', '') in ('/', f'{side.url}/') and sent == 0
+              status == 200 and b'href="/"' in body and sent == 0
               and {'T Camille Portail', 'A /logout'} <= set(portal) and f'A /{slug}/logout' in home,
-              f"statut {status} vers {headers.get('Location', '')}, {sent} courriel(s), portail "
+              f"statut {status}, {sent} courriel(s), portail "
               f"{[l for l in portal if 'logout' in l or 'login' in l]}, observatoire {[l for l in home if 'logout' in l]}")
         user.get('/logout')
         home = page_lines(side.url, *user.get(f'/{slug}/'))
@@ -4840,7 +4948,7 @@ def run_accounts(args):
         except RuntimeError:
             link = ''
         check('lien demandé depuis le portail', status == 302 and headers.get('Location', '').endswith('/login')
-              and urllib.parse.urlsplit(link).path == '/login_check',
+              and urllib.parse.urlsplit(link).path == '/login/link',
               f"statut {status} vers {headers.get('Location', '')}, lien {urllib.parse.urlsplit(link).path or 'absent'}")
 
         # Reconnecté par le cookie, une page refusée répond 403, sans renvoyer à la connexion

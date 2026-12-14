@@ -87,12 +87,25 @@ HELP
             'volume'          => 'Des exports dix fois plus gros',
             'create'          => 'Créer un compte',
             'login'           => 'Déjà un compte ? <a href="%login%">Se connecter</a>',
-            'exportAndCreate' => 'Exporter et créer un compte',
+            'createAndExport' => 'Créer un compte et exporter',
             'formTitle'       => "Votre compte, pendant que l'export se prépare",
             'formTitleDone'   => 'Créer votre compte',
             'submit'          => 'Créer mon compte',
-            'ownedTitle'      => 'Compte créé',
-            'owned(%days%)'   => "Le lien de connexion vous attend dans vos e-mails. Cet export compte désormais pour votre compte, et son lien reste valable %days% jours.",
+            'ownedTitle'      => 'Export rattaché à un compte',
+            'owned(%days%)'   => 'Cet export est rattaché à un compte : son lien reste valable %days% jours.',
+            // Connecté, l'export de ce compte, rattaché à la création du compte ou à la connexion (2026-12-14)
+            'mineTitle'       => 'Exporté avec votre compte',
+            'mine(%days%)'    => 'Cet export est rattaché à votre compte : son lien reste valable %days% jours.',
+        ],
+        // « Créer un compte et exporter », en deux étapes : le compte, puis l'export (Lou, 2026-12-12)
+        'signup'       => [
+            'title'          => 'Créer un compte et exporter',
+            'step1'          => 'Votre compte',
+            'step2'          => 'Votre export',
+            'formTitle'      => 'Votre compte',
+            'preparing'      => "Votre export se prépare pendant ce temps. Il vous attend à l'étape suivante, une fois votre adresse confirmée.",
+            'withoutAccount' => 'Télécharger sans créer de compte',
+            'submit'         => 'Créer mon compte',
         ],
         // Le volume d'une demande et ses deux seuils (ExportController, réglés dans l'environnement ; Lou, 2026-11-16)
         'tooHeavy'     => "Cet export compte %volume% %what% : sans compte, la limite est de %max%. Connectez-vous (le lien de l'export arrive alors par e-mail), ou réduisez la période, le nombre de chroniques, ou augmentez le pas de temps.",
@@ -112,7 +125,6 @@ HELP
             'finishedAnonymous' => "[0,1] Sans compte, ce lien reste valable une heure après la fin de l'export : encore une minute. Avec un compte, %days% jours, et il arrive par e-mail. | ]1,Inf] Sans compte, ce lien reste valable une heure après la fin de l'export : encore %count% minutes. Avec un compte, %days% jours, et il arrive par e-mail.",
             'linkAnonymous(%days%)' => "Sans compte, son lien restera valable une heure après la fin de l'export. Avec un compte, %days% jours, et il arrive par e-mail.",
             // La page d'attente remise en forme (dev/plans/2026-12-03_account-invitation.md)
-            'accountCreated'    => 'Compte créé : le lien de connexion vous attend dans vos e-mails.',
             'card'              => 'Votre export',
             'steps'             => ['waiting' => 'Demandé', 'running' => 'En cours', 'finished' => 'Prêt'],
             'chroniques'        => '[0,1] %count% chronique | ]1,Inf] %count% chroniques',
