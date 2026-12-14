@@ -218,6 +218,14 @@ button.favorite-star {
     align-items: center;
     & > * { float: none; }
 }
+// Les liens des menus déroulants (le compte, l'administration, la gestion des données) : l'icône et le texte côte à
+// côte, sans flotter. Flottante, l'icône n'entrait pas dans la largeur du menu, et le texte touchait son bord droit
+// (Lou, 2026-12-14)
+.dropdown-menu > li > a.iconText {
+    display: flex;
+    align-items: center;
+    & > * { float: none; }
+}
 // Le lien vers le site d'un observatoire, à côté du titre de son accueil : une icône qui n'était pas dans Silk
 .icon-external {
     .bdoh-icon(open_in_new);
