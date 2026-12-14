@@ -619,6 +619,24 @@ STATISTICS_KEYS = """statistics.allBdoh | statistics.bySeries | statistics.byYea
 # L'entrée du menu du compte, sur toute page d'un compte connecté, et l'étoile d'une chronique, dans les pages de
 # consultation (dev/plans/2026-11-12_favorites.md) ; le reste se vérifie à part (« nouveau seul : favoris » dans accounts)
 FAVORITE_MENU = ('+A /favorites', '+T Mes favoris', '+T My favourites')
+# « Mes téléchargements », au menu du compte, sur les pages d'un observatoire (Lou, 2026-12-14) ; la page elle-même se
+# vérifie dans make browser-check
+DOWNLOADS = 'Mes téléchargements'
+DOWNLOADS_MENU = (RX(rf'\+A {OBS}/mesure/exports'), '+T Mes téléchargements', '+T My downloads')
+DOWNLOADS_KEYS = '''account.downloads | measure.export.history.again | measure.export.history.againTitle
+    measure.export.history.cannot | measure.export.history.download | measure.export.history.empty
+    measure.export.history.expired | measure.export.history.failed | measure.export.history.follow
+    measure.export.history.intro(%days%,%size%) | measure.export.history.invalidForm | measure.export.history.link
+    measure.export.history.missing | measure.export.history.queued | measure.export.history.ready(%date%)
+    measure.export.history.requested | measure.export.history.running | measure.export.history.terms
+    measure.export.history.title | measure.export.history.waiting | measure.export.history.what'''
+# L'icône des téléphones, dans l'en-tête de toute page (Lou, 2026-12-14 ; dev/icon/render.py)
+ICON = 'La présentation de BDOH et son icône'
+ICON_LINE = ('+L apple-touch-icon /apple-touch-icon.png',)
+# Une adresse changée, confirmée par son lien ou son code sans déconnecter (Lou, 2026-12-14)
+EMAIL_CHANGE_KEYS = '''security.login_code.done.emailText | security.login_code.done.emailTitle
+    security.login_link.mail.emailBody | security.login_link.mail.emailNotYou | security.login_link.mail.emailTitle
+    security.utilisateur.edit.emailChanged | security.utilisateur.edit.emailTaken'''
 FAVORITE_STAR = ('+I button button', RX(
     rf'\+D button data-favorite={OBS}/favorites/\d+ data-favorite-on=[01] data-favorite-token=<jeton> '
     r'data-title-off=(?:Ajouter aux favoris|Add to favourites) data-title-on=(?:Retirer des favoris|Remove from favourites)'))
@@ -804,6 +822,9 @@ RULES = [
     Rule('pages', r'.*', TERMS, rewrite=doi_links),
     *(Rule(mode, r'(?!anonyme ).*', FAVORITES, lines=FAVORITE_MENU) for mode in ('pages', 'admin', 'accounts')),
     Rule('theia', r'contrôle .*', FAVORITES, lines=FAVORITE_MENU),
+    *(Rule(mode, r'(?!anonyme ).*', DOWNLOADS, lines=DOWNLOADS_MENU) for mode in ('pages', 'admin', 'accounts', 'imports', 'state')),
+    Rule('theia', r'contrôle .*', DOWNLOADS, lines=DOWNLOADS_MENU),
+    *(Rule(mode, r'.*', ICON, lines=ICON_LINE) for mode in ('pages', 'admin', 'accounts', 'imports', 'state', 'theia')),
     *(Rule(mode, r'(?!anonyme ).*', STATISTICS, lines=STATISTICS_MENU) for mode in ('pages', 'admin', 'accounts', 'imports', 'state')),
     Rule('theia', r'contrôle .*', STATISTICS, lines=STATISTICS_MENU),
     Rule('pages', r'(?!anonyme ).*', FAVORITES, lines=FAVORITE_STAR),
@@ -813,6 +834,8 @@ RULES = [
     Rule('state', 'étapes', SEARCH_NAME, rewrite=search_renamed),
     Rule('state', 'étapes', TITLES, rewrite=titles),
     Rule('state', 'étapes', FAVORITES, lines=(*FAVORITE_MENU, *FAVORITE_STAR)),
+    Rule('state', 'étapes', DOWNLOADS, lines=DOWNLOADS_MENU),
+    Rule('state', 'étapes', ICON, lines=ICON_LINE),
     Rule('state', 'étapes', CSV_FORMAT, lines=CSV_OPTION),
     Rule('state', 'étapes', GRAPH, lines=(
         RX(rf'\+D div data-hint=.+ data-title=.+ data-url={OBS}/chronique/\d+/overview'), *FIVE_YEARS, *DATE_TIP,
@@ -920,6 +943,8 @@ RULES = [
         meta.years(%first%,%last%)'''),)),
     Rule('pages', rf'{ROLE} /translations/messages\.js', SAME_NAME, lines=(translation(r'\+', '''transformation.bareme.import.sameName.found
         transformation.bareme.import.sameName.item(%date%,%entree%,%sortie%,%points%) | transformation.bareme.import.sameName.added'''),)),
+    Rule('pages', rf'{ROLE} /translations/messages\.js', DOWNLOADS, lines=(translation(r'\+', DOWNLOADS_KEYS),)),
+    Rule('pages', rf'{ROLE} /translations/messages\.js', CODE, lines=(translation(r'\+', EMAIL_CHANGE_KEYS),)),
     Rule('pages', rf'{ROLE} {OBS}/user/edit', LINK, lines=EDIT_ACCOUNT),
     Rule('pages', rf'{ROLE} {OBS}/user/edit', CODE, lines=EDIT_CODE, must=EDIT_CODE),
     replaced('pages', rf'{ROLE} {OBS}/resetting/(?:request|check-email)', LINK, 301,
