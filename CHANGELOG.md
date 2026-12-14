@@ -4,6 +4,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 
 ## Non publié
 
+## 0.12.0 - 2026-12-14
+
+Le parcours d'export en deux étapes, la connexion par un lien ou un code, et les corrections relevées pendant les essais.
+
 ### Ajouté
 
 - Un observatoire peut être masqué à qui n'en est pas membre, le temps d'une décision : il quitte les listes du portail, sa carte et l'aide, et ses pages demandent de se connecter, puis sont refusées à un compte sans rôle sur lui. Un réglage de la machine, sans changement de la base (`HIDDEN_OBSERVATORIES`, `sudo make vm-hidden OBS=…`). OTHU l'est jusqu'au vote de son comité de gestion, le 20 janvier.

@@ -22,9 +22,10 @@ def log_out(page):
         page.locator('#userbar .account a[href*="/logout"]').click()
 
 
-def submit(page, scope='form'):
-    """Envoie un formulaire et attend la page qui suit."""
-    with page.expect_navigation(wait_until='networkidle', timeout=120000):
+def submit(page, scope='form', wait='networkidle'):
+    """Envoie un formulaire et attend la page qui suit. Une page qui attend un code interroge le serveur toutes les
+    2,5 secondes : l'attendre jusqu'à « load », pas « networkidle »."""
+    with page.expect_navigation(wait_until=wait, timeout=120000):
         page.locator(f'{scope} input[type=submit], {scope} button[type=submit]').first.click()
 
 
@@ -49,10 +50,27 @@ class Trip:
         c.drain(self.console, 'bdoh:jobs:run', self.base)
 
     def follow_mailed_link(self, page, email):
-        """Le lien du dernier courriel reçu par une adresse, puis le bouton de sa page, comme le demande la connexion."""
+        """Le lien du dernier courriel reçu par une adresse, ouvert dans le navigateur qui a demandé la connexion, le seul
+        où il vaut (Security/EmailLogin.php), puis « Continuer ici », vers la page où revenir."""
         link = re.sub(r'^https?://[^/]+', self.site, c.mailed_link(email))
-        page.goto(link, wait_until='networkidle')
-        submit(page)
+        page.goto(link, wait_until='load')
+        assert 'Connexion réussie' in page.locator('h1').inner_text(), f"le lien n'a pas connecté : {page.locator('h1').inner_text()}"
+        with page.expect_navigation(wait_until='networkidle'):
+            page.locator('.account-box a.btn-primary').click()
+
+
+def waiting_for_code(page, email):
+    """La page qui attend le code d'une demande : le champ du code, et l'adresse où sont partis le lien et le code."""
+    assert page.locator('[data-login-wait] [name=code]').is_visible(), f'la page n’attend pas de code : {page.url}'
+    text = page.locator('[data-login-wait]').inner_text().lower()
+    assert email.lower() in text, f'l’adresse n’est pas dite : {text[:200]}'
+
+
+def type_mailed_code(page, email):
+    """Le code du dernier courriel reçu par une adresse, tapé dans la page qui l'attend."""
+    page.locator('[data-login-wait] [name=code]').fill(c.mailed_code(email))
+    with page.expect_navigation(wait_until='networkidle'):
+        page.locator('.login-code-form button[type=submit]').click()
 
 
 # --- Un nouveau compte -----------------------------------------------------------------------------------
@@ -78,9 +96,9 @@ def new_account(trip):
         submit(page)
         assert 'user/new' in page.url and page.locator('.has-error, .help-block, .form-error').count() > 0, "l'adresse déjà prise passe"
         fill_form(page, email)
-        submit(page)
+        submit(page, wait='load')
         assert '/login' in page.url, f'pas de renvoi à la connexion : {page.url}'
-        assert 'e-mail vient de vous' in notice(page) or 'e-mail' in notice(page), f'pas de message : {notice(page)[:200]}'
+        waiting_for_code(page, email)
         assert trip.one(f"SELECT count(*) FROM utilisateur WHERE email = '{email}'") == '1', 'compte absent de la base'
 
     s.step('inscription : refusée, corrigée, créée', f'/{slug}/user/new', refused_then_created)
@@ -93,17 +111,16 @@ def new_account(trip):
 
     s.step('le lien du courriel connecte', None, first_link)
 
+    # Le lien déjà servi, ouvert dans un autre navigateur : il ne vaut que dans celui de la demande, et une seule fois
     def link_only_once(page):
-        c.mail_messages()
         link = re.sub(r'^https?://[^/]+', trip.site, c.mailed_link(email))
         other = trip.new_session('nouveau compte, autre navigateur')
         other.page.goto(link, wait_until='networkidle')
-        other.page.locator('form input[type=submit], form button[type=submit]').first.click()
-        other.page.wait_for_load_state('networkidle')
+        assert "ne s'ouvre pas ici" in other.page.locator('h1').inner_text(), 'le lien ne dit pas qu’il ne vaut pas ici'
         assert other.page.locator('a[href*="/logout"]').count() == 0, 'le lien a servi deux fois'
         other.context.close()
 
-    s.step('le même lien ne sert pas deux fois', None, link_only_once)
+    s.step('le même lien ne sert ni deux fois ni ailleurs', None, link_only_once)
 
     def edit_account(page):
         field(page, 'organisme').fill('INRAE, RiverLy')
@@ -131,13 +148,12 @@ def new_account(trip):
         assert page.locator('a[href*="/logout"]').count() == 0, 'toujours connecté'
         page.goto(f'{trip.site}/{slug}/login', wait_until='networkidle')
         page.locator('#email').fill(email.upper())  # une adresse saisie autrement retrouve son compte
-        time.sleep(1.1)  # deux liens de la même seconde sont le même lien (dev/decisions.md)
-        submit(page)
-        assert email in notice(page).lower() or 'lien' in notice(page).lower(), f'pas de message : {notice(page)[:200]}'
-        trip.follow_mailed_link(page, email)
+        submit(page, wait='load')
+        waiting_for_code(page, email)
+        type_mailed_code(page, email)
         visible(page, ACCOUNT)
 
-    s.step('se déconnecter, redemander un lien, revenir', None, out_and_back)
+    s.step('se déconnecter, se reconnecter par le code', None, out_and_back)
     return email, s
 
 
@@ -542,9 +558,10 @@ def control_points(trip, manager_session, station, code, cid, unit, quality):
 # --- Revenir à la page où l'on était (Lou, 2026-12-12) ------------------------------------------------------
 
 def ask_link(page, email):
-    """La page de connexion : l'adresse, puis le lien par courriel."""
+    """La page de connexion : l'adresse, puis la page qui attend le lien ou le code du courriel."""
     page.locator('#email').fill(email)
-    submit(page)
+    submit(page, wait='load')
+    waiting_for_code(page, email)
 
 
 def return_after_login(trip, chronique_page):
@@ -580,9 +597,8 @@ def return_after_login(trip, chronique_page):
         field('nom').fill('Retour')
         field('organisme').fill('INRAE')
         field('categorie').select_option(index=1)
-        submit(page, '.signup-form')
-        assert page.url == trip.site + chronique_page, f'pas revenu à la chronique : {page.url}'
-        assert 'e-mail' in notice(page), f'pas de message : {notice(page)[:200]}'
+        submit(page, '.signup-form', wait='load')
+        waiting_for_code(page, address)
         trip.follow_mailed_link(page, address)
         assert page.url == trip.site + chronique_page, f'le lien de bienvenue ne ramène pas à la chronique : {page.url}'
         visible(page, ACCOUNT)

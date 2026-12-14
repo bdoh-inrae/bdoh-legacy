@@ -500,22 +500,30 @@ def public_steps(s, station, chronique):
 
     s.step('carte des stations de l’observatoire', f'/{SLUG}/', observatory_home)
 
-    # Sur un téléphone, les deux barres de l'en-tête se replient sous un bouton de menu (Lou, 2026-11-23)
+    # Sur un téléphone, les deux barres de l'en-tête se replient sous un bouton de menu (Lou, 2026-11-23). Un téléphone
+    # émulé, dans un contexte à lui qui reprend les cookies de la session : une fenêtre rétrécie ne lit pas la balise
+    # viewport, et la page passerait alors qu'un vrai téléphone la rend sur 980 pixels (dev/browser/README.md)
     def phone_menu(page):
-        size = page.viewport_size
-        page.set_viewport_size({'width': 390, 'height': 800})
+        phone = page.context.browser.new_context(viewport={'width': 390, 'height': 800}, is_mobile=True, has_touch=True,
+                                                 device_scale_factor=3, locale='fr-FR')
         try:
-            page.reload(wait_until='networkidle')
-            toggle = page.locator('#header .navbar-toggle')
+            phone.add_cookies(page.context.cookies())
+            blank = c.png_pixel()
+            phone.route('https://data.geopf.fr/**', lambda route: route.fulfill(status=200, content_type='image/png', body=blank))
+            mobile = phone.new_page()
+            mobile.goto(page.url, wait_until='networkidle')
+            assert mobile.evaluate('window.innerWidth') == 390, \
+                f"rendue sur {mobile.evaluate('window.innerWidth')} pixels, et non à la largeur de l'écran"
+            toggle = mobile.locator('#header .navbar-toggle')
             assert toggle.is_visible(), 'pas de bouton de menu'
-            assert not page.locator('#navbar').is_visible(), 'les barres sont ouvertes avant le bouton'
-            toggle.click()
-            visible(page, '#navbar')
-            assert page.locator('#userbar').is_visible(), 'la barre du compte reste fermée'
+            assert not mobile.locator('#navbar').is_visible(), 'les barres sont ouvertes avant le bouton'
+            toggle.tap()
+            visible(mobile, '#navbar')
+            assert mobile.locator('#userbar').is_visible(), 'la barre du compte reste fermée'
             assert toggle.get_attribute('aria-expanded') == 'true', 'aria-expanded ne suit pas'
-            assert page.evaluate('document.documentElement.scrollWidth') <= 390, 'la page déborde en largeur'
+            assert mobile.evaluate('document.documentElement.scrollWidth') <= 390, 'la page déborde en largeur'
         finally:
-            page.set_viewport_size(size)
+            phone.close()
         # Sur un écran large, plus de bouton, les barres ouvertes
         page.reload(wait_until='networkidle')
         assert not page.locator('#header .navbar-toggle').is_visible(), 'bouton de menu sur un écran large'
@@ -636,7 +644,18 @@ def open_data_steps(s, station, chronique, console, hidden):
         assert 'Exporté avec votre compte' in side, f'pas d’export du compte : {side[:200]}'
         assert exported_by(address) != '0', 'l’export n’a pas rejoint le compte'
 
-    s.step('« Créer un compte et exporter », le lien dans un autre onglet', chronique_page, create_and_export)
+    # Les deux chemins connectent le navigateur au compte créé : la session « sans compte » oublie ses cookies après
+    # chacun, même en échec, pour que les étapes suivantes restent sans compte. La page reste celle de la fin de l'étape,
+    # pour sa capture.
+    def logged_out(check):
+        def run(page):
+            try:
+                check(page)
+            finally:
+                page.context.clear_cookies()
+        return run
+
+    s.step('« Créer un compte et exporter », le lien dans un autre onglet', chronique_page, logged_out(create_and_export))
 
     def export_then_account(page):
         """« Exporter », puis le compte sur la page de téléchargement : le formulaire garde sa saisie pendant que la
@@ -663,7 +682,7 @@ def open_data_steps(s, station, chronique, console, hidden):
         assert 'Exporté avec votre compte' in side, f'pas d’export du compte : {side[:200]}'
         assert exported_by(address) != '0', 'l’export n’a pas rejoint le compte'
 
-    s.step('« Exporter », puis le compte et son code sur la page de téléchargement', chronique_page, export_then_account)
+    s.step('« Exporter », puis le compte et son code sur la page de téléchargement', chronique_page, logged_out(export_then_account))
 
     if hidden:
         def refused(page):
