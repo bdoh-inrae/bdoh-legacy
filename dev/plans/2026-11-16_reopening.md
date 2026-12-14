@@ -189,17 +189,17 @@ Revu par Lou le 19 novembre, sur les captures de `../bdoh_reference/browser/reop
   - le graphique vide ou figé, "this._disposables is null" (OTHU) : un défaut de l'ancien, rendu bien plus fréquent par la bande et l'affichage dès l'ouverture, du portage. Corrigé par la 0.10.4
   - la recherche de l'OSR lente : un script du portage. Corrigé par la 0.10.5
   - "les cochés" sur la page des favoris (Yzeron) : un texte du portage. Corrigé par la 0.9.6
-  - une ligne de la recherche qui ne s'ouvre pas dans un nouvel onglet (OSR) : les lignes cliquables du portage. Corrigé avant la réouverture
-  - les pages rendues en réduit sur un téléphone : une balise oubliée par le portage (relevé par nous). Corrigé avant la réouverture
-  - le calendrier d'un champ de date vide (OSR) : portage. Avant la réouverture
+  - une ligne de la recherche qui ne s'ouvre pas dans un nouvel onglet (OSR) : les lignes cliquables du portage. Corrigé par la 0.12.0
+  - les pages rendues en réduit sur un téléphone : une balise oubliée par le portage (relevé par nous). Corrigé par la 0.12.0
+  - le calendrier d'un champ de date vide (OSR) : portage. Corrigé par la 0.12.0
   - l'icône d'Irstea dans l'onglet (OSR) : l'ancien. Avant la réouverture
-  - deux barèmes du même nom acceptés à l'import (OSR) : l'ancien. Une copie exacte refusée, un nom déjà pris signalé, avant la réouverture
-  - un observatoire renommé qui change d'adresse (Draix) : l'ancien. L'adresse suit toujours le nom, mais l'ancienne renvoie vers la nouvelle, et le formulaire prévient avant de renommer. Avant la réouverture
+  - deux barèmes du même nom acceptés à l'import (OSR) : l'ancien. Une copie exacte refusée, un nom déjà pris signalé, par la 0.12.0
+  - un observatoire renommé qui change d'adresse (Draix) : l'ancien. L'adresse suit toujours le nom, mais l'ancienne renvoie vers la nouvelle, et le formulaire prévient avant de renommer. Corrigé par la 0.12.0
   - le logo d'INRAE deux fois chez Draix : la migration des logos du portage. Laissé à sa gestionnaire, qui peut le retirer ou le remplacer (la corbeille sous le logo du partenaire)
-  - deux stations au même point, une seule sur la carte (OTHU, Oracle) : la carte du portage. Avant la réouverture
-  - un gestionnaire qui ne peut supprimer aucun partenaire (Oracle) : l'ancien. Avant la réouverture
-  - une unité au libellé anglais déjà pris, refusée sans dire pourquoi (relevé en cherchant un échec de l'OSR) : l'ancien. Avant la réouverture
-  - la connexion qui ramène à l'accueil du compte, au lieu de la page où l'on était (relevé par Lou, 12 décembre) : l'ancien. Corrigé avant la réouverture
+  - deux stations au même point, une seule sur la carte (OTHU, Oracle) : la carte du portage. Corrigé par la 0.12.0
+  - un gestionnaire qui ne peut supprimer aucun partenaire (Oracle) : l'ancien. Corrigé par la 0.12.0
+  - une unité au libellé anglais déjà pris, refusée sans dire pourquoi (relevé en cherchant un échec de l'OSR) : l'ancien. Corrigé par la 0.12.0
+  - la connexion qui ramène à l'accueil du compte, au lieu de la page où l'on était (relevé par Lou, 12 décembre) : l'ancien. Corrigé par la 0.12.0
 
 ### 9. Ce que demande la réouverture, mi-décembre
 
@@ -219,11 +219,10 @@ Celles qui s'accumulent pendant que Claude avance seul (Lou, 19 novembre au soir
 
 ## Pour reprendre
 
-Après le 13 décembre :
-0. La VM est à la 0.11.0 ; rien n'y est installé depuis. La prochaine version y demande `sudo make vm-apache` après `vm-update`, pour le renvoi de `/DRAIX/` (`dev/deploy/README.md`, "Installer une nouvelle version"). Ce qui y reste à faire : le Suivi de `dev/plans/2026-10-26_deployment.md`.
-1. Le code : `ROADMAP.md`, "Avant la réouverture". Le parcours d'export, codé le 14 décembre, a son plan : [2026-12-14_export-path.md](2026-12-14_export-path.md), "Pour reprendre".
-2. Le poste : le site de développement lit `bdoh_small` depuis la passe du 13 décembre au soir. `bdoh_look`, une copie de `merge_small` (avec OTHU), sert aux captures, OTHU masqué par `HIDDEN_OBSERVATORIES=OTHU` dans `.env.local`, que `use-base.sh` récrit sans cette ligne. Avant toute passe : `dev/compare/use-base.sh bdoh_small`. Restent à jouer : les lignes cliquables dans Firefox (`.python_env/bin/playwright install firefox`) et l'étape à 390 pixels de `check.py` dans un contexte émulé (`dev/browser/README.md`, dernier paragraphe).
-3. Puis toutes les passes et `make browser-check`, et la version. Aucune passe n'a tourné depuis le retour du parcours d'export à la 0.11.0 ; seuls les tests de l'outil, `lint:twig` et `lint:container`.
+Après la 0.12.0 (14 décembre au matin) :
+0. La VM est à la 0.11.0. La 0.12.0 s'y installe (Lou), suivie de `sudo make vm-apache` et de `sudo make vm-hidden OBS=OTHU` (`dev/deploy/README.md`, "Installer une nouvelle version"). Ce qui y reste à faire : le Suivi de `dev/plans/2026-10-26_deployment.md`.
+1. Le code : `ROADMAP.md`, "Avant la réouverture" : les choix du parcours d'export à revoir avec Lou sur le site ([2026-12-14_export-path.md](2026-12-14_export-path.md)), l'icône, les textes d'Yzeron, puis une version corrective.
+2. Le poste : le site de développement lit `bdoh_small`. Toutes les passes et `make browser-check` sont propres sur la 0.12.0. Reste à jouer à part : les lignes cliquables dans Firefox (`.python_env/bin/playwright install firefox`). L'étape du téléphone de `check.py` se joue désormais dans un contexte émulé.
 
 Méthode : celle de [2026-11-16_before-kit.md](2026-11-16_before-kit.md), « Méthode » (les passes de `compare.py` à la fin, une fois les changements faits ; entre-temps, les tests de l'outil, `lint:twig`, `lint:container`, des captures ). Chaque écart avec l'ancien s'inscrit dans `dev/differences.md` et, s'il est admis, dans `dev/compare/expected.py`. Le poste a dans `public/uploads/` les images de la production et les logos des partenaires, pour les captures des accueils : mettre de côté les fichiers des deux archives de `../bdoh_reference/uploads/` le temps de chaque passe d'`admin`, puis les remettre ; restent en place `CEREGE-logo.gif`, de l'état d'origine, et les trois copies du logo d'INRAE que pose la migration de la relecture.
 
@@ -233,6 +232,7 @@ L'ordre de la suite, et ce que fait Lou : `ROADMAP.md`, « À faire ».
 
 ## Suivi
 
+- 2026-12-14, matin, **la 0.12.0**, publiée (`CHANGELOG.md`) : le parcours d'export, la connexion par un lien ou un code, et le code d'avant la réouverture des 12 et 13 décembre. Toutes les passes et `make browser-check` (98 étapes) propres ; le détail et les défauts de l'outil trouvés en chemin : [2026-12-14_export-path.md](2026-12-14_export-path.md), Suivi.
 - 2026-12-13, nuit, **le parcours d'export revenu à la 0.11.0**, avec Lou : la fenêtre d'export, ses boutons et la page de téléchargement, tels que dans la 0.11.0. Retirés : la page de création du compte en deux étapes et la disposition des 12 et 13 décembre, faites sur des idées à essayer prises pour des décisions, et leurs maquettes et captures. Gardés : le retour à la page après la connexion ou l'inscription, la fenêtre rouverte, et le lien du courriel de bienvenue qui ramène à la page de téléchargement. Ce qui est attendu pour le refaire : `ROADMAP.md`, "Avant la réouverture", 1. Vérifié : tests de l'outil (71), `lint:twig`, `lint:container`, la fenêtre sur le site de développement.
 - 2026-12-13, soir, **l'ordre des partenaires**, demandé par Lou (`dev/differences.md`, "L'ordre des partenaires") : un rang par partenaire, modifiable dans la liste de l'administration, et l'accueil trié par ce rang, puis par ordre alphabétique. L'essai a montré que l'ordre où la base rend les partenaires change dès qu'une ligne est modifiée : il ne pouvait pas servir pour ceux qui n'ont pas de rang. Migration `Version20261213200000`, essayée aller et retour sur `bdoh`, appliquée à `bdoh`, `bdoh_small`, `bdoh_look`, `bdoh_try`, `merge_small` et `merge_fixed`. Passes : `make browser-check --only partenaires` 3 étapes sans problème, `admin --only partenaire` 13/0/0/22/0, `pages` 493/0/0/1101/0 (les partenaires déplacés sur les accueils, et les deux clés nouvelles des traductions du JavaScript, dont celle de la phrase sous le nom d'un observatoire, que `admin` seul ne voyait pas). Le reste de `make browser-check` n'a pas tourné sur ce code.
 - 2026-12-13, soir, **renommer un observatoire, la marche à suivre**, arrêtée avec Lou (`dev/decisions.md`, "L'adresse d'un observatoire suit son nom, et l'ancienne renvoie vers la nouvelle" ; `dev/deploy/README.md`, "Renommer un observatoire"). Relevé avant : la fiche Recherche Data Gouv de chaque DOI d'observatoire renvoie à son accueil dans BDOH (Draix, Yzeron, l'OSR), et aucun DOI de DataCite ne mène directement à BDOH. Fait : une phrase sous le nom d'un observatoire dans son formulaire, et le renvoi de `/DRAIX/` vers `/DRAIX-BLEONE/` dans le site Apache, derrière Anubis (sur le port 443, `ProxyPass` passe avant un renvoi, qui ne se déclenche jamais). Le renvoi, essayé dans un conteneur Apache d'Ubuntu 26.04 sur le gabarit lui-même : syntaxe bonne, `/DRAIX`, `/DRAIX/` et une sous-page avec ses paramètres renvoyés en un saut (301), `/DRAIX-BLEONE/` intact. Passes : tests de l'outil (71), `admin --only observatoire` 12/0/0/19/0, la phrase admise.
