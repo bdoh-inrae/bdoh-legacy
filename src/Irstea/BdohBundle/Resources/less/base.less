@@ -322,6 +322,12 @@ a.bdoh-brand {
     padding-left: 8px;
     padding-right: 8px;
 }
+// De part et d'autre d'une barre verticale, le même espace : 13 pixels, celui que l'icône du compte laisse à sa droite.
+// À gauche, la marge seule du lien (8 pixels) paraissait courte (Lou, 2026-12-14).
+#userbar .navbar-nav > .divider {
+    margin-left: 5px;
+    & + li:not(.account) > a { padding-left: 13px; }
+}
 #userbar .account-name {
     display: inline-block;
     max-width: 180px;

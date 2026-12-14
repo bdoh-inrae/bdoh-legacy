@@ -25,6 +25,7 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 ### Corrigé
 
 - Dans les menus déroulants (le compte, l'administration, la gestion des données), le texte d'un lien à icône garde sa marge à droite. Il touchait le bord du menu.
+- Dans la barre du compte, une barre verticale a le même espace de chaque côté : le lien à sa gauche, comme "Accès aux chroniques réservées", en était trop près.
 - Dans les boutons de la barre d'outils d'une page ("Exporter la chronique", la modification, le vidage), le texte est centré sur son icône. Il passait 2 pixels au-dessus.
 
 ## 0.12.0 - 2026-12-14
