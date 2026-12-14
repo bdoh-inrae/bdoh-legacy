@@ -3953,6 +3953,7 @@ def run_imports(args):
             return [re.sub(r'\d\d/\d\d/\d{4} \d\d:\d\d(:\d\d)?', '<date>', line) for line in log]
 
         scales = bareme_cases(template, slug)
+        scales_slug = slug  # la section des transformations, plus bas, prend l'observatoire d'une chronique calculée
         if args.only in 'barème':
             for title, content in scales:
                 report.add(f'import {title}', play_bareme('ancien', slug, content),
@@ -4096,8 +4097,8 @@ def run_imports(args):
         # La copie exacte du premier barème (bareme_cases) : l'ancien l'importe, le nouveau la refuse. Jouée après tous
         # les autres barèmes, pour que la ligne de plus de l'ancien ne décale pas leurs identifiants
         if args.only in 'barème':
-            report.add('import barème, copie exacte', play_bareme('ancien', slug, scales[0][1]),
-                       play_bareme('nouveau', slug, scales[0][1]))
+            report.add('import barème, copie exacte', play_bareme('ancien', scales_slug, scales[0][1]),
+                       play_bareme('nouveau', scales_slug, scales[0][1]))
         for name in sides:
             sides[name] = {**state_lines(bases[name], historique),
                            'autres tables': other_tables_lines(bases[name], STATE_QUERIES)}
