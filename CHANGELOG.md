@@ -8,9 +8,11 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 
 - "Mes téléchargements", au menu sous le nom du compte : les exports du compte, de tous les observatoires, avec ce qu'ils contiennent, leur état, et "Télécharger" tant que leur lien vaut. "Relancer" refait un export sur les données du jour, et son lien arrive par e-mail. Un export fait sans compte puis rattaché au compte y paraît aussi.
 - L'icône de BDOH, "BD" sur "OH" à l'encre du titre sur un carré blanc, à la place de celle d'Irstea, avec l'icône des téléphones et l'image des aperçus de partage.
+- Sur les cartes des stations, survoler un point montre le nom de ses stations, et leur observatoire sur le portail. Le clic ouvre toujours la bulle, avec le lien vers chaque station.
 
 ### Modifié
 
+- Le titre d'un onglet commence par la page, puis l'observatoire, et finit par BDOH : "Chronique « LAVAL / Q » - Draix - BDOH" au lieu de "BDOH - Draix - Chronique « LAVAL / Q »", et "BDOH Admin" au bout dans l'administration. Un onglet ne montre que le début du titre. Le portail s'appelle "BDOH".
 - Changer l'adresse de son compte ne déconnecte plus : la nouvelle adresse reçoit un lien et un code, et ne remplace l'ancienne qu'une fois confirmée, depuis la page du compte qui attend le code. Une faute de frappe ne ferme plus le compte.
 - La présentation de BDOH sur le portail, en français et en anglais, reprend le texte proposé par une gestionnaire pendant les essais : des observatoires nés de dispositifs de recherche français, et des données d'une manière générale ouvertes. La licence de la fenêtre d'export est plus courte.
 - Les conditions d'utilisation disent que les observatoires mettent leurs chroniques à disposition, et la mention de source proposée devient "observatoire [nom], BDOH, données téléchargées le [date]".

@@ -6,11 +6,11 @@
 <link rel="shortcut icon" href="{{ asset('favicon.ico') }}"/>
 {% endblock %}
 
-{# titre de la page #}
+{# titre de la page : l'action d'abord, puis l'observatoire, et « BDOH Admin » à la fin, comme les autres pages
+ # (Lou, 2026-12-15 ; dev/differences.md, « Titre de l'onglet ») #}
 {% block sonata_head_title %}
-    BDOH Admin - {{ currentObservatoire() }}
+    {%- set page -%}
     {% if action is defined %}
-        -
         {% for menu in breadcrumbs_builder.breadcrumbs(admin, action) %}
             {% if loop.last %}
                 {%- set translation_domain = menu.extra('translation_domain', 'messages') -%}
@@ -32,12 +32,11 @@
                 {% endif %}
             {% endif %}
         {% endfor %}
-    {% else %}
-        {% if _title is not empty %}
-            -
-            {{ _title|striptags|raw }}
-        {% endif %}
+    {% elseif _title is not empty %}
+        {{ _title|striptags|raw }}
     {% endif %}
+    {%- endset -%}
+    {% if page|trim is not empty %}{{ page }} - {% endif %}{% if currentObservatoire() %}{{ currentObservatoire() }} - {% endif %}BDOH Admin
 {% endblock %}
 
 {# changement du lien qui ne sert a rien en un span dans la barre de titre #}

@@ -45,6 +45,19 @@
         return content;
     }
 
+    // Le nom des stations d'un point, au survol (Lou, 2026-12-15), et leur observatoire sur le portail
+    function names(group, withObservatory) {
+        const content = document.createElement('div');
+        group.forEach((station, i) => {
+            if (i) {
+                content.appendChild(document.createElement('br'));
+            }
+            content.appendChild(document.createTextNode(
+                withObservatory ? `${station.nom} (${station.observatoire})` : station.nom));
+        });
+        return content;
+    }
+
     // La France métropolitaine, à peu près : la vue de l'accueil du portail (data-fit-france)
     const FRANCE = L.latLngBounds([41, -5.5], [51.5, 10]);
     // Les points prennent la couleur du thème, celle du titre de la page
@@ -117,6 +130,18 @@
             const marker = L.circleMarker([parseFloat(station.lat), parseFloat(station.lon)], BASE)
                 .bindPopup(popup(group, element.dataset.seeStation, observatories.size > 1));
             marker.station = station;
+            // L'infobulle du survol s'ouvre à la main : liée au point (bindTooltip), Leaflet l'ouvrirait aussi au clic,
+            // par-dessus la bulle. Ici, la bulle la ferme, et elle ne s'ouvre pas tant que la bulle est ouverte. Sur un
+            // écran tactile, le toucher la montre un instant, puis la bulle la remplace.
+            let tip = null;
+            marker.on('mouseover', () => {
+                if (!marker.isPopupOpen()) {
+                    tip = tip || L.tooltip({direction: 'top', offset: [0, -6]})
+                        .setContent(names(group, observatories.size > 1));
+                    map.openTooltip(tip, marker.getLatLng());
+                }
+            });
+            marker.on('mouseout popupopen', () => tip && map.closeTooltip(tip));
             return marker;
         });
         L.featureGroup(markers).addTo(map);

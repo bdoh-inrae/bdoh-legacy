@@ -5,7 +5,8 @@
  # « Relancer », qui refait un export fini sur les données du jour. Chaque export garde l'adresse de son observatoire. -#}
 {%- set title = 'measure.export.history.title'|trans -%}
 
-{% block title %}{{ title }}{% endblock %}
+{% from 'macros.html.twig' import pageTitle %}
+{% block title %}{{ pageTitle(title) }}{% endblock %}
 
 {% block breadcrumb %}
     <ul class="breadcrumb">

@@ -394,11 +394,12 @@ class Register(unittest.TestCase):
     ACCOUNT = ['A /OBS/login', 'T Se connecter', 'T ou', 'A /OBS/user/new', 'T Créer un compte']
     SELECTOR = ['A #', 'D a data-toggle=dropdown', 'T Observatoires', 'A /?_observatoire=ALL', 'T Tous les observatoires',
                 'A /AUTRE/home', 'T Autre', 'A /OBS/home', 'T Obs']
-    OLD_HEADER = ['T BDOH - Obs - Station', 'L stylesheet /css/themes/OBS.min.css', 'A https://obs.example/',
+    # Le titre de l'onglet, déjà dans l'ordre du nouveau des deux côtés : sa règle a son test (« tab_title »)
+    OLD_HEADER = ['T Station - Obs - BDOH', 'L stylesheet /css/themes/OBS.min.css', 'A https://obs.example/',
                   'G /uploads/OBS-logo.jpg Obs', 'A /OBS/home', 'T Obs', 'A /OBS/nos-donnees', 'T Consultation des données',
                   'A /OBS/contact', 'T Aide', *LANG, *ACCOUNT, *SELECTOR, 'A /OBS/home', 'T Accueil', 'T Station',
                   'D div data-notices=[]']
-    NEW_HEADER = ['T BDOH - Obs - Station', 'L stylesheet /css/themes/OBS.min.css', 'A /', 'T BDOH', *SELECTOR,
+    NEW_HEADER = ['T Station - Obs - BDOH', 'L stylesheet /css/themes/OBS.min.css', 'A /', 'T BDOH', *SELECTOR,
                   'A /OBS/home', 'T Obs', 'A /OBS/nos-donnees', 'T Recherche', *NEW_LANG, 'A /help', 'T Aide',
                   *ACCOUNT, 'A /', 'T BDOH', 'A /OBS/home', 'T Obs', 'T Station', 'D div data-notices=[]']
     # Le compte d'un gestionnaire, dans l'ancien puis dans le nouveau : le nom ouvre son menu, le tableau de bord passe
@@ -513,6 +514,27 @@ class Register(unittest.TestCase):
                              'S /bundles/irsteabdohconsult/js/read-more.js', 'S /bundles/irsteabdohconsult/js/home-tabs.js']
         self.assertEqual(self.verdict(rules, 'anonyme /OBS/', old, new), 'écarts admis')
         self.assertEqual(self.verdict(rules, 'anonyme /OBS/station/S', old, new), 'différents')
+
+    def test_the_tab_title_puts_the_page_first(self):
+        # La page, l'observatoire, puis BDOH (Lou, 2026-12-15) ; seule la première ligne de texte est le titre
+        for mode in ('pages', 'admin', 'imports', 'accounts', 'theia'):
+            rules = [r for r in compare.expected.RULES if r.mode == mode]
+            for old, new in [('T BDOH - Draix - Chronique « LAVAL / Q »', 'T Chronique « LAVAL / Q » - Draix - BDOH'),
+                             ('T BDOH - Draix', 'T Draix - BDOH'),
+                             ('T BDOH - - Connexion', 'T Connexion - BDOH'),
+                             ('T BDOH -', 'T BDOH'),
+                             ('T BDOH Admin - Draix - Modifier « A - B »', 'T Modifier « A - B » - Draix - BDOH Admin'),
+                             ('T BDOH Admin - Draix -', 'T Draix - BDOH Admin'),
+                             ('T Accueil des Observatoires', 'T BDOH'),
+                             ('T Page introuvable', 'T Page introuvable')]:
+                with self.subTest(mode=mode, old=old):
+                    self.assertEqual(self.verdict(rules, 'anonyme /OBS/station/S', ['type text/html', old, 'T BDOH - Draix'],
+                                                  ['type text/html', new, 'T BDOH - Draix']), 'identiques'
+                                     if old == new else 'écarts admis')
+            self.assertEqual(self.verdict(rules, 'anonyme /OBS/station/S', ['T BDOH - Draix'], ['T Yzeron - BDOH']), 'différents')
+        rules = [r for r in compare.expected.RULES if r.mode == 'state']
+        self.assertEqual(self.verdict(rules, 'étapes', ['statut 200', 'T BDOH - Draix', 'statut 200', 'T BDOH - Yzeron'],
+                                      ['statut 200', 'T Draix - BDOH', 'statut 200', 'T Yzeron - BDOH']), 'écarts admis')
 
     def test_the_titles_lose_their_quotes(self):
         # Le nom seul, puis ce qu'est la page (Lou, 2026-11-16)

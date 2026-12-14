@@ -8,7 +8,8 @@
 {%- set single = chroniques|length == 1 ? chroniques|first : null -%}
 {%- set status = path('bdoh_data_measure_export_status', {id: id, token: token}) -%}
 
-{% block title %}{{ 'measure.export.signup.title'|trans }}{% endblock %}
+{% from 'macros.html.twig' import pageTitle %}
+{% block title %}{{ pageTitle('measure.export.signup.title'|trans) }}{% endblock %}
 
 {% block breadcrumb %}
     <ul class="breadcrumb">

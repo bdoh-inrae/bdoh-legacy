@@ -20,7 +20,8 @@
  # « Créer un compte et exporter » (Lou, 2026-12-14) -#}
 {%- set title = twoSteps ? 'measure.export.signup.title'|trans : 'measure.export.title'|trans({'%count%': chroniques|length}) -%}
 
-{% block title %}{{ title }}{% endblock %}
+{% from 'macros.html.twig' import pageTitle %}
+{% block title %}{{ pageTitle(title) }}{% endblock %}
 
 {% block javascripts %}
     {{ parent() }}

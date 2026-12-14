@@ -119,8 +119,8 @@ ADMIN_CONTACT_FIELDS = ('-T N° de téléphone', '-T Adresse',
 # La page de la demande d'accès : son titre, et ce que devient la demande (Lou, 2026-11-16, tempéré le 2026-12-14). Seul
 # un compte sans droit la voit : celui que crée accounts ; les comptes de pages y sont renvoyés à la recherche.
 RESERVED_REQUEST = (
-    RX(r"-T BDOH - .* - Demande d'accès aux données"),
-    RX(r"\+T BDOH - .* - Demande d'accès aux chroniques réservées"),
+    RX(r"-T Demande d'accès aux données - .* - BDOH"),
+    RX(r"\+T Demande d'accès aux chroniques réservées - .* - BDOH"),
     "-T Demande d'accès aux données", "+T Demande d'accès aux chroniques réservées",
     "+T Les chroniques en accès restreint (cadenas) servent au travail interne de l'observatoire : ses gestionnaires "
     "examinent chaque demande.",
@@ -602,6 +602,31 @@ def titles(lines):
     return [rewritten(line) for line in lines]
 
 
+TAB = "Titre de l'onglet"
+# Le portail, dans l'ancien, en français et en anglais
+PORTAL_TABS = ('T Accueil des Observatoires', 'T Observatories main page')
+
+
+def tab_title(lines):
+    """Le titre de l'onglet, première ligne de texte d'une page (Lou, 2026-12-15) : la page d'abord, puis l'observatoire,
+    et « BDOH » à la fin, « BDOH Admin » dans l'administration ; l'ancien commençait par BDOH, et un observatoire vide y
+    laissait son tiret. Le portail s'appelle « BDOH ». Un autre titre, comme celui d'une page d'erreur, reste tel quel."""
+    out = list(lines)
+    first = next((i for i, line in enumerate(out) if line.startswith('T ')), None)
+    if first is None:
+        return out
+    if out[first] in PORTAL_TABS:
+        out[first] = 'T BDOH'
+        return out
+    text = out[first][2:]
+    for root in ('BDOH Admin', 'BDOH'):
+        if text == root or text.startswith(f'{root} -'):
+            parts = [part.strip() for part in text.split(' -', 2)[1:]]
+            out[first] = 'T ' + ' - '.join([*reversed([part for part in parts if part]), root])
+            break
+    return out
+
+
 FAVORITES = 'Favoris et étiquettes'
 # Les statistiques d'usage (Lou, 2026-11-16) : l'entrée du menu de l'administration, sous l'historique, pour qui le voit ;
 # le reste se vérifie à part (« nouveau seul : statistiques » dans state)
@@ -802,6 +827,8 @@ RULES = [
     # (theia aussi, pour la page du contrôle des fiches, qu'il n'avait pas rejouée depuis le 11 novembre)
     *(Rule(mode, r'.*', HEADER, rewrite=header) for mode in ('pages', 'admin', 'imports', 'accounts', 'theia')),
     *(Rule(mode, r'.*', HEADER, rewrite=footer) for mode in ('pages', 'admin', 'imports', 'accounts', 'theia')),
+    # Le titre de l'onglet, sur toute page de ces modes (2026-12-15)
+    *(Rule(mode, r'.*', TAB, rewrite=tab_title) for mode in ('pages', 'admin', 'imports', 'accounts', 'theia')),
     # Les liens du compte qui portent la page où revenir, sur toute page d'un visiteur sans compte
     # (pas accounts : aucune de ses pages comparées n'en porte, « Règle sans écart » le 12 décembre)
     Rule('pages', r'.*', RETURN, masks=(RETURN_LINK,)),
@@ -831,6 +858,7 @@ RULES = [
     # Les mêmes, dans les étapes de state, qui montrent les pages d'une chronique après qu'on l'a vidée sur une période
     Rule('state', 'étapes', HEADER, rewrite=per_page(header)),
     Rule('state', 'étapes', HEADER, rewrite=per_page(footer)),
+    Rule('state', 'étapes', TAB, rewrite=per_page(tab_title)),
     Rule('state', 'étapes', SEARCH_NAME, rewrite=search_renamed),
     Rule('state', 'étapes', TITLES, rewrite=titles),
     Rule('state', 'étapes', FAVORITES, lines=(*FAVORITE_MENU, *FAVORITE_STAR)),
@@ -968,7 +996,7 @@ RULES = [
     # (sans ligne obligatoire : une telle règle s'imposerait à toutes les pages de chroniques)
     Rule('pages', rf'{ROLE} {OBS}/[A-Z0-9_-]+/[A-Z0-9_-]+', RESERVED, lines=(
         '-T Accès refusé', RX(r"-T Vous n'avez pas la permission d'accéder à cette information ou d'effectuer cette action\."),
-        RX(r"\+T (?:BDOH - .* - )?\S+ / \S+ Chronique réservée à l'observatoire"),
+        RX(r"\+T \S+ / \S+ Chronique réservée à l'observatoire(?: - .* - BDOH)?"),
         "+T Cette chronique est réservée aux membres de l'observatoire, pour son travail interne.",
         RX(r"\+T BDOH n'en assure pas la diffusion : pour l'obtenir, adressez-vous aux partenaires qui la portent\.(?: Son producteur : .+\.)?"),
         RX(r'\+T Ses métadonnées restent visibles sur la page de sa station, \S+\.'), RX(rf'\+A {OBS}/station/\S+'),

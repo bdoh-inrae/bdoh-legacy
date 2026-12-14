@@ -382,8 +382,15 @@ def public_steps(s, station, chronique):
         expected = len(json.loads(page.locator('.stations-map').first.get_attribute('data-stations')))
         markers = page.locator('.stations-map path.leaflet-interactive')
         assert expected and markers.count() == expected, f'{markers.count()} points dessinés pour {expected} stations'
+        # Le survol d'un point montre le nom de ses stations (Lou, 2026-12-15) ; la bulle du clic ferme l'infobulle
+        names = [station['nom'] for station in json.loads(page.locator('.stations-map').first.get_attribute('data-stations'))]
+        markers.first.hover(force=True)
+        visible(page, '.leaflet-tooltip')
+        tip = page.locator('.leaflet-tooltip').inner_text()
+        assert any(name in tip for name in names), f'infobulle sans nom de station : {tip!r}'
         markers.first.click(force=True)
         visible(page, '.leaflet-popup-content a')
+        assert page.locator('.leaflet-tooltip').count() == 0, "l'infobulle reste ouverte avec la bulle"
         page.keyboard.press('Escape')
 
     def map_legend(page, legend, belongs):
