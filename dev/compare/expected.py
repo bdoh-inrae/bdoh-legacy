@@ -116,15 +116,14 @@ CONTACT_FIELDS = ('-T N° de téléphone', '-T Adresse',
 ADMIN_CONTACT_FIELDS = ('-T N° de téléphone', '-T Adresse',
                         RX(r'-I (?:textarea|input text) s<uniqid>\[(?:adresse|telephone)\](?: .*)?'))
 
-# La page de la demande d'accès : son titre, et à qui la demande est réservée (Lou, 2026-11-16). Seul un compte sans
-# droit la voit : celui que crée accounts ; les comptes de pages y sont renvoyés à la recherche.
+# La page de la demande d'accès : son titre, et ce que devient la demande (Lou, 2026-11-16, tempéré le 2026-12-14). Seul
+# un compte sans droit la voit : celui que crée accounts ; les comptes de pages y sont renvoyés à la recherche.
 RESERVED_REQUEST = (
     RX(r"-T BDOH - .* - Demande d'accès aux données"),
-    RX(r"\+T BDOH - .* - Demande d'accès aux chroniques réservées à l'observatoire"),
-    "-T Demande d'accès aux données", "+T Demande d'accès aux chroniques réservées à l'observatoire",
-    "+T Les chroniques en accès restreint (cadenas) sont réservées aux membres de l'observatoire, pour son travail "
-    "interne : cette demande est la leur. BDOH n'en assure pas la diffusion : si vous n'êtes pas membre de "
-    "l'observatoire, adressez-vous aux partenaires qui la portent.",
+    RX(r"\+T BDOH - .* - Demande d'accès aux chroniques réservées"),
+    "-T Demande d'accès aux données", "+T Demande d'accès aux chroniques réservées",
+    "+T Les chroniques en accès restreint (cadenas) servent au travail interne de l'observatoire : ses gestionnaires "
+    "examinent chaque demande.",
     '+T Les chroniques ouvertes se téléchargent sans compte ni demande.',
 )
 # La page de connexion : l'adresse seule, sans mot de passe

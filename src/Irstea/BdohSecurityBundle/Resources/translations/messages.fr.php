@@ -114,15 +114,15 @@ Cet e-mail est généré automatiquement, merci de ne pas y répondre.',
 $besoin = [
     'security.besoin' => [
         'create'                => [
-            'title'       => "Demande d'accès aux chroniques réservées à l'observatoire",
+            'title'       => "Demande d'accès aux chroniques réservées",
             'submit'      => 'Envoyer la demande',
             'isCompleted' => "Votre demande d'accès a bien été enregistrée, un administrateur va y répondre.",
             'info'        => [
             ],
         ],
-        // Les chroniques en accès restreint ne se demandent pas : elles sont réservées aux membres de l'observatoire
-        // (Lou, 2026-11-16 ; dev/decisions.md, « Ouverture des données »)
-        'members'               => "Les chroniques en accès restreint (cadenas) sont réservées aux membres de l'observatoire, pour son travail interne : cette demande est la leur. BDOH n'en assure pas la diffusion : si vous n'êtes pas membre de l'observatoire, adressez-vous aux partenaires qui la portent.",
+        // Ce que devient la demande, sans fermer la porte : un entre-deux (Lou, 2026-12-14 ; dev/decisions.md,
+        // « Ouverture des données », tempéré ce jour-là)
+        'members'               => "Les chroniques en accès restreint (cadenas) servent au travail interne de l'observatoire : ses gestionnaires examinent chaque demande.",
         'open'                  => 'Les chroniques ouvertes se téléchargent sans compte ni demande.',
         'scope(%observatoire%)' => "Cette demande <u>ne concernera que</u> l'observatoire <b>«\u{a0}%observatoire%\u{a0}»</b>.",
     ],

@@ -113,7 +113,7 @@ This e-mail is generated automatically, please do not reply.',
 $besoin = [
     'security.besoin' => [
         'create'                => [
-            'title'       => 'Request for access to the time series reserved for the observatory',
+            'title'       => 'Request for access to reserved time series',
             'submit'      => 'Send the request',
             'isCompleted' => 'Your request for data access has been registered, an administrator will respond.',
             'info'        => [
@@ -121,7 +121,7 @@ $besoin = [
         ],
         // Restricted-access time series are not requested by the public: they are reserved for the members of the
         // observatory (Lou, 2026-11-16; dev/decisions.md, « Ouverture des données »)
-        'members'               => 'Restricted-access time series (padlock) are reserved for the members of the observatory, for its internal work: this request is theirs. BDOH does not distribute them: if you are not a member of the observatory, please contact the partners who do.',
+        'members'               => 'Time series with restricted access (padlock) serve the internal work of the observatory: its managers review each request.',
         'open'                  => 'Open time series can be downloaded without an account or a request.',
         'scope(%observatoire%)' => "This request <u>only applies to</u> the observatory <b>“\u{a0}%observatoire%\u{a0}”</b>.",
     ],
