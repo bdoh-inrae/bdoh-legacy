@@ -108,9 +108,7 @@ SIGNUP_FORM = (
     '-I input submit Créer le compte', '-D input data-loading-text=Chargement', '-D a data-loading-text=Annulation en cours',
     "+T Un compte aide les gestionnaires à mieux connaître l'intérêt porté à leurs données, pour orienter leurs projets et "
     "faire vivre l'observatoire.",
-    '+I button submit', '+T Créer le compte', '+A /legal',
-    '+T Le lien de connexion arrive par e-mail. Votre organisme et votre catégorie servent aux statistiques des gestionnaires '
-    '(données personnelles).')
+    '+I button submit', '+T Créer le compte', '+A /legal')
 # Le téléphone et l'adresse quittent l'inscription et la page du compte (Lou, 2026-11-19)
 CONTACT_FIELDS = ('-T N° de téléphone', '-T Adresse',
                   RX(r'-I (?:textarea|input text) irstea_bdohsecuritybundle_\w+\[(?:adresse|telephone)\](?: .*)?'))
@@ -129,13 +127,12 @@ RESERVED_REQUEST = (
     "l'observatoire, adressez-vous aux partenaires qui la portent.",
     '+T Les chroniques ouvertes se téléchargent sans compte ni demande.',
 )
-# La page de connexion, que montre aussi l'inscription réussie
+# La page de connexion : l'adresse seule, sans mot de passe
 LOGIN_PAGE = (
-    "+T Saisissez l'adresse e-mail de votre compte : BDOH vous y envoie un lien de connexion, valable 15 minutes. Il n'y a plus de mot de passe.",
     RX(rf'-F post {OBS}/login_check'), RX(rf'\+F post {OBS}/login'),
     '+I input hidden _csrf_token <jeton>',
     '-I input text _username', '-T Mot de passe', '-I input password _password', '-I input submit Se connecter',
-    '+I input text email', '+I input submit Recevoir un lien de connexion',
+    '+I input text email',
     RX(rf'-A {OBS}/resetting/request'), '-T Mot de passe oublié',
     RX(rf'\+A {OBS}/user/new'), '+T Pas encore de compte ? Créer un compte',
 )
@@ -144,15 +141,55 @@ NEW_ACCOUNT = (
     f"-T Le compte que vous allez créer sera valable sur toute l'application BDOH. {OLD_TERMS}.",
     f"+T Le compte que vous allez créer sera valable sur toute l'application BDOH. {NEW_TERMS}.",
     "-T L'adresse e-mail sera votre identifiant de connexion.",
-    "+T L'adresse e-mail sera votre identifiant de connexion : vous vous connecterez par un lien envoyé à cette adresse, sans mot de passe.",
     '-T Mot de passe', '-I input password irstea_bdohsecuritybundle_newutilisateurtype[password][main]',
     '-T Répétez le mot de passe', '-I input password irstea_bdohsecuritybundle_newutilisateurtype[password][repeat]',
     '-T Protection anti-robots', '-T Veuillez recopier les caractères suivants', '-G <image>',
     '-I input text irstea_bdohsecuritybundle_newutilisateurtype[captcha]',
 )
+# La connexion par un lien ou un code (CODE) : ce que disent la page de connexion, dans le cadre de l'inscription (un
+# bouton, et « Annuler » en lien plutôt qu'en bouton), l'inscription et la page du compte
+LOGIN_CODE = (
+    "+T Saisissez l'adresse e-mail de votre compte : BDOH vous y envoie un lien et un code de connexion. Il n'y a pas de "
+    "mot de passe.",
+    '-D input data-loading-text=Chargement', '+I button submit', '+T Recevoir un lien et un code',
+    '-D a data-loading-text=Annulation en cours',
+)
+SIGNUP_CODE = (
+    "+T L'adresse e-mail sera votre identifiant de connexion : vous vous connecterez par un lien et un code envoyés à cette "
+    "adresse, sans mot de passe.",
+    '+T Un lien et un code de connexion arrivent par e-mail. Votre organisme et votre catégorie servent aux statistiques '
+    'des gestionnaires (données personnelles).',
+)
+EDIT_CODE = ("+T Changer d'adresse e-mail vous déconnecte : vous vous reconnecterez par un lien et un code envoyés à la "
+             "nouvelle adresse.",)
+# La page qui attend le code, à la place de la page de connexion que montrait l'ancien après une inscription
+SIGNUP_WAITING = (
+    '-D div data-notices={"success":["Votre compte BDOH a bien \\u00e9t\\u00e9 cr\\u00e9\\u00e9. Vous pouvez '
+    'd\\u00e9sormais vous connecter."]}', '+D div data-notices=[]',
+    '-T Connexion à BDOH', '-T Adresse e-mail professionnelle',
+    *(line for line in LOGIN_PAGE if not (isinstance(line, str) and line.startswith('+'))
+      and not (not isinstance(line, str) and line.pattern.startswith('\\+'))),
+    '+I input hidden _csrf_token <jeton>', RX(rf'\+F post {OBS}/login'),
+    '-D input data-loading-text=Chargement', '-D a data-loading-text=Annulation en cours',
+    '+T Confirmez votre adresse',
+    RX(rf'\+D div data-login-wait={OBS}/login/wait data-target=\S+'),
+    RX(r"\+T Votre compte est créé\. Pour confirmer votre adresse, un lien et un code viennent d'être envoyés à \S+\."),
+    "+T Ouvrez le lien du courriel dans ce navigateur : cette page continuera d'elle-même. Sur un autre appareil, tapez "
+    "ici le code du même courriel.",
+    RX(rf'\+F post {OBS}/login/code'), RX(rf'\+I input hidden _back {OBS}/login'), '+T Code reçu par e-mail',
+    '+I input text code', '+I button submit', '+T Valider', RX(r'\+I input hidden email \S+'),
+    RX(rf'\+A {OBS}/login\?again=1'), "+T Le lien et le code valent 10 minutes. Renvoyer un code · Changer d'adresse",
+    '+S /bundles/irsteabdohconsult/js/login-wait.js',
+)
+# Le courriel de bienvenue : le lien, qui ne vaut que dans le navigateur de l'inscription, et le code
+MAIL_CODE = tuple(f'+{prefix}{text}' for text in (
+    'Pour confirmer votre adresse et vous connecter, ouvrez ce lien dans le navigateur où vous avez créé le compte : '
+    '<lien de connexion>',
+    'Le lien et le code valent 10 minutes, une seule fois. Passé ce délai, connectez-vous depuis la page de connexion de BDOH.',
+) for prefix in ('', 'T ')) + ("+Ou tapez ce code dans la page de BDOH qui l'attend : *<code>*",
+                               "+T Ou tapez ce code dans la page de BDOH qui l'attend : <code>")
 # Le formulaire de modification du compte
 EDIT_ACCOUNT = (
-    "+T Changer d'adresse e-mail vous déconnecte : vous vous reconnecterez par un lien envoyé à la nouvelle adresse.",
     '-T Si vous desirez changer votre mot de passe remplissez les 3 champs suivants',
     '-T Mot de passe actuel', '-I input password irstea_bdohsecuritybundle_editutilisateurtype[oldPassword]',
     '-T Nouveau mot de passe', '-I input password irstea_bdohsecuritybundle_editutilisateurtype[password][main]',
@@ -853,6 +890,8 @@ RULES = [
         '+T Points de contrôle (?) : Aucun', RX(r'\+T Points de contrôle \(\?\) : \d+ points?'),
         RX(r'\+T (?:du|au) \d\d/\d\d/\d{4} \d\d:\d\d:\d\d UTC'))),
     Rule('pages', rf'{ROLE} {OBS}/login', LINK, lines=LOGIN_PAGE),
+    Rule('pages', rf'{ROLE} {OBS}/login', CODE, lines=LOGIN_CODE, must=LOGIN_CODE[:1]),
+    Rule('pages', rf'{ROLE} {OBS}/user/new', CODE, lines=SIGNUP_CODE, must=SIGNUP_CODE),
     Rule('pages', rf'{ROLE} {OBS}/user/new', OPEN, lines=NEW_ACCOUNT),
     Rule('pages', rf'{ROLE} {OBS}/user/new', PRIVACY, lines=PRIVACY_FORM, must=PRIVACY_FORM),
     Rule('pages', rf'{ROLE} {OBS}/user/(?:new|edit)', PRIVACY, lines=CONTACT_FIELDS),
@@ -883,6 +922,7 @@ RULES = [
     Rule('pages', rf'{ROLE} /translations/messages\.js', SAME_NAME, lines=(translation(r'\+', '''transformation.bareme.import.sameName.found
         transformation.bareme.import.sameName.item(%date%,%entree%,%sortie%,%points%) | transformation.bareme.import.sameName.added'''),)),
     Rule('pages', rf'{ROLE} {OBS}/user/edit', LINK, lines=EDIT_ACCOUNT),
+    Rule('pages', rf'{ROLE} {OBS}/user/edit', CODE, lines=EDIT_CODE, must=EDIT_CODE),
     replaced('pages', rf'{ROLE} {OBS}/resetting/(?:request|check-email)', LINK, 301,
              RX(rf'\+redirection {OBS}/login'), RX(rf'\+T Redirecting to {OBS}/login\.?'), RX(rf'\+A {OBS}/login')),
     Rule('pages', rf'{ROLE} {OBS}/besoin/new', OPEN, lines=RESERVED_REQUEST),
@@ -1044,20 +1084,16 @@ RULES = [
          PRIVACY, lines=PRIVACY_FORM, must=PRIVACY_FORM),
     Rule('accounts', 'inscription, (?:téléphone trop court|adresse sans MX|adresse mal formée|adresse déjà prise|nom manquant)',
          INVITE, lines=SIGNUP_FORM),
+    Rule('accounts', 'inscription, (?:adresse sans MX|adresse mal formée|adresse déjà prise|nom manquant)', CODE,
+         lines=SIGNUP_CODE, must=SIGNUP_CODE),
     Rule('accounts', "demande d'accès, page", OPEN, lines=RESERVED_REQUEST, must=RESERVED_REQUEST[-1:]),
-    Rule('accounts', 'inscription, valide', LINK, lines=(
-        *LOGIN_PAGE,
-        '-D div data-notices={"success":["Votre compte BDOH a bien \\u00e9t\\u00e9 cr\\u00e9\\u00e9. Vous pouvez d\\u00e9sormais vous connecter."]}',
-        '+D div data-notices={"success":["Votre compte BDOH a bien \\u00e9t\\u00e9 cr\\u00e9\\u00e9. Un e-mail vient de vous \\u00eatre envoy\\u00e9 : suivez le lien qu\'il contient pour confirmer votre adresse et vous connecter."]}')),
-    Rule('accounts', 'modification du compte, téléphone trop court', LINK, lines=EDIT_ACCOUNT),
+    # Après l'inscription, la page qui attend le code, au lieu de la page de connexion et de son message
+    Rule('accounts', 'inscription, valide', CODE, lines=SIGNUP_WAITING, must=('+T Confirmez votre adresse',)),
     Rule('accounts', 'courriels', LINK, rewrite=NO_MANAGER_MAIL),
     Rule('accounts', 'courriels', LINK, lines=(
         f'-{OLD_TERMS} :', f'-T {OLD_TERMS} :', f'+{NEW_TERMS} :', f'+T {NEW_TERMS} :',
-        '+Pour confirmer votre adresse et vous connecter, suivez ce lien, valable 15 minutes et une seule fois : <lien de connexion>',
-        '+T Pour confirmer votre adresse et vous connecter, suivez ce lien, valable 15 minutes et une seule fois : <lien de connexion>',
-        '+Passé ce délai, demandez un nouveau lien depuis la page de connexion de BDOH.',
-        '+T Passé ce délai, demandez un nouveau lien depuis la page de connexion de BDOH.',
         '+A <lien de connexion>', '+')),
+    Rule('accounts', 'courriels', CODE, lines=MAIL_CODE),
     # Les articles 39 et 40 de la loi Informatique et Libertés, abrogés en 2018, cèdent la place à l'information du RGPD
     Rule('accounts', 'courriels', PRIVACY, lines=(
         f'-{RIGHTS_NOTICE}bdoh.support@lists.irstea.fr.', f'-T {RIGHTS_NOTICE}bdoh.support@lists.irstea.fr.',

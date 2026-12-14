@@ -53,6 +53,7 @@ import subprocess
 import sys
 import threading
 import time
+import traceback
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -2664,13 +2665,13 @@ def open_data_checks(side, console, runner, base, checks):
     if found:
         job3, token3 = found.groups()
         page3 = f'/{slug}/mesure/export/{job3}/{token3}'
-        other = Client(side, role(slug, 'gestionnaire'), slug)
-        other.get(page3)
+        someone = Client(side, role(slug, 'gestionnaire'), slug)
+        someone.get(page3)
         check('lien d’un export ouvert par un autre compte : rien de rattaché', (exports_dir / f'{token3}.anon').is_file())
-        token = re.search(rb'name="_csrf_token" value="([^"]+)"', walker.get(f'/{slug}/login?_target_path={page3}')[2])
+        csrf3 = re.search(rb'name="_csrf_token" value="([^"]+)"', walker.get(f'/{slug}/login?_target_path={page3}')[2])
         member = role(slug, 'gestionnaire')
         walker.get(f'/{slug}/login', urllib.parse.urlencode({'email': member, '_target_path': page3,
-                                                              '_csrf_token': token.group(1).decode() if token else ''}).encode())
+                                                              '_csrf_token': csrf3.group(1).decode() if csrf3 else ''}).encode())
         status, headers, _ = send_code(walker, slug, mailed_code(member), f'/{slug}/login')
         check('connexion depuis la page de téléchargement : retour à elle', status == 302 and headers.get('Location', '').endswith(page3),
               f"statut {status}, {headers.get('Location')}")
@@ -2991,8 +2992,9 @@ def run_state(args):
                     open_data_checks(SIDES['new'], console, 'bdoh:jobs:run', 'bdoh_open_data', checks)
             except LookupError:  # aucune chronique cachée : l'ouverture n'a rien à séparer
                 pass
-            except Exception as e:  # un arrêt ne doit pas perdre le rapport : il se lit comme un écart
+            except Exception as e:  # un arrêt ne doit pas perdre le rapport : il se lit comme un écart, l'endroit sur la sortie
                 checks['nouveau seul : ouverture, arrêt du cas'] = [f'{type(e).__name__} : {str(e)[:200]}']
+                traceback.print_exc()
             finally:
                 # Rien ne reste d'une archive, dont une de chronique cachée
                 for path in exports.glob('*.zip*'):
