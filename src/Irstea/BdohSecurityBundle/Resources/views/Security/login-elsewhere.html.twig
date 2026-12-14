@@ -1,0 +1,16 @@
+{% extends '@IrsteaBdohSecurity/layout.html.twig' %}
+{% from 'macros.html.twig' import pageTitle %}
+
+{% block title %}{{ pageTitle('security.login_form.connection'|trans) }}{% endblock %}
+
+{#- Le lien d'une demande, ouvert hors du navigateur qui l'a faite, ou échu (EmailLoginAuthenticator) : il ne connecte
+ # rien. Le code du même courriel, tapé dans la page de départ, connecte celle-ci ; ou l'on demande ici une connexion. -#}
+{% block main %}
+    <h1>{{ 'security.login_code.elsewhere.title'|trans }}</h1>
+    <div class="account-page">
+        <div class="account-box">
+            <p>{{ 'security.login_code.elsewhere.text(%minutes%)'|trans({'%minutes%': constant('Irstea\\BdohSecurityBundle\\Security\\EmailLogin::LIFETIME') // 60}) }}</p>
+            <a class="btn btn-default" href="{{ path(accountRoute('login')) }}">{{ 'security.login_code.elsewhere.here'|trans }}</a>
+        </div>
+    </div>
+{% endblock %}

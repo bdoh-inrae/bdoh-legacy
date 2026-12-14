@@ -14,12 +14,11 @@ $user = [
         'create'                       => [
             'title'       => 'Register on BDOH',
             // Under the sign-up form, on its page and on the waiting page of a download (2026-12-03)
-            'note'        => 'The login link arrives by e-mail. Your organisation and your category are used for the managers\' statistics (<a href="%legal%">personal data</a>).',
+            'note'        => 'A sign-in link and code arrive by e-mail. Your organisation and your category are used for the managers\' statistics (<a href="%legal%">personal data</a>).',
             'submit'      => 'Register',
-            'isCompleted' => 'Your BDOH account has been created. An e-mail has just been sent to you: follow its link to confirm your address and sign in.',
             'info'        => [
                 'isTheFirstStep' => 'The account you are creating will be valid for the whole BDOH application. Open data can be downloaded without an account. Restricted-access time series are reserved for the members of their observatory: if you are a member, you will request access, once signed in, with the access request form of the observatory, or from one of its managers.',
-                'yourIdentifier' => 'The <b>e-mail address</b> will be your <u>login</u>: you will sign in with a link sent to this address, without a password.',
+                'yourIdentifier' => 'The <b>e-mail address</b> will be your <u>login</u>: you will sign in with a link and a code sent to this address, without a password.',
                 'personalData'   => "Personal data: INRAE (147 rue de l'Université, 75338 Paris Cedex 07, France) processes the information of your account to make it work: signing in, your favourites, the link to your downloads, and your access requests, which the managers of the observatory concerned receive. Your organisation and your category are also used for the statistics these managers see. You may access this information, have it corrected or erased, and object to its processing, as provided by Regulation (EU) 2016/679 and the French law “Informatique et Libertés”. Write to bdoh.support@listes.inrae.fr, or to the data protection officer of INRAE, cil-dpo@inrae.fr. You may also lodge a complaint with the CNIL (www.cnil.fr).",
             ],
         ],
@@ -27,9 +26,8 @@ $user = [
             'title'                 => 'Modify my BDOH account',
             'submit'                => 'Save the changes',
             'isCompleted'           => 'Your BDOH account has been updated.',
-            'emailChanged(%email%)' => "Your address has changed: confirm it with the sign-in link just sent to “\u{a0}%email%\u{a0}”.",
             'info'                  => [
-                'changeEmail' => 'Changing your e-mail address signs you out: you will sign in again with a link sent to the new address.',
+                'changeEmail' => 'Changing your e-mail address signs you out: you will sign in again with a link and a code sent to the new address.',
             ],
         ],
         'right'                        => [
@@ -70,8 +68,9 @@ You receive this e-mail because new rights have been assigned to you on BDOH.',
             'body'  => [
                 'hello'        => 'Hello',
                 'step1'        => 'You have created an account on BDOH. It is valid for the whole application.',
-                'confirm'      => 'To confirm your address and sign in, follow this link, valid for 15 minutes and once only:',
-                'confirmLater' => 'After that, ask for a new link from the BDOH sign-in page.',
+                'confirm'      => 'To confirm your address and sign in, open this link in the browser where you created the account:',
+                'code'         => 'Or type this code in the BDOH page waiting for it:',
+                'confirmLater(%minutes%)' => 'The link and the code are valid for %minutes% minutes, once only. After that, sign in from the BDOH sign-in page.',
                 'export(%days%)' => 'Your download is also waiting for you at this address, its link kept %days% days:',
                 'portal'       => "Choose your observatory on the BDOH home page: you will find its access request and its managers there",
                 // Without reserved time series in the observatory, the email only says this (Lou, 2026-11-19)
@@ -174,9 +173,9 @@ $various = [
         'login_form'      => [
             'connection'    => 'Sign in',
             'title'         => 'Sign in to BDOH',
-            'info'          => 'Enter the e-mail address of your account: BDOH sends a sign-in link to it, valid for 15 minutes. There is no password any more.',
+            'info'          => 'Enter the e-mail address of your account: BDOH sends a sign-in link and code to it. There is no password.',
             'username'      => 'Professional e-mail address',
-            'connectTo'     => 'Get a sign-in link',
+            'connectTo'     => 'Get a link and a code',
             'noAccount'     => 'No account yet?',
             'createAccount' => 'Register',
             'hiddenObservatoire' => "This observatory's pages are currently reserved for its members: log in to access them.",
@@ -186,14 +185,48 @@ $various = [
             'submit'        => 'Sign in',
         ],
         'login_link'      => [
-            'invalidForm'   => 'The form has expired: please ask for your link again.',
-            'sent(%email%)' => "If a BDOH account exists for “\u{a0}%email%\u{a0}”, a sign-in link has just been sent to it. It is valid for 15 minutes.",
+            'invalidForm'   => 'The form has expired: please ask for a new code.',
             'mail'          => [
-                'title'  => 'BDOH: your sign-in link',
+                'title'  => 'BDOH: your sign-in link and code',
                 'hello'  => 'Hello',
-                'body'   => 'To sign in to BDOH, follow this link, valid for 15 minutes and once only:',
-                'notYou' => 'If you did not ask for this link, ignore this message: without it, nobody can sign in to your account.',
+                'body'   => 'To sign in to BDOH, open this link in the browser where you asked for it:',
+                'code'   => 'Or type this code in the BDOH page waiting for it:',
+                'validity(%minutes%)' => 'The link and the code are valid for %minutes% minutes, once only. Do not give this code to anyone.',
+                'notYou' => 'If you did not ask for anything, ignore this message: without this link or this code, nobody can sign in to your account.',
                 'footer' => 'This e-mail is generated automatically, please do not reply.',
+            ],
+        ],
+        // Signing in with the link or the code of a request (Security/EmailLogin.php, 2026-12-14)
+        'login_code'      => [
+            'title'     => [
+                'login'  => 'Sign in to BDOH',
+                'signup' => 'Confirm your address',
+                'email'  => 'Confirm your new address',
+            ],
+            'sent'      => [
+                'login'  => 'If a BDOH account exists for %email%, a sign-in link and code have just been sent to it.',
+                'signup' => 'Your account is created. To confirm your address, a link and a code have just been sent to %email%.',
+                'email'  => 'To confirm your new address, a link and a code have just been sent to %email%.',
+            ],
+            'howTo'     => 'Open the link of the e-mail in this browser: this page will go on by itself. On another device, type here the code of the same e-mail.',
+            'label'     => 'Code received by e-mail',
+            'submit'    => 'Confirm',
+            'validity(%minutes%)' => 'The link and the code are valid for %minutes% minutes.',
+            'resend'    => 'Send a new code',
+            'again'     => 'Change address',
+            'wrong'     => '{1}This code is not the right one: one try left.|]1,Inf[This code is not the right one: %count% tries left.',
+            'exhausted' => 'Too many tries for this code: ask for a new one.',
+            'expired'   => 'The link and the code have expired: ask for new ones.',
+            'none'      => 'No sign-in is waiting for a code in this browser: ask for a new code.',
+            'elsewhere' => [
+                'title'          => 'This link does not open here',
+                'text(%minutes%)' => 'A sign-in link is only valid in the browser where the sign-in was asked for, for %minutes% minutes and once only. Go back to the page where you asked for it, and type there the code of the same e-mail. Or sign in in this browser.',
+                'here'           => 'Sign in in this browser',
+            ],
+            'done'      => [
+                'title'    => 'Signed in',
+                'text'     => 'The page where you asked to sign in has gone on by itself, if it is still open: you can close this tab.',
+                'continue' => 'Go on here',
             ],
         ],
         'tooManyRequests' => 'Too many requests in a short time: please try again in a few minutes.',

@@ -15,6 +15,12 @@ framework:
             policy: sliding_window
             limit: 3
             interval: '15 minutes'
+        # Les codes tapés, par adresse IP, en plus des 5 essais de chaque demande (Security/EmailLogin.php) : de quoi se
+        # tromper plusieurs fois, pas d'essayer les codes en nombre
+        login_code_ip:
+            policy: sliding_window
+            limit: 30
+            interval: '15 minutes'
         # Chaque envoi du formulaire d'inscription, réussi ou non : de quoi corriger ses erreurs, pas
         # d'essayer des adresses en masse
         signup_ip:

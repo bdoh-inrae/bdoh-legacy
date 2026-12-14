@@ -1,14 +1,17 @@
 {% extends '@IrsteaBdohSecurity/layout.html.twig' %}
-{% from 'macros.html.twig' import submit, cancelForm, pageTitle %}
+{% from 'macros.html.twig' import pageTitle %}
 
 {% block title %}
     {{ pageTitle('security.login_form.connection'|trans) }}
 {% endblock %}
 
+{#- La connexion : l'adresse à saisir, puis le code qu'attend la demande (Security/EmailLogin.php), dans le même cadre
+ # que l'inscription et la page de téléchargement (dev/plans/2026-12-14_export-path.md). « Annuler » ramène à la page où
+ # l'on était. -#}
 {% block main %}
     <div id="security-utilisateur-login">
 
-        <h1>{{ 'security.login_form.title' | trans }}</h1>
+        <h1>{{ (pending ? 'security.login_code.title.' ~ pending.kind : 'security.login_form.title')|trans }}</h1>
 
         {#- Un observatoire masqué à qui n'en est pas membre (Security/HiddenObservatoires.php) #}
         {% if observatoireHidden(currentObservatoire()) %}
@@ -21,29 +24,33 @@
             </div>
         {% endif %}
 
-        <div class="well" style="margin-bottom:14px;">
-            <p>{{ 'security.login_form.info'|trans }}</p>
-            <form action="{{ path(accountRoute('login_send')) }}" method="post">
-                <input type="hidden" name="_csrf_token" value="{{ csrf_token('login_link') }}"/>
-                {%- if target %}
-                <input type="hidden" name="_target_path" value="{{ target }}"/>
+        <div class="account-page">
+            <div class="account-box">
+                {%- if pending %}
+                {{ include('@IrsteaBdohSecurity/Security/_waiting.html.twig', {
+                    pending: pending, target: target ?: path(accountRoute('home')), back: app.request.requestUri}) }}
+                {%- else %}
+                <p>{{ 'security.login_form.info'|trans }}</p>
+                <form action="{{ path(accountRoute('login_send')) }}" method="post" class="login-form">
+                    <input type="hidden" name="_csrf_token" value="{{ csrf_token('login_link') }}"/>
+                    {%- if target %}
+                    <input type="hidden" name="_target_path" value="{{ target }}"/>
+                    {%- endif %}
+                    <label for="email">{{ 'security.login_form.username'|trans }}</label>
+                    <div class="login-code-row">
+                        <input class="form-control" type="text" inputmode="email" id="email" name="email" value="{{ last_username }}" required="required" autocomplete="email"/>
+                        <button type="submit" class="btn btn-primary">{{ 'security.login_form.connectTo'|trans }}</button>
+                    </div>
+                </form>
                 {%- endif %}
-
-                <!-- Username -->
-                <div class="form-group">
-                    <label for="email">{{ 'security.login_form.username' | trans }}</label>
-                    <input style="width:25%;" class="form-control" type="text" inputmode="email" id="email" name="email" value="{{ last_username }}" required="required" autocomplete="email"/>
-                </div>
-
-                <div style="display:flex;">
-                    <div>{{ submit('security.login_form.connectTo'|trans, 'btn btn-success') }}</div>
-                    {#- Annuler ramène à la page où l'on était #}
-                    <div style="margin-left:15px;"><a class="btn btn-danger" href="{{ target ?: path(accountRoute('home')) }}" data-loading-text="{{ 'beingCanceled'|trans }}">{{ 'cancel'|trans }}</a></div>
-                </div>
-            </form>
+            </div>
+            <p class="account-after">
+                {%- if not pending %}
+                {{ 'security.login_form.noAccount'|trans }} <a href="{{ path(accountRoute('new'), target ? {_target_path: target} : {}) }}">{{ 'security.login_form.createAccount'|trans }}</a> ·
+                {%- endif %}
+                <a href="{{ target ?: path(accountRoute('home')) }}">{{ 'cancel'|trans }}</a>
+            </p>
         </div>
-
-        <p>{{ 'security.login_form.noAccount'|trans }} <a href="{{ path(accountRoute('new'), target ? {_target_path: target} : {}) }}">{{ 'security.login_form.createAccount'|trans }}</a></p>
 
     </div>
 {% endblock main %}

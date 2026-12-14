@@ -30,7 +30,8 @@ use Symfony\Component\Mime\Email;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
 use Symfony\Bundle\SecurityBundle\Security;
 use Symfony\Component\HttpFoundation\RedirectResponse;
-use Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface;
+use Irstea\BdohSecurityBundle\Security\EmailLogin;
+use Irstea\BdohSecurityBundle\Security\LoginMailer;
 
 /**
  * This controller allows :
@@ -84,11 +85,9 @@ class UtilisateurController extends Controller
             if ($form->isSubmitted() && $form->isValid()) {
                 $accountCreator->create($user, $this->container->get('irstea_bdoh.manager.observatoire')->getCurrent(), null, $target);
 
-                // Le message dit d'aller chercher le lien de connexion, sur la page où l'on était, ou sur la page de
-                // connexion
-                $this->getSession()->getFlashBag()->add('success', $this->get('translator')->trans('security.utilisateur.create.isCompleted'));
-
-                return $this->redirect($target ?? $this->generateUrl(AccountRoutes::name('login', $this->getCurrentObservatoire())));
+                // La page de connexion attend le code du courriel de bienvenue, et continue d'elle-même vers la page où
+                // l'on était quand le lien a connecté ce navigateur (EmailLogin)
+                return $this->redirectToRoute(AccountRoutes::name('login', $this->getCurrentObservatoire()));
             }
         }
 
@@ -105,7 +104,7 @@ class UtilisateurController extends Controller
      */
     #[Route('/edit', name: 'bdoh_security_utilisateur_edit', methods: ['GET', 'POST'])]
     #[IsGranted(new Expression("is_granted('ROLE_USER')"))]
-    public function editAction(Request $request, Security $security, LoginLinkHandlerInterface $loginLinkHandler)
+    public function editAction(Request $request, Security $security, EmailLogin $emailLogin, LoginMailer $loginMailer)
     {
         $user = $this->get('security.token_storage')->getToken()->getUser();
         $email = $user->getEmail();
@@ -129,24 +128,12 @@ class UtilisateurController extends Controller
                         $user
                     );
 
-                // Une nouvelle adresse se confirme comme à l'inscription : on est déconnecté, et un lien
-                // de connexion part vers elle
+                // Une nouvelle adresse se confirme comme à l'inscription : on est déconnecté, et un lien et un code
+                // partent vers elle, que la page de connexion attend (EmailLogin)
                 if ($user->getEmail() !== $email) {
-                    $this->mailer->send(
-                        (new Email())
-                            ->subject($this->get('translator')->trans('security.login_link.mail.title'))
-                            ->from('bdoh@inrae.fr')
-                            ->to($user->getEmail())
-                            ->text($this->renderView('@IrsteaBdohSecurity/Security/loginLinkMail.txt.twig', [
-                                'user' => $user,
-                                'link' => $loginLinkHandler->createLoginLink($user)->getUrl(),
-                            ]))
-                    );
                     $response = $security->logout(false);
-                    $this->getSession()->getFlashBag()->add('success', $this->get('translator')->trans(
-                        'security.utilisateur.edit.emailChanged(%email%)',
-                        ['%email%' => htmlspecialchars($user->getEmail())]
-                    ));
+                    [$token, $code] = $emailLogin->start($user, $user->getEmail(), 'email', null);
+                    $loginMailer->send($user, $token, $code);
                     $login = $this->generateUrl('bdoh_security_login');
                     if ($response instanceof RedirectResponse) {
                         // La réponse de la déconnexion, qui efface le cookie de session de 30 jours

@@ -22,10 +22,12 @@ security:
         # un pare-feu à elles, pour que le lien de connexion y revienne, du même contexte que le suivant, pour qu'on
         # soit connecté partout (2026-11-12, Lou). Mêmes réglages que lui.
         portal:
-            pattern:  ^/(login|login_check|logout|user/new)$
+            pattern:  ^/(login|login_check|login/(?:code|link|wait)|logout|user/new)$
             lazy:     true
             provider: main
             context:  bdoh
+            custom_authenticators:
+                - Irstea\BdohSecurityBundle\Security\EmailLoginAuthenticator
             login_link:
                 check_route: bdoh_portal_login_check
                 check_post_only: true
@@ -53,9 +55,14 @@ security:
             context:  bdoh
             # Une page protégée renvoie à la page de connexion, comme le faisait form_login
             entry_point: Irstea\BdohSecurityBundle\Security\LoginEntryPoint
-            # Le lien est signé, valable 15 minutes et d'un seul usage ; il ouvre une page dont le bouton
-            # connecte (check_post_only), pour qu'une messagerie qui ouvre les liens afin de les analyser
-            # ne le consomme pas. Un lien refusé ramène à la page de connexion, avec son message.
+            # La connexion par le lien ou le code d'une demande faite dans ce navigateur, que la page de connexion
+            # envoie par courriel (Security/EmailLogin.php, 2026-12-14)
+            custom_authenticators:
+                - Irstea\BdohSecurityBundle\Security\EmailLoginAuthenticator
+            # Le lien de la console (security:users:login-link), pour le support et les outils de comparaison :
+            # signé, valable 15 minutes et d'un seul usage, dans tout navigateur ; il ouvre une page dont le bouton
+            # connecte (check_post_only), pour qu'une messagerie qui ouvre les liens afin de les analyser ne le
+            # consomme pas. Un lien refusé ramène à la page de connexion, avec son message.
             login_link:
                 check_route: bdoh_security_login_check
                 check_post_only: true

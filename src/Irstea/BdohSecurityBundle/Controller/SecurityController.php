@@ -6,30 +6,29 @@ namespace Irstea\BdohSecurityBundle\Controller;
 
 use Symfony\Component\Routing\Attribute\Route;
 use Irstea\BdohBundle\Controller\Controller;
-use Irstea\BdohBundle\Mailer\DeferredMailer;
 use Irstea\BdohSecurityBundle\Entity\Utilisateur;
 use Irstea\BdohSecurityBundle\Security\AccountRoutes;
+use Irstea\BdohSecurityBundle\Security\EmailLogin;
+use Irstea\BdohSecurityBundle\Security\LoginMailer;
 use Irstea\BdohSecurityBundle\Security\ReturnPath;
+use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
-use Symfony\Component\Mime\Email;
 use Symfony\Component\RateLimiter\RateLimiterFactoryInterface;
-use Symfony\Component\Security\Http\LoginLink\LoginLinkHandlerInterface;
 use Symfony\Component\Security\Http\SecurityRequestAttributes as CoreSecurity;
 
 /**
- * La connexion, par un lien envoyé par courriel, sans mot de passe (dev/decisions.md) : la page de
- * connexion demande l'adresse et y envoie un lien ; le lien ouvre une page dont le bouton connecte.
- * Le pare-feu (login_link de config/packages/security.yaml) vérifie le lien quand on l'envoie.
+ * La connexion, sans mot de passe (dev/decisions.md) : la page de connexion demande l'adresse, et BDOH y envoie un
+ * lien et un code (Security/EmailLogin.php, 2026-12-14). La page attend alors le code, et continue d'elle-même quand
+ * le lien, ouvert dans ce navigateur, a connecté la session. Le lien et le code passent par le pare-feu
+ * (Security/EmailLoginAuthenticator.php) ; le lien de la console, par le login_link de Symfony (checkLoginLinkAction).
  */
 class SecurityController extends Controller
 {
     /**
-     * @param Request $request
-     *
-     * @return \Symfony\Component\HttpFoundation\Response
+     * La page de connexion : l'adresse à saisir, ou, une demande en cours dans ce navigateur, le code qu'elle attend.
      */
     #[Route('/login', name: 'bdoh_security_login', methods: ['GET'])]
-    public function loginAction(Request $request)
+    public function loginAction(Request $request, EmailLogin $emailLogin)
     {
         // si l'utilisateur est déjà identifié on le redirige sur l'accueil de l'observatoire, ou du portail
         if ($this->isGranted('ROLE_USER')) {
@@ -37,8 +36,9 @@ class SecurityController extends Controller
         }
 
         $session = $request->getSession();
+        $emailLogin->settle();
 
-        // Un lien refusé (expiré, déjà servi) : le message du pare-feu
+        // Un lien de la console refusé (expiré, déjà servi) : le message du pare-feu
         if ($request->attributes->has(CoreSecurity::AUTHENTICATION_ERROR)) {
             $error = $request->attributes->get(CoreSecurity::AUTHENTICATION_ERROR);
         } else {
@@ -46,36 +46,42 @@ class SecurityController extends Controller
             $session->remove(CoreSecurity::AUTHENTICATION_ERROR);
         }
 
+        $pending = $emailLogin->pending();
+
         return $this->render(
             '@IrsteaBdohSecurity/Security/login.html.twig',
             [
                 'last_username' => $session->get(CoreSecurity::LAST_USERNAME),
                 'error'         => $error,
-                // La page où revenir : celle du lien « Se connecter », ou la page refusée que garde le pare-feu
-                'target'        => ReturnPath::clean($request->query->get(ReturnPath::PARAMETER))
+                'pending'       => $pending,
+                // La page où revenir : celle de la demande en cours, celle du lien « Se connecter », ou la page refusée
+                // que garde le pare-feu
+                'target'        => $pending['target'] ?? ReturnPath::clean($request->query->get(ReturnPath::PARAMETER))
                     ?? ReturnPath::fromUrl($session->get('_security.secured_area.target_path'), $request->getHost()),
             ]
         );
     }
 
     /**
-     * Envoie un lien de connexion à l'adresse saisie, si un compte y correspond. La réponse est la
-     * même dans tous les cas, pour ne pas dire quelles adresses ont un compte, et le courriel part
-     * après elle (DeferredMailer). Les envois sont limités par adresse IP, et par adresse e-mail
-     * depuis une même adresse IP : une limite par adresse e-mail seule laisserait n'importe qui
-     * empêcher un compte de se connecter.
+     * Envoie un lien et un code à l'adresse saisie, si un compte y correspond, puis montre la page qui attend le code.
+     * La page est la même dans tous les cas, pour ne pas dire quelles adresses ont un compte, et le courriel part après
+     * la réponse (DeferredMailer). Les envois sont limités par adresse IP, et par adresse e-mail depuis une même adresse
+     * IP : une limite par adresse e-mail seule laisserait n'importe qui empêcher un compte de se connecter. « Renvoyer
+     * un code » passe aussi par ici, depuis la page qui attend (_back).
      */
     #[Route('/login', name: 'bdoh_security_login_send', methods: ['POST'])]
     public function sendLoginLinkAction(
         Request $request,
-        LoginLinkHandlerInterface $loginLinkHandler,
-        DeferredMailer $mailer,
+        EmailLogin $emailLogin,
+        LoginMailer $loginMailer,
         RateLimiterFactoryInterface $loginLinkIpLimiter,
         RateLimiterFactoryInterface $loginLinkEmailLimiter
     ) {
         $email = trim((string) $request->request->get('email'));
         $target = ReturnPath::clean($request->request->get(ReturnPath::PARAMETER));
-        $back = $target !== null ? [ReturnPath::PARAMETER => $target] : [];
+        $back = ReturnPath::clean($request->request->get('_back'), true);
+        $page = fn () => $back !== null ? $this->redirect($back)
+            : $this->redirectToRoute($this->accountRoute('login'), $target !== null ? [ReturnPath::PARAMETER => $target] : []);
         $translator = $this->get('translator');
         $flashes = $this->getSession()->getFlashBag();
         $request->getSession()->set(CoreSecurity::LAST_USERNAME, $email);
@@ -83,7 +89,7 @@ class SecurityController extends Controller
         if (!$this->isCsrfTokenValid('login_link', (string) $request->request->get('_csrf_token'))) {
             $flashes->add('error', $translator->trans('security.login_link.invalidForm'));
 
-            return $this->redirectToRoute($this->accountRoute('login'), $back);
+            return $page();
         }
 
         $ip = (string) $request->getClientIp();
@@ -91,31 +97,54 @@ class SecurityController extends Controller
             || !$loginLinkEmailLimiter->create(mb_strtolower($email) . '|' . $ip)->consume()->isAccepted()) {
             $flashes->add('error', $translator->trans('security.tooManyRequests'));
 
-            return $this->redirectToRoute($this->accountRoute('login'), $back);
+            return $page();
         }
 
         $user = $this->findUser($email);
+        // Une demande renvoyée garde sa sorte (le compte créé, l'adresse changée), qui donne le titre de la page
+        $kind = $emailLogin->pending()['kind'] ?? 'login';
+        [$token, $code] = $emailLogin->start($user, $email, $back !== null ? $kind : 'login', $target);
         if (null !== $user) {
-            // Sans la requête, qui ferait perdre au routeur l'observatoire courant. Le lien mène à la page de
-            // connexion du pare-feu de la requête : celle de l'observatoire, ou celle du portail. Il porte la page
-            // où revenir (ReturnPath), qu'il soit ouvert dans ce navigateur ou dans un autre
-            $link = ReturnPath::appendTo($loginLinkHandler->createLoginLink($user)->getUrl(), $target);
-            $mailer->send(
-                (new Email())
-                    ->subject($translator->trans('security.login_link.mail.title'))
-                    ->from('bdoh@inrae.fr')
-                    ->to($user->getEmail())
-                    ->text($this->renderView('@IrsteaBdohSecurity/Security/loginLinkMail.txt.twig', [
-                        'user' => $user,
-                        'link' => $link,
-                    ]))
-            );
+            $loginMailer->send($user, $token, $code);
         }
 
-        // L'adresse est échappée : les messages s'affichent en HTML (toastr)
-        $flashes->add('success', $translator->trans('security.login_link.sent(%email%)', ['%email%' => htmlspecialchars($email)]));
+        return $page();
+    }
 
-        return $this->redirectToRoute($this->accountRoute('login'), $back);
+    /**
+     * Le code tapé dans la page qui l'attend : le pare-feu le vérifie (EmailLoginAuthenticator), et l'on n'arrive ici
+     * que hors de lui.
+     */
+    #[Route('/login/code', name: 'bdoh_security_login_code', methods: ['POST'])]
+    public function codeAction()
+    {
+        return $this->redirectToRoute($this->accountRoute('login'));
+    }
+
+    /**
+     * Le lien du courriel : le pare-feu le vérifie (EmailLoginAuthenticator), et l'on n'arrive ici que hors de lui.
+     */
+    #[Route('/login/link', name: 'bdoh_security_login_link', methods: ['GET'])]
+    public function linkAction()
+    {
+        return $this->redirectToRoute($this->accountRoute('login'));
+    }
+
+    /**
+     * Ce que demande la page qui attend un code (js/login-wait.js) : si la session est connectée, par le lien ouvert
+     * dans un autre onglet, et si la demande court encore. Rien d'autre : ni l'adresse, ni la page où aller, que la page
+     * connaît.
+     */
+    #[Route('/login/wait', name: 'bdoh_security_login_wait', methods: ['GET'])]
+    public function waitAction(EmailLogin $emailLogin)
+    {
+        $response = new JsonResponse([
+            'connected' => $this->isGranted('IS_AUTHENTICATED'),
+            'pending'   => $emailLogin->pending() !== null,
+        ]);
+        $response->headers->set('Cache-Control', 'no-store');
+
+        return $response;
     }
 
     /**
@@ -146,9 +175,9 @@ class SecurityController extends Controller
     }
 
     /**
-     * La page qu'ouvre le lien : son bouton envoie le lien au pare-feu, qui connecte. Une messagerie
-     * qui ouvre le lien pour l'analyser ne fait qu'afficher cette page, sans le consommer. La route
-     * accepte POST pour que le routeur, qui passe avant le pare-feu, laisse passer l'envoi du bouton.
+     * La page qu'ouvre le lien de la console (security:users:login-link) : son bouton envoie le lien au pare-feu, qui
+     * connecte. Une messagerie qui ouvre le lien pour l'analyser ne fait qu'afficher cette page, sans le consommer. La
+     * route accepte POST pour que le routeur, qui passe avant le pare-feu, laisse passer l'envoi du bouton.
      */
     #[Route('/login_check', name: 'bdoh_security_login_check', methods: ['GET', 'POST'])]
     public function checkLoginLinkAction(Request $request)

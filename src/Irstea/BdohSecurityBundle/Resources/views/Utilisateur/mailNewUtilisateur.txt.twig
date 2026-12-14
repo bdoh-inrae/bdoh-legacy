@@ -1,7 +1,9 @@
 {{'security.utilisateur.newMailUtilisateur.body.hello'|trans}} {{ user.prenom|default('')|e }} {{ user.nom|default('')|e }},<br/><br/>
 {{ 'security.utilisateur.newMailUtilisateur.body.step1'|trans|raw }}<br/><br/>
+{#- Le lien et le code de la première connexion, qui confirme l'adresse (Security/EmailLogin.php) #}
 {{ 'security.utilisateur.newMailUtilisateur.body.confirm'|trans }} <a href="{{ loginLink|e }}">{{ loginLink|e }}</a><br/>
-{{ 'security.utilisateur.newMailUtilisateur.body.confirmLater'|trans }}<br/><br/>
+{{ 'security.utilisateur.newMailUtilisateur.body.code'|trans }} <b>{{ code|e }}</b><br/>
+{{ 'security.utilisateur.newMailUtilisateur.body.confirmLater(%minutes%)'|trans({'%minutes%': minutes}) }}<br/><br/>
 {#- Un compte créé depuis la page d'attente d'un export : le courriel la redonne (dev/plans/2026-12-03_account-invitation.md) #}
 {% if exportLink is defined and exportLink %}
 {{ 'security.utilisateur.newMailUtilisateur.body.export(%days%)'|trans({'%days%': constant('Irstea\\BdohDataBundle\\Exporter\\Measure\\ExportFiles::KEEP_DAYS')}) }} <a href="{{ exportLink|e }}">{{ exportLink|e }}</a><br/><br/>

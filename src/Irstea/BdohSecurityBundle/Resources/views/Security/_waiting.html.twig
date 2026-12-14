@@ -1,0 +1,31 @@
+{#- L'attente d'une demande de connexion (Security/EmailLogin.php) : le lien, à ouvrir dans ce navigateur, ou le code,
+ # à taper ici. La page continue d'elle-même vers target quand le lien a connecté la session (js/login-wait.js). Pour la
+ # page de connexion, la création du compte d'un export et la page de téléchargement. Reçoit pending (EmailLogin::
+ # pending), target, la page où continuer, et back, cette page, où revient un code refusé. -#}
+<div class="login-wait" data-login-wait="{{ path(accountRoute('login_wait')) }}" data-target="{{ target }}">
+    <p>{{ ('security.login_code.sent.' ~ pending.kind)|trans({'%email%': pending.email}) }}</p>
+    <p>{{ 'security.login_code.howTo'|trans }}</p>
+    <form action="{{ path(accountRoute('login_code')) }}" method="post" class="login-code-form">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('login_code') }}"/>
+        <input type="hidden" name="_back" value="{{ back }}"/>
+        <label for="login-code">{{ 'security.login_code.label'|trans }}</label>
+        <div class="login-code-row">
+            <input id="login-code" name="code" class="form-control" type="text" inputmode="numeric" autocomplete="one-time-code"
+                   pattern="[0-9 ]{6,7}" maxlength="7" required="required" autofocus="autofocus"/>
+            <button type="submit" class="btn btn-primary">{{ 'security.login_code.submit'|trans }}</button>
+        </div>
+    </form>
+    {#- « Renvoyer un code » refait la demande depuis cette page, qu'elle garde (_back) #}
+    <form action="{{ path(accountRoute('login_send')) }}" method="post" class="login-wait-note">
+        <input type="hidden" name="_csrf_token" value="{{ csrf_token('login_link') }}"/>
+        <input type="hidden" name="email" value="{{ pending.email }}"/>
+        <input type="hidden" name="_back" value="{{ back }}"/>
+        {%- if pending.target %}
+        <input type="hidden" name="_target_path" value="{{ pending.target }}"/>
+        {%- endif %}
+        {{ 'security.login_code.validity(%minutes%)'|trans({'%minutes%': constant('Irstea\\BdohSecurityBundle\\Security\\EmailLogin::LIFETIME') // 60}) }}
+        <button type="submit" class="btn-text">{{ 'security.login_code.resend'|trans }}</button>
+        · <a href="{{ back ~ (back matches '/\\?/' ? '&' : '?') }}again=1">{{ 'security.login_code.again'|trans }}</a>
+    </form>
+</div>
+<script src="{{ asset('bundles/irsteabdohconsult/js/login-wait.js') }}" defer></script>

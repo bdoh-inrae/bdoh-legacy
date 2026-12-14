@@ -24,6 +24,20 @@ bdoh_portal_login_check:
     path: /login_check
     controller: Irstea\BdohSecurityBundle\Controller\SecurityController::checkLoginLinkAction
     methods: [GET, POST]
+# La connexion par le lien ou le code d'une demande (Security/EmailLoginAuthenticator.php), et la page de départ qui
+# demande si la session est connectée (2026-12-14)
+bdoh_portal_login_code:
+    path: /login/code
+    controller: Irstea\BdohSecurityBundle\Controller\SecurityController::codeAction
+    methods: [POST]
+bdoh_portal_login_link:
+    path: /login/link
+    controller: Irstea\BdohSecurityBundle\Controller\SecurityController::linkAction
+    methods: [GET]
+bdoh_portal_login_wait:
+    path: /login/wait
+    controller: Irstea\BdohSecurityBundle\Controller\SecurityController::waitAction
+    methods: [GET]
 bdoh_portal_user_new:
     path: /user/new
     controller: Irstea\BdohSecurityBundle\Controller\UtilisateurController::newAction

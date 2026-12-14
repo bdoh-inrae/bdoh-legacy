@@ -18,9 +18,13 @@ final class ReturnPath
 {
     public const PARAMETER = '_target_path';
 
-    private const ACCOUNT_PAGES = '#^(/[A-Z0-9_-]+)?/(login|login_check|logout|user/new)$#';
+    private const ACCOUNT_PAGES = '#^(/[A-Z0-9_-]+)?/(login|login_check|login/(code|link|wait)|logout|user/new)$#';
 
-    public static function clean(mixed $path): ?string
+    /**
+     * @param bool $accountPages accepter aussi les pages du compte : la page d'où vient un code refusé, qu'on y renvoie
+     *                           (EmailLoginAuthenticator), et non une page où revenir une fois connecté
+     */
+    public static function clean(mixed $path, bool $accountPages = false): ?string
     {
         if (!is_string($path) || $path === '' || strlen($path) > 2000
             || $path[0] !== '/' || str_starts_with($path, '//')
@@ -28,7 +32,7 @@ final class ReturnPath
             return null;
         }
         $page = strtok($path, '?#');
-        if ($page === false || preg_match(self::ACCOUNT_PAGES, $page)) {
+        if ($page === false || (!$accountPages && preg_match(self::ACCOUNT_PAGES, $page))) {
             return null;
         }
 

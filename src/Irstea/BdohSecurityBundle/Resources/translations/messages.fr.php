@@ -14,12 +14,11 @@ $user = [
         'create'                       => [
             'title'       => 'Créer un compte sur BDOH',
             // Sous le formulaire d'inscription, sur sa page et sur la page d'attente d'un export (2026-12-03)
-            'note'        => 'Le lien de connexion arrive par e-mail. Votre organisme et votre catégorie servent aux statistiques des gestionnaires (<a href="%legal%">données personnelles</a>).',
+            'note'        => 'Un lien et un code de connexion arrivent par e-mail. Votre organisme et votre catégorie servent aux statistiques des gestionnaires (<a href="%legal%">données personnelles</a>).',
             'submit'      => 'Créer le compte',
-            'isCompleted' => "Votre compte BDOH a bien été créé. Un e-mail vient de vous être envoyé : suivez le lien qu'il contient pour confirmer votre adresse et vous connecter.",
             'info'        => [
                 'isTheFirstStep' => "Le compte que vous allez créer sera valable sur toute l'application BDOH. Les données ouvertes se téléchargent sans compte. Les chroniques en accès restreint sont réservées aux membres de leur observatoire : si vous en êtes membre, vous en demanderez l'accès, une fois connecté, par le formulaire de demande d'accès de l'observatoire, ou auprès d'un de ses gestionnaires.",
-                'yourIdentifier' => "L'<b>adresse e-mail</b> sera votre <u>identifiant de connexion</u> : vous vous connecterez par un lien envoyé à cette adresse, sans mot de passe.",
+                'yourIdentifier' => "L'<b>adresse e-mail</b> sera votre <u>identifiant de connexion</u> : vous vous connecterez par un lien et un code envoyés à cette adresse, sans mot de passe.",
                 'personalData'   => "Données personnelles : INRAE (147 rue de l'Université, 75338 Paris Cedex 07) traite les informations de votre compte pour le faire fonctionner : la connexion, vos favoris, le lien de vos exports, et vos demandes d'accès, que reçoivent les gestionnaires de l'observatoire concerné. Votre organisme et votre catégorie servent aussi aux statistiques que voient ces gestionnaires. Vous pouvez accéder à ces informations, les faire rectifier ou effacer, et vous opposer à leur traitement, comme le prévoient le règlement (UE) 2016/679 et la loi Informatique et Libertés. Écrivez à bdoh.support@listes.inrae.fr, ou à la déléguée à la protection des données d'INRAE, cil-dpo@inrae.fr. Vous pouvez aussi saisir la CNIL (www.cnil.fr).",
             ],
         ],
@@ -27,9 +26,8 @@ $user = [
             'title'                 => 'Modifier mon compte BDOH',
             'submit'                => 'Enregistrer les modifications',
             'isCompleted'           => 'Votre compte BDOH a été mis à jour.',
-            'emailChanged(%email%)' => "Votre adresse a changé : confirmez-la par le lien de connexion qui vient d'être envoyé à «\u{a0}%email%\u{a0}».",
             'info'                  => [
-                'changeEmail' => "Changer d'adresse e-mail vous déconnecte : vous vous reconnecterez par un lien envoyé à la nouvelle adresse.",
+                'changeEmail' => "Changer d'adresse e-mail vous déconnecte : vous vous reconnecterez par un lien et un code envoyés à la nouvelle adresse.",
             ],
         ],
         'right'                        => [
@@ -70,8 +68,9 @@ Vous recevez cet e-mail car de nouveaux droits vous ont été attribués sur BDO
             'body'  => [
                 'hello'        => 'Bonjour',
                 'step1'        => "Vous avez créé un compte sur BDOH. Il est valable pour toute l'application.",
-                'confirm'      => 'Pour confirmer votre adresse et vous connecter, suivez ce lien, valable 15 minutes et une seule fois :',
-                'confirmLater' => 'Passé ce délai, demandez un nouveau lien depuis la page de connexion de BDOH.',
+                'confirm'      => 'Pour confirmer votre adresse et vous connecter, ouvrez ce lien dans le navigateur où vous avez créé le compte :',
+                'code'         => "Ou tapez ce code dans la page de BDOH qui l'attend :",
+                'confirmLater(%minutes%)' => 'Le lien et le code valent %minutes% minutes, une seule fois. Passé ce délai, connectez-vous depuis la page de connexion de BDOH.',
                 'export(%days%)' => "Votre export vous attend aussi à cette adresse, avec son lien gardé %days% jours :",
                 'portal'       => "Choisissez votre observatoire sur l'accueil de BDOH : vous y trouverez sa demande d'accès et ses gestionnaires",
                 // Sans chronique réservée dans l'observatoire, le courriel ne dit que ceci (Lou, 2026-11-19)
@@ -174,9 +173,9 @@ $various = [
         'login_form'      => [
             'connection'    => 'Connexion',
             'title'         => 'Connexion à BDOH',
-            'info'          => "Saisissez l'adresse e-mail de votre compte : BDOH vous y envoie un lien de connexion, valable 15 minutes. Il n'y a plus de mot de passe.",
+            'info'          => "Saisissez l'adresse e-mail de votre compte : BDOH vous y envoie un lien et un code de connexion. Il n'y a pas de mot de passe.",
             'username'      => 'Adresse e-mail professionnelle',
-            'connectTo'     => 'Recevoir un lien de connexion',
+            'connectTo'     => 'Recevoir un lien et un code',
             'noAccount'     => 'Pas encore de compte ?',
             'createAccount' => 'Créer un compte',
             'hiddenObservatoire' => "Les pages de cet observatoire sont réservées pour l'instant à ses membres : connectez-vous pour y accéder.",
@@ -186,14 +185,48 @@ $various = [
             'submit'        => 'Se connecter',
         ],
         'login_link'      => [
-            'invalidForm'   => 'Le formulaire a expiré : demandez de nouveau votre lien.',
-            'sent(%email%)' => "Si un compte BDOH existe pour l'adresse «\u{a0}%email%\u{a0}», un lien de connexion vient d'y être envoyé. Il est valable 15 minutes.",
+            'invalidForm'   => 'Le formulaire a expiré : demandez un nouveau code.',
             'mail'          => [
-                'title'  => 'BDOH : votre lien de connexion',
+                'title'  => 'BDOH : votre lien et votre code de connexion',
                 'hello'  => 'Bonjour',
-                'body'   => 'Pour vous connecter à BDOH, suivez ce lien, valable 15 minutes et une seule fois :',
-                'notYou' => "Si vous n'avez pas demandé ce lien, ignorez ce message : sans lui, personne ne peut se connecter à votre compte.",
+                'body'   => "Pour vous connecter à BDOH, ouvrez ce lien dans le navigateur où vous l'avez demandé :",
+                'code'   => "Ou tapez ce code dans la page de BDOH qui l'attend :",
+                'validity(%minutes%)' => 'Le lien et le code valent %minutes% minutes, une seule fois. Ne communiquez ce code à personne.',
+                'notYou' => "Si vous n'avez rien demandé, ignorez ce message : sans ce lien ni ce code, personne ne peut se connecter à votre compte.",
                 'footer' => 'Cet e-mail est généré automatiquement, merci de ne pas y répondre.',
+            ],
+        ],
+        // La connexion par le lien ou le code d'une demande (Security/EmailLogin.php, 2026-12-14)
+        'login_code'      => [
+            'title'     => [
+                'login'  => 'Connexion à BDOH',
+                'signup' => 'Confirmez votre adresse',
+                'email'  => 'Confirmez votre nouvelle adresse',
+            ],
+            'sent'      => [
+                'login'  => "Si un compte BDOH existe pour l'adresse %email%, un lien et un code de connexion viennent d'y être envoyés.",
+                'signup' => "Votre compte est créé. Pour confirmer votre adresse, un lien et un code viennent d'être envoyés à %email%.",
+                'email'  => "Pour confirmer votre nouvelle adresse, un lien et un code viennent d'être envoyés à %email%.",
+            ],
+            'howTo'     => "Ouvrez le lien du courriel dans ce navigateur : cette page continuera d'elle-même. Sur un autre appareil, tapez ici le code du même courriel.",
+            'label'     => 'Code reçu par e-mail',
+            'submit'    => 'Valider',
+            'validity(%minutes%)' => 'Le lien et le code valent %minutes% minutes.',
+            'resend'    => 'Renvoyer un code',
+            'again'     => "Changer d'adresse",
+            'wrong'     => "{1}Ce code n'est pas le bon : il reste un essai.|]1,Inf[Ce code n'est pas le bon : il reste %count% essais.",
+            'exhausted' => "Trop d'essais pour ce code : demandez-en un nouveau.",
+            'expired'   => 'Le lien et le code ont expiré : demandez-en de nouveaux.',
+            'none'      => "Aucune connexion n'attend de code dans ce navigateur : demandez un nouveau code.",
+            'elsewhere' => [
+                'title'          => "Ce lien ne s'ouvre pas ici",
+                'text(%minutes%)' => "Un lien de connexion ne vaut que dans le navigateur où la connexion a été demandée, pendant %minutes% minutes et une seule fois. Revenez à la page où vous l'avez demandée, et tapez-y le code du même courriel. Ou connectez-vous dans ce navigateur.",
+                'here'           => 'Se connecter dans ce navigateur',
+            ],
+            'done'      => [
+                'title'    => 'Connexion réussie',
+                'text'     => "La page où vous avez demandé la connexion a continué d'elle-même, si elle est encore ouverte : vous pouvez fermer cet onglet.",
+                'continue' => 'Continuer ici',
             ],
         ],
         'tooManyRequests' => 'Trop de demandes en peu de temps : réessayez dans quelques minutes.',
