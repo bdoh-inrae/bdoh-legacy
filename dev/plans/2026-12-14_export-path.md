@@ -65,6 +65,8 @@ Les captures, et les scripts qui les font : `../bdoh_reference/browser/reopening
 
 Le poste : le site de développement lit `bdoh_small` (`use-base.sh`, 14 décembre au soir), sans Mailpit. Les essais à la main se sont faits sur `bdoh_try`, avec `MAILER_DSN=smtp://mailpit:1025` dans `.env.local` et `make worker-start` ; `path.py` (captures, plus haut) les rejoue.
 
+Deux pièges des essais à la main : les limites d'envoi (3 liens par quart d'heure pour une adresse) se vident par `docker exec bdoh-app php bin/console cache:pool:clear cache.rate_limiter --env=prod` ; un script qui attend `networkidle` sur une page qui attend un code ne finit jamais, la page interrogeant le serveur toutes les 2,5 secondes (attendre `load`).
+
 1. Jouer `compare.py accounts` puis `state` sur `bdoh_small` (méthode et commandes : `dev/plans/2026-11-16_reopening.md`, "Pour reprendre"). Les écarts attendus et pas encore admis : la page de connexion (`expected.LOGIN_PAGE`, son texte, son bouton, "Annuler" devenu un lien, le formulaire du code), la page qui suit une inscription (la connexion qui attend le code, au lieu du message "Votre compte BDOH a bien été créé"), les courriels (le code, `<code>` dans `compare.py`). Écrire leurs règles sous `CODE` ou `LINK`, chacune renvoyant à `dev/differences.md`.
 2. Puis `pages` (les clés de traduction, `CODE_KEYS`, et la page de connexion), les autres modes, `make assets` et `make browser-check` (deux étapes neuves : "« Créer un compte et exporter », le lien dans un autre onglet" et "« Exporter », puis le compte et son code").
 3. Puis la version, avec les autres points de "Avant la réouverture" (`ROADMAP.md`), et la séance avec Lou sur le site pour les choix ci-dessus.
