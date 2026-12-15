@@ -83,7 +83,7 @@ final class Metadata
 
     /**
      * Une ligne par station, la position en WGS 84 tirée du point, dans latitude_wgs84 et longitude_wgs84, que le nom dit
-     * en WGS 84 (Flora Branger, 2026-12-10) : les colonnes latitude et longitude de la table station portent du Lambert 93.
+     * en WGS 84 (relevé pendant les essais, 2026-12-10) : les colonnes latitude et longitude de la table station portent du Lambert 93.
      *
      * @param Chronique[] $chroniques
      */

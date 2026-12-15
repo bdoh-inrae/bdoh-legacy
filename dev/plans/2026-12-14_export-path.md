@@ -4,7 +4,7 @@
 
 ## Ce qu'attend Lou (12 et 13 décembre, corrigé le 14)
 
-- "Créer un compte et exporter" mène à deux étapes distinctes : la page de création du compte, puis la page de téléchargement (demandé par la responsable de Lou).
+- "Créer un compte et exporter" mène à deux étapes distinctes : la page de création du compte, puis la page de téléchargement (demandé pendant les essais).
 - Le compte se valide par le lien du courriel, et l'onglet de départ passe seul à l'étape 2, connecté. Pour un lien ouvert sur un autre appareil, un code dans le même courriel, à taper dans l'onglet de départ : le lien ne doit jamais connecter à distance l'onglet de départ, ce que pourrait déclencher quiconque tape l'adresse d'un autre. La pratique à suivre est celle des fournisseurs reconnus, Okta par exemple : le lien ne vaut que dans le navigateur de départ, et ailleurs on tape le code ([guide d'Okta](https://developer.okta.com/docs/guides/email-magic-links-overview/main/)). Code à usage unique, seul le dernier envoyé valable, 10 minutes au plus, essais limités. La sécurité passe avant la simplicité. Aucun lien pour télécharger sans compte à l'étape 1 : il brouille les deux étapes, et qui ne veut pas de compte a le bouton "Exporter" (Lou, 14 décembre : la phrase qui voulait ce lien avait été ajoutée la nuit du 13, sans venir d'elle).
 - "Exporter" mène à la page de téléchargement, comme dans la 0.11.0, avec la création du compte à côté, et l'export rattaché au compte créé.
 - Se connecter depuis la fenêtre d'export, par le même mécanisme : aujourd'hui, l'onglet de départ reste sur "lien envoyé".
@@ -60,7 +60,7 @@ Et, en chemin :
 - L'en-tête de toutes les fenêtres du site : un seul trait sous le titre (celui de Bootstrap s'ajoutait au filet des titres, `#main h1`), la croix dans l'angle, "Aide" en toutes lettres à sa gauche, de la même couleur, au lieu d'une icône "?", le titre sur leur ligne, 26 pixels sous le trait comme sous le titre d'une page. Essayés et écartés : la croix dans une case sur la ligne du titre, puis le titre sous une barre blanche qui porte la croix et "Aide".
 - Les boutons de la barre d'outils d'une page ("Exporter la chronique") : le texte centré sur son icône, qu'il dépassait de 2 pixels.
 
-Les captures : `../bdoh_reference/browser/reopening/2026-12-14_export-window/` (la fenêtre de la 0.12.0, écartée, et la nouvelle, pour la responsable de Lou) et `2026-12-14_two-steps/parcours/` (les trois chemins, joués sur `bdoh_try` avec les courriels de Mailpit par `2026-12-14_export-path/path.py`).
+Les captures : `../bdoh_reference/browser/reopening/2026-12-14_export-window/` (la fenêtre de la 0.12.0, écartée, et la nouvelle) et `2026-12-14_two-steps/parcours/` (les trois chemins, joués sur `bdoh_try` avec les courriels de Mailpit par `2026-12-14_export-path/path.py`).
 
 ## Ce qui reste ouvert
 

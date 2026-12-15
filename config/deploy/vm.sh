@@ -471,7 +471,7 @@ cmd_unmerge_othu() {
 }
 
 # Les observatoires masqués à tous sauf à leurs membres (HIDDEN_OBSERVATORIES, Security/HiddenObservatoires.php) :
-# OTHU jusqu'au vote de son comité de gestion, le 20 janvier 2027 (Lou, 2026-12-12). OBS= les démasque tous. Le site
+# OTHU, le temps de sa décision (Lou, 2026-12-12). OBS= les démasque tous. Le site
 # lit .env à chaque requête : rien à relancer.
 cmd_hidden() {
     instance

@@ -7,7 +7,7 @@
 - **Fait, sans passe encore** (16 novembre, Suivi) : étapes 1 à 4 de l'ordre de travail, et le message du kit (étape 6, sauf le second onglet des tableurs). Ce qui était « à revoir dans 4df998b » l'est : onglets sur la ligne du nom, bloc de citation, « ? » partout vers la page d'aide.
 - **Passes faites** sur le code de ces étapes (étape 7, Suivi) : tous les modes et `make browser-check` passent.
 - **Publié** : la 0.7.1, le 16 novembre, sur le code de ces passes, pour que Lou montre la dernière version en ligne.
-- **Reste** : la passe de relecture du contenu et sa migration globale (point 10, à part, avec Lou), le point 12, puis l'étape de Lou (étape 8) : suivis désormais dans `dev/plans/2026-11-16_reopening.md`. Le délai et le message du kit sont à revoir après le point de Lou avec sa responsable (`ROADMAP.md`, « En cours »).
+- **Reste** : la passe de relecture du contenu et sa migration globale (point 10, à part, avec Lou), le point 12, puis l'étape de Lou (étape 8) : suivis désormais dans `dev/plans/2026-11-16_reopening.md`. Le délai et le message du kit ont été revus le 16 novembre (`ROADMAP.md`, « En cours »).
 - Le poste a dans `public/uploads/` les images de la production, pour que Lou juge les accueils : tout sauf `CEREGE-logo.gif`, seul de l'état d'origine. Copies dans `../bdoh_reference/uploads/` et `bdoh-uploads-prod.tar.gz`. Mises de côté le temps de chaque passe d'`admin`, puis remises.
 
 ## Méthode

@@ -18,7 +18,7 @@ use Symfony\Component\Security\Core\Exception\AccessDeniedException;
 
 /**
  * Les observatoires masqués à tous sauf à leurs membres (HIDDEN_OBSERVATORIES, la liste de leurs slugs, séparés par
- * des virgules) : OTHU, jusqu'au vote de son comité de gestion du 20 janvier 2027 (Lou, 2026-12-12). Un réglage
+ * des virgules) : OTHU, le temps de sa décision (Lou, 2026-12-12). Un réglage
  * plutôt qu'une colonne : la mesure est provisoire, et se lève d'une ligne du .env, sans toucher la base.
  *
  * Les membres d'un observatoire : les comptes qui ont un rôle sur lui, sur l'un de ses sites ou sur l'une de ses

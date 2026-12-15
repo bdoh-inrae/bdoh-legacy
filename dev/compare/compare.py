@@ -1155,7 +1155,7 @@ def reserved_checks(base, side, slug, report):
     """Les chroniques en accès restreint sont réservées aux membres de leur observatoire, et BDOH n'en assure pas la
     diffusion (Lou, 2026-11-16 ; dev/differences.md, "Ouverture des données"). En français et en anglais, sans compte :
     les conditions, l'aide et l'inscription le disent, l'accueil de BDOH dit qu'un compte ouvre des données
-    supplémentaires (Lou, 2026-12-14, le texte de Flora Branger), et aucun ne parle plus de "données fermées" fournies
+    supplémentaires (Lou, 2026-12-14, un texte proposé pendant les essais), et aucun ne parle plus de "données fermées" fournies
     "sur demande". Dans la liste des
     chroniques d'une station qui en a une, la mention en clair à côté du cadenas (Lou, 2026-11-19). La page d'une
     chronique réservée, pour qui n'y a pas droit : refusée (403), elle dit ce qu'est la chronique, son producteur s'il est
