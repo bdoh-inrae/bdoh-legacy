@@ -144,7 +144,7 @@ sudo runuser -u postgres -- dropdb bdoh_essai
 
 ## 5. Vérifier
 
-- `sudo make vm-status` : version, services, et l'accueil qui répond 200 (401 avant la 1.0.0, derrière le mot de passe des essais).
+- `sudo make vm-status` : version, services, et l'accueil qui répond 200 (401 avant la 1.0.0, derrière le mot de passe des essais). Ce 200 vient d'Anubis, qui présente sa page de défi à `curl`, et ne dit pas que BDOH répond : pour BDOH lui-même, l'accueil dans un navigateur, puis `sudo tail -n 5 /var/log/apache2/bdoh-prod-app-access.log`, où ses fichiers paraissent en 200 ou 304 (jusqu'à la 1.0.1, `ROADMAP.md`, "Le code", 14).
 - L'accueil, dans un navigateur ; les logos sont là ; OTHU parmi les observatoires.
 - Un lien de connexion arrive sur une adresse INRAE et sur une adresse extérieure, et le bouton connecte. Une messagerie qui ouvre les liens pour les analyser ne doit pas le consommer.
 - Un courriel vers une adresse hors de la liste arrive à `MAILER_DIVERT_TO`, et pas à son destinataire, son objet commençant par `[ESSAIS : NON ENVOYÉ À …]` (0.9.8). Celui d'une adresse de la liste arrive aux deux, l'objet inchangé.
