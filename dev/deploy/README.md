@@ -122,7 +122,7 @@ Apache le demande à Let's Encrypt et le renouvelle seul, par son module `mod_md
 
 ## 4. Courriels, file de tâches, sauvegardes
 
-La file de tâches enverra aussitôt les courriels des tâches restées en attente dans le dump : un courriel d'essai d'abord, qui doit arriver à `MAILER_DIVERT_TO` et à personne d'autre. `vm-worker` refuse si `MAILER_DIVERT_TO` est vide : sans lui, `MAILER_ALLOWED_RECIPIENTS` est ignoré et tout part aux vrais destinataires.
+La file de tâches enverra aussitôt les courriels des tâches restées en attente dans le dump. Sur une instance d'essai, `MAILER_DIVERT_TO` (le `RENVOI` de `vm-mail`) les garde tous chez Lou : un courriel d'essai d'abord, qui doit arriver à cette adresse et à personne d'autre. Sans lui, `MAILER_ALLOWED_RECIPIENTS` est ignoré et tout part aux vrais destinataires, ce que veut une instance ouverte au public (`vm-open`, "À l'ouverture au public"). Jusqu'à la 0.13.0, `vm-worker` refusait de démarrer sans renvoi.
 
 ```
 sudo make vm-mail-test
