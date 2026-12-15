@@ -4,7 +4,6 @@ Ce dossier porte ce que le portage doit garder sans le publier : les points de s
 
 - `security.md` : les failles relevées, avec leur correction et leur vérification ; ce qui reste à faire. À la mise en service du nouveau BDOH, les failles corrigées passent dans `dev/differences.md` (« Corrections de sécurité »).
 - `hidden-series.md` : les chroniques cachées, ce que BDOH en montre, les bonnes pratiques et la suite.
-- `notes-for-lou.md` : les retours de Claude à Lou, que les actions suivantes ne doivent pas masquer.
 - `data-issues.md` : ce qui est faux dans les données des observatoires, avec de vrais codes de stations, à transmettre aux gestionnaires.
 - `test-kit-notes.csv` : les constats propres à une station ou une chronique, que `make test-kit` met dans le second onglet des tableurs (`dev/test-kit/README.md`).
 - `test-tracking.md` : le suivi des réponses des gestionnaires aux essais, sans aucune adresse. En tête, "Réponses à faire" : pour chaque personne qui a écrit, ce qu'on lui répond et si c'est fait.

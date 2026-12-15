@@ -55,15 +55,11 @@ Puis la 1.0.0, publiée dans la nuit du 14 au 15 décembre : le bloc du mot de p
 - **Passer de `bdoh.inrae.fr` à `bdoh.fr` ?** (Lou, 12 décembre : "un truc important potentiellement"). Un observatoire qui réunit plusieurs établissements, comme OTHU, se reconnaît mal sous le nom d'INRAE. L'idée : montrer BDOH comme un service que permet INRAE, pas comme un service d'INRAE, à la manière de l'entrepôt Recherche Data Gouv. À creuser : le nom est-il libre, qui le déposerait et à quel prix, ce que devient la marque d'INRAE dans l'en-tête, le pied de page et les mentions légales (l'éditeur du site), et les adresses d'aujourd'hui, qui doivent rester valides (`bdoh.inrae.fr` renverrait vers le nouveau nom, comme les adresses de l'ancien BDOH que citent des DOI). Claude peut préparer la partie qui se cherche, Lou porte la décision.
 - Les affiliations des auteurs dans `CITATION.cff` et `codemeta.json`, à confirmer : les personnes en CDD sont à RiverLy dans le doute, et Degiuli, Gesche, Jamet et Crochemore à la DSI sans source officielle.
 
-### À l'ouverture
-
-- PHP dans Apache ou à part (PHP-FPM), à décider avant l'ouverture (`dev/plans/2026-10-26_deployment.md`, "La machine"). Proposé (14 décembre) : garder PHP dans Apache pour l'ouverture, ce qui a été comparé et essayé, et passer à PHP-FPM plus tard.
-- Le mot de passe d'accès retiré, les renvois de courriels vidés : la 1.0.0, installée, puis `sudo make vm-apache` et `sudo make vm-open` (`dev/deploy/README.md`, "À l'ouverture au public").
-
 ## Modernisations
 
 Ce qui améliore nettement l'expérience, la sécurité ou la maintenance pour peu de travail, au-delà de l'identique (règle dans `CLAUDE.md`). Chacune vient après l'identité de son module, comparée à part.
 
+- **PHP à part d'Apache (PHP-FPM)** : il sortirait PHP du processus d'Apache et le confinerait par systemd (`dev/plans/2026-10-26_deployment.md`, "La machine"). Après l'ouverture, avec ses propres essais : PHP reste dans Apache pour l'ouverture, ce qui a été comparé et essayé (Lou, 15 décembre).
 - **Effacer les hachages des anciens mots de passe**, qui ne servent plus depuis la connexion par lien : une migration (`UPDATE utilisateur SET password = '', salt = ''`), sans retour arrière possible, donc à faire à la bascule, une fois la connexion par lien éprouvée en production. Il n'y aurait alors plus rien à voler.
 - **Écrire aux gestionnaires d'un observatoire sans voir leur adresse** (Lou, 16 novembre), comme Dataverse : un bouton « Contacter » dans l'onglet Gestionnaires de l'accueil, un formulaire, et BDOH envoie le message. Il faut une garde contre les abus (fréquence par adresse IP, comme les exports), sans quoi BDOH devient un relais de spam vers les gestionnaires. Jusque-là, l'adresse se voit une fois connecté.
 - **Se déconnecter de tous ses appareils.** Le cookie de 30 jours ne se révoque aujourd'hui qu'en changeant d'adresse. Ajouter `password` (colonne désormais inutilisée) aux `signature_properties` de `remember_me`, et un bouton de la page du compte qui y écrit une valeur aléatoire : tous les cookies du compte cessent de valoir. Une demi-journée, avec un cas de `compare.py accounts`.
