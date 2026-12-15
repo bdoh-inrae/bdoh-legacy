@@ -4,6 +4,15 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 
 ## Non publié
 
+### Modifié
+
+- BDOH est ouvert à tous : le site ne demande plus le mot de passe des essais (`config/deploy/apache-site.conf`), et les courriels partent à leurs destinataires.
+- `make vm-worker` démarre la file sans adresse de renvoi, et `make vm-mail` n'en demande plus : la production n'en a plus depuis l'ouverture. `make vm-apache` ne crée plus le mot de passe d'accès, et `make vm-status` attend un accueil en 200.
+
+### Ajouté
+
+- `make vm-open`, une fois, à l'ouverture au public : il vide `MAILER_DIVERT_TO` et `MAILER_ALLOWED_RECIPIENTS`, relance la file, vide le compteur des consultations, qui a compté les essais, et retire le fichier du mot de passe (`dev/deploy/README.md`, "À l'ouverture au public").
+
 ## 0.13.0 - 2026-12-15
 
 La version de la réouverture : "Mes téléchargements", le changement d'adresse confirmé, l'icône de BDOH, les textes revus pendant les essais, le titre des onglets et le nom des stations au survol de la carte.
