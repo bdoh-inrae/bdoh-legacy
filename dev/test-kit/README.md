@@ -37,3 +37,18 @@ Mis à jour pour la 0.7.1 le 16 novembre, puis pour la réouverture le 19, avec 
 ## Le pré-essai
 
 `messages/pre-test.txt` : quelques lignes que Lou met au-dessus du kit de leur observatoire, pour les deux gestionnaires du pré-essai (`dev/local/test-tracking.md`), des collègues proches : le tutoiement collectif, le but et le contexte en deux phrases, sans justification. Le pré-essai part au plus tard le lundi 24 novembre (Lou, 19 novembre), avec un retour demandé pour le vendredi 27 novembre (23 novembre). Un kit chacun, celui de leur plus gros observatoire (Lou, 24 novembre) : leurs autres observatoires partent le 1er décembre avec tous les autres. Ses deux courriels, prêts à coller, sont dans `../bdoh_reference/test-kit/pre-test/`, le mot du pré-essai au-dessus du message de leur kit. Ils mènent à `https://bdoh.inrae.fr` depuis que le DNS mène ce nom à la VM (25 novembre), et disent que le site ne s'ouvre que sous VPN, tant que son ouverture à Internet n'est pas éprouvée. Il s'ouvre sans VPN, avec son certificat, depuis le 26 novembre : Lou les prévient d'un mot. `kit.py` ne l'écrit pas : Lou le colle à la main. Refaits le 25 novembre avec le message revu après le premier retour.
+
+## Où sont les fichiers
+
+Hors du dépôt, dans `../bdoh_reference/test-kit/`, rien n'étant public (15 décembre) :
+
+```
+<OBSERVATOIRE>/        le kit de chaque observatoire, écrit par make test-kit : son message et son tableur
+pre-test/              les deux courriels du pré-essai, avec leur tableur
+messages/              les courriels écrits pour Lou, nommés par leur date : AAAA-MM-JJ_sujet.txt
+retour/<personne>/     les pièces reçues, telles quelles, une personne par dossier
+contacts-counts.csv    les comptes de make test-contacts
+```
+
+Le suivi des réponses, et ce qu'on répond à chacun : `dev/local/test-tracking.md`, ignoré par Git (`dev/local/README.md`).
+
