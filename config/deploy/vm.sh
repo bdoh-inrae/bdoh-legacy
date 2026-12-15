@@ -485,7 +485,7 @@ cmd_hidden() {
 # L'ouverture au public, une fois, la 1.0.0 installée et vm-apache passé, qui retire le mot de passe d'accès : les
 # courriels partent à leurs vrais destinataires (MAILER_DIVERT_TO et MAILER_ALLOWED_RECIPIENTS vidés, la file relancée
 # pour relire .env), et le compteur des consultations, qui a compté les essais, repart de zéro : la page d'une chronique
-# dit « depuis » sa première date. Un renvoi déjà vide veut dire que c'est fait : rien n'est refait, et surtout pas le
+# dit "depuis" sa première date. Un renvoi déjà vide veut dire que c'est fait : rien n'est refait, et surtout pas le
 # compteur.
 cmd_open() {
     instance

@@ -394,7 +394,7 @@ class Register(unittest.TestCase):
     ACCOUNT = ['A /OBS/login', 'T Se connecter', 'T ou', 'A /OBS/user/new', 'T Créer un compte']
     SELECTOR = ['A #', 'D a data-toggle=dropdown', 'T Observatoires', 'A /?_observatoire=ALL', 'T Tous les observatoires',
                 'A /AUTRE/home', 'T Autre', 'A /OBS/home', 'T Obs']
-    # Le titre de l'onglet, déjà dans l'ordre du nouveau des deux côtés : sa règle a son test (« tab_title »)
+    # Le titre de l'onglet, déjà dans l'ordre du nouveau des deux côtés : sa règle a son test ("tab_title")
     OLD_HEADER = ['T Station - Obs - BDOH', 'L stylesheet /css/themes/OBS.min.css', 'A https://obs.example/',
                   'G /uploads/OBS-logo.jpg Obs', 'A /OBS/home', 'T Obs', 'A /OBS/nos-donnees', 'T Consultation des données',
                   'A /OBS/contact', 'T Aide', *LANG, *ACCOUNT, *SELECTOR, 'A /OBS/home', 'T Accueil', 'T Station',
@@ -535,7 +535,7 @@ class Register(unittest.TestCase):
         rules = [r for r in compare.expected.RULES if r.mode == 'state']
         self.assertEqual(self.verdict(rules, 'étapes', ['statut 200', 'T BDOH - Draix', 'statut 200', 'T BDOH - Yzeron'],
                                       ['statut 200', 'T Draix - BDOH', 'statut 200', 'T Yzeron - BDOH']), 'écarts admis')
-        # Chaque page d'un cas qui en montre plusieurs, après sa ligne « type text/html »
+        # Chaque page d'un cas qui en montre plusieurs, après sa ligne "type text/html"
         rules = [r for r in compare.expected.RULES if r.mode == 'accounts']
         self.assertEqual(self.verdict(rules, 'gestionnaire', ['type text/html', 'T BDOH - Draix', 'T a', 'type text/html', 'T BDOH - Draix - Droits'],
                                       ['type text/html', 'T Draix - BDOH', 'T a', 'type text/html', 'T Droits - Draix - BDOH']), 'écarts admis')

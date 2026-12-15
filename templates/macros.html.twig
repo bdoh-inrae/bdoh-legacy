@@ -7,7 +7,7 @@
 {#
  # Le titre de l'onglet : la page d'abord, puis son observatoire, et BDOH à la fin. Un onglet coupe le titre et n'en
  # montre que le début : c'est la partie propre à la page qui doit s'y lire (Lou, 2026-12-15 ; dev/differences.md,
- # « Titre de l'onglet »).
+ # "Titre de l'onglet").
  #}
 {% macro pageTitle(extraText) %}
     {% if extraText %}{{ extraText }} - {% endif %}{% if currentObservatoire() %}{{ currentObservatoire() }} - {% endif %}BDOH

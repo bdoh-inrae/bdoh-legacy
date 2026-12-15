@@ -612,9 +612,9 @@ PORTAL_TABS = ('T Accueil des Observatoires', 'T Observatories main page')
 
 def tab_title(lines):
     """Le titre de l'onglet, première ligne de texte d'une page (Lou, 2026-12-15) : la page d'abord, puis l'observatoire,
-    et « BDOH » à la fin, « BDOH Admin » dans l'administration ; l'ancien commençait par BDOH, et un observatoire vide y
-    laissait son tiret. Le portail s'appelle « BDOH ». Un autre titre, comme celui d'une page d'erreur, reste tel quel.
-    Un cas peut montrer plusieurs pages, chacune après sa ligne « type text/html » ; sans elle, la première ligne de
+    et "BDOH" à la fin, "BDOH Admin" dans l'administration ; l'ancien commençait par BDOH, et un observatoire vide y
+    laissait son tiret. Le portail s'appelle "BDOH". Un autre titre, comme celui d'une page d'erreur, reste tel quel.
+    Un cas peut montrer plusieurs pages, chacune après sa ligne "type text/html" ; sans elle, la première ligne de
     texte est le titre."""
     out = list(lines)
     pages = [i for i, line in enumerate(out) if line.startswith('type text/html')] or [-1]
