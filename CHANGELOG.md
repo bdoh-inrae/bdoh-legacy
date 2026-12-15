@@ -4,6 +4,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 
 ## Non publié
 
+## 0.13.0 - 2026-12-15
+
+La version de la réouverture : "Mes téléchargements", le changement d'adresse confirmé, l'icône de BDOH, les textes revus pendant les essais, le titre des onglets et le nom des stations au survol de la carte.
+
 ### Ajouté
 
 - "Mes téléchargements", au menu sous le nom du compte : les exports du compte, de tous les observatoires, avec ce qu'ils contiennent, leur état, et "Télécharger" tant que leur lien vaut. "Relancer" refait un export sur les données du jour, et son lien arrive par e-mail. Un export fait sans compte puis rattaché au compte y paraît aussi.
