@@ -213,7 +213,7 @@ NEW_KEYS = """Error.file.cantWrite(%file%) | dateMonthShort | oneMonth | admin.s
     measure.export.status.running | measure.export.status.waiting | measure.export.tooHeavy
     measure.export.status.keep(%days%) | measure.export.tooLarge | measure.export.values.read | measure.export.values.computed
     historique.withoutAccount | measure.export.account | measure.export.accountFull | consult.help.chronique.reserved
-    reserved.subtitle | reserved.what | reserved.distribution | reserved.producer(%producer%) | reserved.station(%station%)
+    reserved.subtitle | reserved.what | reserved.producer(%producer%) | reserved.station(%station%)
     reserved.managers(%link%) | reserved.member.login(%link%) | reserved.member.connected
     security.utilisateur.newMailUtilisateur.body.openOnly
     measure.export.tooMany | security.besoin.members | security.besoin.open | security.login_check.info(%email%) | security.login_check.submit
@@ -1005,7 +1005,7 @@ RULES = [
         '-T Accès refusé', RX(r"-T Vous n'avez pas la permission d'accéder à cette information ou d'effectuer cette action\."),
         RX(r"\+T \S+ / \S+ Chronique réservée à l'observatoire(?: - .* - BDOH)?"),
         "+T Cette chronique est réservée aux membres de l'observatoire, pour son travail interne.",
-        RX(r"\+T BDOH n'en assure pas la diffusion : pour l'obtenir, adressez-vous aux partenaires qui la portent\.(?: Son producteur : .+\.)?"),
+        RX(r"\+T Son producteur : .+\."),
         RX(r'\+T Ses métadonnées restent visibles sur la page de sa station, \S+\.'), RX(rf'\+A {OBS}/station/\S+'),
         "+T Pour en savoir plus sur cette chronique, vous pouvez écrire aux gestionnaires de l'observatoire.", RX(rf'\+A {OBS}/#managers'),
         "+T Membre de l'observatoire ? Connectez-vous, puis demandez-en l'accès depuis le menu de votre compte.", RX(rf'\+A {OBS}/login'),

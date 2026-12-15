@@ -90,7 +90,6 @@ advancedSearch:
 reserved:
     subtitle: Time series reserved for the observatory
     what: This time series is reserved for the members of the observatory, for its internal work.
-    distribution: "BDOH does not distribute it: to obtain it, please contact the partners who do."
     producer(%producer%): "Its producer: %producer%."
     station(%station%): Its metadata stay visible on the page of its station, %station%.
     managers(%link%): To learn more about this time series, you can write to the <a href="%link%">managers</a> of the observatory.

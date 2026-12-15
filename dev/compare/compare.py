@@ -1128,11 +1128,9 @@ RESERVED_LABEL = {'fr': "Réservée aux membres de l'observatoire", 'en': 'Reser
 # La page d'une chronique réservée, pour qui n'y a pas droit (Lou, 2026-11-19 ; Chronique/reserved.html.twig)
 RESERVED_REFUSAL = {
     'fr': ["Chronique réservée à l'observatoire", "Cette chronique est réservée aux membres de l'observatoire, pour son travail interne.",
-           "BDOH n'en assure pas la diffusion : pour l'obtenir, adressez-vous aux partenaires qui la portent.",
            'Ses métadonnées restent visibles sur la page de sa station,',
            "Pour en savoir plus sur cette chronique, vous pouvez écrire aux gestionnaires de l'observatoire."],
     'en': ['Time series reserved for the observatory', 'This time series is reserved for the members of the observatory, for its internal work.',
-           'BDOH does not distribute it: to obtain it, please contact the partners who do.',
            'Its metadata stay visible on the page of its station,',
            'To learn more about this time series, you can write to the managers of the observatory.'],
 }
@@ -1165,12 +1163,12 @@ def reserved_checks(base, side, slug, report):
     (expected.py)."""
     wanted = {
         'fr': {'/terms_of_use': ['réservées aux membres de leur observatoire', "réservée aux membres de l'observatoire",
-                                 'adressez-vous aux partenaires qui la portent', "Un membre de l'observatoire en demande l'accès"],
+                                 'Leurs métadonnées restent visibles', "Un membre de l'observatoire en demande l'accès"],
                '/': ['accéder à plus de fonctionnalités et des données supplémentaires'], '/help': ['réservées à ses membres'],
                f'/{slug}/user/new': ['réservées aux membres de leur observatoire', 'si vous en êtes membre']},
         'en': {'/terms_of_use': ['reserved for the members of their observatory', 'reserved for the members of the observatory',
-                                 'please contact the partners who do', 'A member of the observatory requests access'],
-               '/': ['User accounts give access to more features and additional data.'], '/help': ['reserved for its members'],
+                                 'Their metadata stay visible', 'A member of the observatory requests access'],
+               '/': ['More functionalities are available through specific accounts.'], '/help': ['reserved for its members'],
                f'/{slug}/user/new': ['reserved for the members of their observatory', 'if you are a member']},
     }
     hidden = query(base, f"""SELECT c.slug, c.station, c.code, coalesce(p.nom, '') FROM ({CHRONIQUES}) c

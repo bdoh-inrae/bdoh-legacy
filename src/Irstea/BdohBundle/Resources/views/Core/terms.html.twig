@@ -29,7 +29,7 @@
 <h1>{% if app.request.locale starts with 'en' %}Terms of use of the data{% else %}Conditions d'utilisation des données{% endif %}</h1>
 <div id="terms-of-use" class="well">
 {% if app.request.locale starts with 'en' %}
-    <p>These terms are the same for all observatories of BDOH. Its time series come in two kinds:</p>
+    <p>These terms are the same for all observatories of BDOH. The time series come in two kinds:</p>
     <table class="table table-condensed">
         <thead><tr><th>Time series</th><th>Access</th><th>Terms</th></tr></thead>
         <tbody>
@@ -56,14 +56,13 @@
 
     <h3>Citing the data</h3>
     <p>In a publication, please cite the dataset, or else the observatory: each has, at the top of its page, the
-        citation to use, that of its DOI when it has one, otherwise the one BDOH writes. The README files of an export
+        citation to use, that of its DOI when it has one, otherwise the one BDOH proposes (title, observatory and
+        page address). The README files of an export
         give that of the observatory. This is a recommendation, which does not restrict the licence.</p>
 
     <h3>Restricted-access time series</h3>
-    <p>Some time series are reserved for the members of their observatory, for its internal work: they are its
-        intermediate data, coming from partners whose agreements ask that BDOH not be the first to redistribute
-        them. BDOH therefore does not distribute them: to obtain them, please contact the partners who
-        do. Their metadata stay visible, including their producer when it is recorded.</p>
+    <p>Some time series are reserved for the members of their observatory, for its internal work. Their metadata
+        stay visible, including their producer when it is recorded.</p>
     <p>A member of the observatory requests access from their account, on the pages of the observatory (“Access to
         reserved time series”, in the account menu), or from its managers (the “Managers” tab of its home page). The request and
         every export of such a time series require accepting the <a href="{{ terms }}">BDOH general terms of
@@ -79,7 +78,7 @@
     <h3>Contact</h3>
     <p>bdoh.support@listes.inrae.fr</p>
 {% else %}
-    <p>Ces conditions sont les mêmes pour tous les observatoires de BDOH. Ses chroniques sont de deux sortes :</p>
+    <p>Ces conditions sont les mêmes pour tous les observatoires de BDOH. Les chroniques sont de deux sortes :</p>
     <table class="table table-condensed">
         <thead><tr><th>Chronique</th><th>Accès</th><th>Conditions</th></tr></thead>
         <tbody>
@@ -108,14 +107,13 @@
 
     <h3>Citer les données</h3>
     <p>Dans une publication, citez le jeu de données, à défaut l'observatoire : chacun porte, en haut de sa page, la
-        citation à reprendre, celle de son DOI quand il en a un, sinon celle que compose BDOH. Les fichiers README d'un
+        citation à reprendre, celle de son DOI quand il en a un, sinon celle que propose BDOH (titre, observatoire et
+        adresse de la page). Les fichiers README d'un
         export donnent celle de l'observatoire. C'est une recommandation, qui ne restreint pas la licence.</p>
 
     <h3>Les chroniques en accès restreint</h3>
-    <p>Certaines chroniques sont réservées aux membres de leur observatoire, pour son travail interne : ce sont ses
-        données intermédiaires, venues de partenaires dont les accords demandent que BDOH n'en soit pas le premier
-        rediffuseur. BDOH n'en assure donc pas la diffusion : pour les obtenir, adressez-vous aux partenaires
-        qui la portent. Leurs métadonnées restent visibles, dont leur producteur quand il est renseigné.</p>
+    <p>Certaines chroniques sont réservées aux membres de leur observatoire, pour son travail interne. Leurs
+        métadonnées restent visibles, dont leur producteur quand il est renseigné.</p>
     <p>Un membre de l'observatoire en demande l'accès depuis son compte, sur les pages de l'observatoire (« Accès aux
         chroniques réservées », dans le menu du compte), ou auprès de ses gestionnaires (onglet « Gestionnaires » de
         son accueil). La demande et chaque export d'une telle chronique demandent d'accepter les

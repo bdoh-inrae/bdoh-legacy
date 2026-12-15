@@ -160,7 +160,7 @@ $various = [
     'cite.observatoryTitle'                   => 'Citer cet observatoire',
     'cite.datasetTitle'                       => 'Citer ce jeu de données',
     'cite.partOf'                             => 'Fait partie de :',
-    'cite.otherDois'                          => "Articles de données et autres DOI de l'observatoire",
+    'cite.otherDois'                          => "Data papers et autres DOI de l'observatoire",
     'managers'                                => 'Gestionnaires',
     'managers.login(%link%)'                  => '<a href="%link%">Connectez-vous</a> pour voir leur adresse.',
     'partners'                                => 'Partenaires',

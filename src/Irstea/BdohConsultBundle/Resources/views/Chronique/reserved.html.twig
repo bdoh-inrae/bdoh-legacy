@@ -23,10 +23,9 @@
 
     <div class="alert alert-info reserved-chronique">
         <p><i class="fam-lock" aria-hidden="true"></i> {{ 'reserved.what'|trans }}</p>
-        <p>
-            {{- 'reserved.distribution'|trans -}}
-            {%- if chronique.producteur.nom is defined %} {{ 'reserved.producer(%producer%)'|trans({'%producer%': '<strong>' ~ chronique.producteur.nom|e ~ '</strong>'})|raw }}{% endif -%}
-        </p>
+        {% if chronique.producteur.nom is defined %}
+            <p>{{ 'reserved.producer(%producer%)'|trans({'%producer%': '<strong>' ~ chronique.producteur.nom|e ~ '</strong>'})|raw }}</p>
+        {% endif %}
         <p>{{ 'reserved.station(%station%)'|trans({'%station%': '<a href="' ~ path('bdoh_consult_station', {'station': chronique.station.code})|e ~ '">' ~ chronique.station.code|e ~ '</a>'})|raw }}</p>
         <p>{{ 'reserved.managers(%link%)'|trans({'%link%': path('bdoh_consult_observatoire', {'_observatoire': chronique.observatoire.slug}) ~ '#managers'})|raw }}</p>
         {% if app.user %}

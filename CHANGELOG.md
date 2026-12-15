@@ -4,6 +4,17 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 
 ## Non publié
 
+## 1.0.1 - 2026-12-15
+
+Des textes revus après l'ouverture.
+
+### Modifié
+
+- Sur l'accueil d'un observatoire, "Data papers et autres DOI de l'observatoire" au lieu de "Articles de données et autres DOI de l'observatoire".
+- Les chroniques réservées : le site dit ce qu'elles sont, pas pourquoi. Les conditions d'utilisation disent seulement qu'elles sont réservées aux membres de leur observatoire, pour son travail interne, et que leurs métadonnées restent visibles, sans parler d'accords avec des partenaires. La page d'une chronique réservée ne dit plus "BDOH n'en assure pas la diffusion : pour l'obtenir, adressez-vous aux partenaires qui la portent.".
+- Les conditions d'utilisation, relues pendant les essais : "Les chroniques sont de deux sortes" au lieu de "Ses chroniques", et une citation "que propose BDOH (titre, observatoire et adresse de la page)" au lieu de "que compose BDOH".
+- La présentation de BDOH sur le portail, en anglais, reprend telle quelle la version proposée pendant les essais ("stakeholders for environment protection", "More functionalities are available through specific accounts."), que la 0.13.0 avait retouchée.
+
 ## 1.0.0 - 2026-12-15
 
 L'ouverture au public : BDOH ouvert à tous, sans le mot de passe des essais.

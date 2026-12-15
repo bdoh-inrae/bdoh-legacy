@@ -89,7 +89,6 @@ advancedSearch:
 reserved:
     subtitle: Chronique réservée à l'observatoire
     what: Cette chronique est réservée aux membres de l'observatoire, pour son travail interne.
-    distribution: "BDOH n'en assure pas la diffusion : pour l'obtenir, adressez-vous aux partenaires qui la portent."
     producer(%producer%): "Son producteur : %producer%."
     station(%station%): Ses métadonnées restent visibles sur la page de sa station, %station%.
     managers(%link%): Pour en savoir plus sur cette chronique, vous pouvez écrire aux <a href="%link%">gestionnaires</a> de l'observatoire.
