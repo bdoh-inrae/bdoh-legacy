@@ -6,7 +6,7 @@ Code de référence : commit `523cf8e32` de l'ancien dépôt (version 5.0.3, fé
 
 ## En cours
 
-BDOH est ouvert au public depuis le 15 décembre, 14 h 39, avec la 1.0.0, OTHU masqué et les chroniques fermées que les essais demandaient. Restent les réponses une à une aux participants des essais, puis le message à tous : [dev/plans/2026-11-16_reopening.md](dev/plans/2026-11-16_reopening.md), "Pour reprendre". La version de la VM et ce qui y reste à faire : [dev/plans/2026-10-26_deployment.md](dev/plans/2026-10-26_deployment.md), Suivi. Ce qui est fait, version par version : `CHANGELOG.md`.
+BDOH est ouvert au public depuis le 15 décembre, 14 h 39, avec la 1.0.0, puis la 1.0.1 (17 h 16), OTHU masqué et les chroniques fermées que les essais demandaient. Restent les réponses une à une aux participants des essais, puis le message à tous : [dev/plans/2026-11-16_reopening.md](dev/plans/2026-11-16_reopening.md), "Pour reprendre". La version de la VM et ce qui y reste à faire : [dev/plans/2026-10-26_deployment.md](dev/plans/2026-10-26_deployment.md), Suivi. Ce qui est fait, version par version : `CHANGELOG.md`.
 
 ## À faire
 
