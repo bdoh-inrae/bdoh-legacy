@@ -50,5 +50,7 @@ retour/<personne>/     les pièces reçues, telles quelles, une personne par dos
 contacts-counts.csv    les comptes de make test-contacts
 ```
 
+Un tableur reçu se lit avec ses commentaires de cellule et ses images collées (`xl/comments*.xml`, `xl/media/`), que l'extraction du texte des cellules ne montre pas : le 15 décembre, la capture d'un cahier de tests et des commentaires d'un tableur n'avaient pas été relevés.
+
 Le suivi des réponses, et ce qu'on répond à chacun : `dev/local/test-tracking.md`, ignoré par Git (`dev/local/README.md`).
 
