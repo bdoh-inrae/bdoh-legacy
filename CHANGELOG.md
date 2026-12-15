@@ -4,6 +4,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 
 ## Non publié
 
+## 1.0.0 - 2026-12-15
+
+L'ouverture au public : BDOH ouvert à tous, sans le mot de passe des essais.
+
 ### Modifié
 
 - BDOH est ouvert à tous : le site ne demande plus le mot de passe des essais (`config/deploy/apache-site.conf`), et les courriels partent à leurs destinataires.

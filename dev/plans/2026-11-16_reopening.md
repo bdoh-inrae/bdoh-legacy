@@ -219,10 +219,11 @@ Celles qui s'accumulent pendant que Claude avance seul (Lou, 19 novembre au soir
 
 ## Pour reprendre
 
-Le 15 décembre, la 0.13.0 publiée dans la nuit ; l'ouverture se fait avec Lou :
-0. Lou installe la 0.13.0 sur la VM, qui est à la 0.11.0, regarde ce qu'elle change, fait la dernière vérification de la section 5 du guide (`sudo make vm-mail-test TO=…`, une adresse hors de la liste) et les changements des essais dans l'administration : `../bdoh_reference/test-kit/vm-steps-2026-12-15.txt`.
-1. La 1.0.0, prête sur la branche locale `opening` (non poussée) : la rebaser sur `main`, écrire son entrée dans `CHANGELOG.md` (le site ouvert à tous, `make vm-open`, les gardes de `vm.sh` retirées), la publier, puis Lou l'installe : `sudo sh -c 'make vm-update V=v1.0.0 && make vm-apache && make vm-open'` (`dev/deploy/README.md`, "À l'ouverture au public", sur la branche). `vm-open` refuse un site encore fermé et un renvoi déjà vide ; il vide le compteur des consultations, une seule fois.
-2. Puis le message de fin des essais, revu par Lou et corrigé : `../bdoh_reference/test-kit/message-fin-des-essais-2026-12-14.txt` (les notes en tête, à retirer avant l'envoi). Puis la réponse à Flora Branger : `../bdoh_reference/test-kit/message-reponse-flora-2026-12-14.txt`. Ce qui suit l'ouverture : `ROADMAP.md`.
+Nuit du 14 au 15 décembre, la 0.13.0 puis la 1.0.0 publiées ; Lou ouvre en suivant `../bdoh_reference/test-kit/opening-2026-12-15.txt` :
+0. La 1.0.0 installée depuis la 0.11.0, le site encore fermé ; OTHU masqué (`vm-hidden`).
+1. Les fermetures des essais, par une transaction qui refuse si ses comptes ne sont pas 73 (OSR, avec la CCOP d'ARLES ouverte), 2 (Real Collobrier) et 119 (OTHU) ; essayée sur `merge_fixed`. Elles ne laissent pas de ligne d'historique, faites hors de l'administration.
+2. `vm-apache` et `vm-open` : le site ouvert, les courriels à leurs destinataires, le compteur des consultations vidé. Puis Claude vérifie le site public d'ici, comme un visiteur.
+3. Le matin, Lou envoie le message de fin des essais : `../bdoh_reference/test-kit/message-fin-des-essais-2026-12-14.txt` (les notes en tête, à retirer). Puis la réponse à Flora Branger : `../bdoh_reference/test-kit/message-reponse-flora-2026-12-14.txt`. Les autres changements des essais dans l'administration (même fichier, D) se font le site ouvert. Ce qui suit : `ROADMAP.md`.
 
 Méthode : celle de [2026-11-16_before-kit.md](2026-11-16_before-kit.md), « Méthode » (les passes de `compare.py` à la fin, une fois les changements faits ; entre-temps, les tests de l'outil, `lint:twig`, `lint:container`, des captures ). Chaque écart avec l'ancien s'inscrit dans `dev/differences.md` et, s'il est admis, dans `dev/compare/expected.py`. Le poste a dans `public/uploads/` les images de la production et les logos des partenaires, pour les captures des accueils : mettre de côté les fichiers des deux archives de `../bdoh_reference/uploads/` le temps de chaque passe d'`admin`, puis les remettre ; restent en place `CEREGE-logo.gif`, de l'état d'origine, et les trois copies du logo d'INRAE que pose la migration de la relecture.
 
