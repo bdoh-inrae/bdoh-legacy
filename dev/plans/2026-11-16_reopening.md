@@ -219,11 +219,36 @@ Celles qui s'accumulent pendant que Claude avance seul (Lou, 19 novembre au soir
 
 ## Pour reprendre
 
-Nuit du 14 au 15 décembre, la 0.13.0 puis la 1.0.0 publiées ; Lou ouvre en suivant `../bdoh_reference/test-kit/opening-2026-12-15.txt` :
-0. La 1.0.0 installée depuis la 0.11.0, le site encore fermé ; OTHU masqué (`vm-hidden`).
-1. Les fermetures des essais, par une transaction qui refuse si ses comptes ne sont pas 73 (OSR, avec la CCOP d'ARLES ouverte), 2 (Real Collobrier) et 119 (OTHU) ; essayée sur `merge_fixed`. Elles ne laissent pas de ligne d'historique, faites hors de l'administration.
-2. `vm-apache` et `vm-open` : le site ouvert, les courriels à leurs destinataires, le compteur des consultations vidé. Puis Claude vérifie le site public d'ici, comme un visiteur.
-3. Le matin, Lou envoie le message de fin des essais : `../bdoh_reference/test-kit/message-fin-des-essais-2026-12-14.txt` (les notes en tête, à retirer). Puis la réponse à Flora Branger : `../bdoh_reference/test-kit/message-reponse-flora-2026-12-14.txt`. Les autres changements des essais dans l'administration (même fichier, D) se font le site ouvert. Ce qui suit : `ROADMAP.md`.
+L'ouverture, nuit du 14 au 15 décembre : la 0.13.0 puis la 1.0.0 publiées. Claude donne chaque étape à Lou dans la conversation, une à la fois, et lit ce qu'elle affiche avant la suivante. La VM est à la 0.11.0.
+
+- A. Installer la 1.0.0, le site encore fermé (seul `vm-apache` réécrit la configuration d'Apache), et masquer OTHU : `sudo sh -c 'make vm-update V=v1.0.0 && make vm-hidden OBS=OTHU && make vm-status'`. Attendu : `v1.0.0`, quatre services actifs, l'accueil en 401.
+- B0. L'état de la production, en lecture seule (`sudo runuser -u postgres -- psql -d bdoh_prod`), avant toute fermeture. Attendu d'après la base du 21 octobre, vérifié sur `merge_fixed` : OSR 74 chroniques, 73 ouvertes ; OTHU 119, 119 ; Real Collobrier 2, 2.
+
+```
+WITH c AS (
+  SELECT DISTINCT ch.id, o.slug, st.code AS station, ch.code, ch.estvisible
+  FROM bdoh.chronique ch
+  JOIN bdoh.station st ON st.id = ch.station_id
+  JOIN bdoh.stations_sites ss ON ss.station_id = st.id
+  JOIN bdoh.siteexperimental se ON se.id = ss.site_id
+  JOIN bdoh.observatoire o ON o.id = se.observatoire_id
+)
+SELECT slug, count(*) AS chroniques,
+       count(*) FILTER (WHERE estvisible) AS ouvertes
+FROM c
+WHERE (slug = 'OBSERVATOIRE-DES-SEDIMENTS-DU-RHONE'
+       AND (code LIKE '%-OLD'
+            OR (station = 'ARLES' AND code IN ('CMES-3', 'CCOP'))))
+   OR (slug = 'REAL-COLLOBRIER' AND code = 'PRCP'
+       AND station IN ('GOUR-DE-L-ASTRE', 'REGUE-DE-LA-TRUIE'))
+   OR slug = 'OTHU'
+GROUP BY slug ORDER BY slug;
+```
+
+- B. Les fermetures demandées pendant les essais, dans une transaction qui refuse si les chroniques trouvées ne sont pas 73 à fermer pour l'OSR (les 72 `-OLD` et la CMES-3 d'ARLES), 2 pour Real Collobrier (PRCP de GOUR-DE-L-ASTRE et de REGUE-DE-LA-TRUIE), 119 pour OTHU, et une à ouvrir (la CCOP d'ARLES). Essayée sur `merge_fixed`, où le garde-fou refuse aussi la base `bdoh`, sans OTHU. Faites hors de l'administration, elles ne laissent pas de ligne d'historique.
+- C. Ouvrir : `sudo sh -c 'make vm-apache && make vm-open && make vm-status'`. Attendu : l'accueil en 200. Puis Claude vérifie `https://bdoh.inrae.fr` comme un visiteur.
+- Le matin, Lou envoie le message de fin des essais (`../bdoh_reference/test-kit/message-fin-des-essais-2026-12-14.txt`, les notes en tête retirées), puis la réponse à Flora Branger (`message-reponse-flora-2026-12-14.txt`, même dossier).
+- Le site ouvert, les autres changements des essais dans l'administration (`ROADMAP.md`, "Ce que fait Lou") : la suppression de CHG-3-TEST et le type de paramètre de FCOP-2 (OSR), les deux renommages, le partenaire en double d'Oracle, le prénom de Lou, le rôle de site d'Yzeron, le lien de la fiche Recherche Data Gouv de Draix.
 
 Méthode : celle de [2026-11-16_before-kit.md](2026-11-16_before-kit.md), « Méthode » (les passes de `compare.py` à la fin, une fois les changements faits ; entre-temps, les tests de l'outil, `lint:twig`, `lint:container`, des captures ). Chaque écart avec l'ancien s'inscrit dans `dev/differences.md` et, s'il est admis, dans `dev/compare/expected.py`. Le poste a dans `public/uploads/` les images de la production et les logos des partenaires, pour les captures des accueils : mettre de côté les fichiers des deux archives de `../bdoh_reference/uploads/` le temps de chaque passe d'`admin`, puis les remettre ; restent en place `CEREGE-logo.gif`, de l'état d'origine, et les trois copies du logo d'INRAE que pose la migration de la relecture.
 
