@@ -771,7 +771,7 @@ def explained(rules, old, new, exact=False):
     absentes). Les réécritures de l'ancien (`rewrite`) passent d'abord, puis les masques, puis les lignes admises.
     Le rapport d'un cas différent écrit les deux dernières en tête : c'est ce qu'il reste à comprendre."""
     used = []
-    for rule in rules:
+    for rule in sorted(rules, key=lambda rule: rule.late):  # les réécritures `late` après les autres, l'ordre gardé
         if rule.rewrite:
             rewritten = rule.rewrite(old)
             if rewritten != old:

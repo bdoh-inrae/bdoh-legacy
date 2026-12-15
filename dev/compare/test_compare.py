@@ -535,6 +535,14 @@ class Register(unittest.TestCase):
         rules = [r for r in compare.expected.RULES if r.mode == 'state']
         self.assertEqual(self.verdict(rules, 'étapes', ['statut 200', 'T BDOH - Draix', 'statut 200', 'T BDOH - Yzeron'],
                                       ['statut 200', 'T Draix - BDOH', 'statut 200', 'T Yzeron - BDOH']), 'écarts admis')
+        # Chaque page d'un cas qui en montre plusieurs, après sa ligne « type text/html »
+        rules = [r for r in compare.expected.RULES if r.mode == 'accounts']
+        self.assertEqual(self.verdict(rules, 'gestionnaire', ['type text/html', 'T BDOH - Draix', 'T a', 'type text/html', 'T BDOH - Draix - Droits'],
+                                      ['type text/html', 'T Draix - BDOH', 'T a', 'type text/html', 'T Droits - Draix - BDOH']), 'écarts admis')
+        # Après les autres réécritures : celle de la recherche reconnaît le titre de l'ancien
+        rules = [r for r in compare.expected.RULES if r.mode == 'pages']
+        self.assertEqual(self.verdict(rules, 'anonyme /OBS/nos-donnees', ['type text/html', 'T BDOH - Draix - Recherche avancée'],
+                                      ['type text/html', 'T Recherche - Draix - BDOH']), 'écarts admis')
 
     def test_the_titles_lose_their_quotes(self):
         # Le nom seul, puis ce qu'est la page (Lou, 2026-11-16)

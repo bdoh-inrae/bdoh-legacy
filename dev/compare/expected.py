@@ -13,6 +13,8 @@ test vérifie que ce titre existe. Elle admet :
 - `rewrite` : une fonction qui réécrit les lignes de l'ancien comme le nouveau doit les montrer, avant tout le reste :
   pour un écart qui déplace des lignes, qu'une liste de lignes admettrait aussi perdues. Ce qu'elle ne reconnaît pas,
   elle le rend tel quel, et l'écart se voit.
+- `late` : une réécriture qui passe après toutes les autres, parce qu'elle change des lignes que d'autres reconnaissent
+  sous leur forme de l'ancien (le titre de l'onglet, qu'une autre renomme).
 
 Sans donnée : ni valeur de mesure, ni compte réel (les comptes cités sont ceux que créent les modes). Ce qui dépend
 des identifiants d'une base ne s'écrit pas ici en dur : `qjo_rules`, `account_rules` et `admin_rules` reçoivent ceux
@@ -42,6 +44,7 @@ class Rule:
     must: tuple = ()
     order: bool = False
     rewrite: object = None
+    late: bool = False
 
 
 def replaced(mode, case, why, status, *lines):
@@ -610,20 +613,24 @@ PORTAL_TABS = ('T Accueil des Observatoires', 'T Observatories main page')
 def tab_title(lines):
     """Le titre de l'onglet, première ligne de texte d'une page (Lou, 2026-12-15) : la page d'abord, puis l'observatoire,
     et « BDOH » à la fin, « BDOH Admin » dans l'administration ; l'ancien commençait par BDOH, et un observatoire vide y
-    laissait son tiret. Le portail s'appelle « BDOH ». Un autre titre, comme celui d'une page d'erreur, reste tel quel."""
+    laissait son tiret. Le portail s'appelle « BDOH ». Un autre titre, comme celui d'une page d'erreur, reste tel quel.
+    Un cas peut montrer plusieurs pages, chacune après sa ligne « type text/html » ; sans elle, la première ligne de
+    texte est le titre."""
     out = list(lines)
-    first = next((i for i, line in enumerate(out) if line.startswith('T ')), None)
-    if first is None:
-        return out
-    if out[first] in PORTAL_TABS:
-        out[first] = 'T BDOH'
-        return out
-    text = out[first][2:]
-    for root in ('BDOH Admin', 'BDOH'):
-        if text == root or text.startswith(f'{root} -'):
-            parts = [part.strip() for part in text.split(' -', 2)[1:]]
-            out[first] = 'T ' + ' - '.join([*reversed([part for part in parts if part]), root])
-            break
+    pages = [i for i, line in enumerate(out) if line.startswith('type text/html')] or [-1]
+    for start in pages:
+        first = next((i for i in range(start + 1, len(out)) if out[i].startswith('T ')), None)
+        if first is None:
+            continue
+        if out[first] in PORTAL_TABS:
+            out[first] = 'T BDOH'
+            continue
+        text = out[first][2:]
+        for root in ('BDOH Admin', 'BDOH'):
+            if text == root or text.startswith(f'{root} -'):
+                parts = [part.strip() for part in text.split(' -', 2)[1:]]
+                out[first] = 'T ' + ' - '.join([*reversed([part for part in parts if part]), root])
+                break
     return out
 
 
@@ -828,7 +835,7 @@ RULES = [
     *(Rule(mode, r'.*', HEADER, rewrite=header) for mode in ('pages', 'admin', 'imports', 'accounts', 'theia')),
     *(Rule(mode, r'.*', HEADER, rewrite=footer) for mode in ('pages', 'admin', 'imports', 'accounts', 'theia')),
     # Le titre de l'onglet, sur toute page de ces modes (2026-12-15)
-    *(Rule(mode, r'.*', TAB, rewrite=tab_title) for mode in ('pages', 'admin', 'imports', 'accounts', 'theia')),
+    *(Rule(mode, r'.*', TAB, rewrite=tab_title, late=True) for mode in ('pages', 'admin', 'imports', 'accounts', 'theia')),
     # Les liens du compte qui portent la page où revenir, sur toute page d'un visiteur sans compte
     # (pas accounts : aucune de ses pages comparées n'en porte, « Règle sans écart » le 12 décembre)
     Rule('pages', r'.*', RETURN, masks=(RETURN_LINK,)),
@@ -858,7 +865,7 @@ RULES = [
     # Les mêmes, dans les étapes de state, qui montrent les pages d'une chronique après qu'on l'a vidée sur une période
     Rule('state', 'étapes', HEADER, rewrite=per_page(header)),
     Rule('state', 'étapes', HEADER, rewrite=per_page(footer)),
-    Rule('state', 'étapes', TAB, rewrite=per_page(tab_title)),
+    Rule('state', 'étapes', TAB, rewrite=per_page(tab_title), late=True),
     Rule('state', 'étapes', SEARCH_NAME, rewrite=search_renamed),
     Rule('state', 'étapes', TITLES, rewrite=titles),
     Rule('state', 'étapes', FAVORITES, lines=(*FAVORITE_MENU, *FAVORITE_STAR)),

@@ -390,7 +390,11 @@ def public_steps(s, station, chronique):
         assert any(name in tip for name in names), f'infobulle sans nom de station : {tip!r}'
         markers.first.click(force=True)
         visible(page, '.leaflet-popup-content a')
-        assert page.locator('.leaflet-tooltip').count() == 0, "l'infobulle reste ouverte avec la bulle"
+        # Leaflet retire une infobulle fermée après un fondu de 200 ms
+        try:
+            page.wait_for_selector('.leaflet-tooltip', state='detached', timeout=2000)
+        except PlaywrightError:  # dont TimeoutError
+            raise AssertionError("l'infobulle reste ouverte avec la bulle") from None
         page.keyboard.press('Escape')
 
     def map_legend(page, legend, belongs):
