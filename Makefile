@@ -168,3 +168,6 @@ vm-open: ## VM, une fois, à l'ouverture au public (1.0.0) : courriels à leurs 
 
 vm-status: ## VM : version installée, services, réponse du site : sudo make vm-status
 	NOM=$(NOM) $(VM) status
+
+vm-activity: ## VM : l'activité du site, lue dans les journaux d'Apache : sudo make vm-activity (WATCH=1 : toutes les 30 s)
+	NOM=$(NOM) WATCH=$(WATCH) $(VM) activity

@@ -1163,6 +1163,9 @@ RULES = [
     # Le libellé de la contrainte d'accès d'un jeu de données, en français (dev/differences.md)
     Rule('admin', rf'{ROLE} {OBS}/admin/dataset/.*|dataset : .*', TERMS,
          lines=('-T Data Constraint', "+T Conditions d'accès et d'utilisation")),
+    # Les chroniques du formulaire d'un jeu de données, sans tri des deux côtés : elles suivent la place des lignes dans
+    # la table, que les modifications de la passe déplacent autrement de chaque côté (2026-12-18)
+    Rule('admin', r'dataset : édition.*', 'Listes sans tri', order=True),
     # L'astuce de saisie des dates passe dans la bulle des champs, sur la page des barèmes aussi
     Rule('admin', rf'{ROLE} {OBS}/admin/transformation', GRAPH, lines=DATE_TIP),
     # La règle des barèmes proposés, dans une bulle à côté de « Jeu de barèmes » (le titre de chaque chronique mère)

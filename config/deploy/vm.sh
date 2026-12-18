@@ -54,8 +54,9 @@ changes() {
 # Les correctifs de sécurité d'Ubuntu, chaque nuit entre 6 h et 7 h (minuteur d'Ubuntu), après la sauvegarde de 2 h.
 # needrestart redémarre de lui-même les services qu'ils touchent, Apache compris (vu le 17 décembre 2026). Ce qu'il ne
 # peut pas renouveler (le noyau, libc6, dbus), un redémarrage de la machine le fait, juste après, quand Ubuntu le
-# demande : une coupure de nuit vaut mieux qu'un correctif qui attend (Lou, 18 décembre 2026). Pas si quelqu'un est
-# connecté, peut-être au milieu d'une mise à jour de BDOH. Réécrit par vm-deps et à chaque mise à jour de BDOH.
+# demande : une coupure de nuit vaut mieux qu'un correctif qui attend (Lou, 18 décembre 2026). WithUsers ne protège
+# pas une mise à jour de BDOH en cours : Ubuntu 26.04 ne tient plus /var/run/utmp, où unattended-upgrades cherche les
+# connexions (users vide, 18 décembre 2026). Réécrit par vm-deps et à chaque mise à jour de BDOH.
 unattended_config() {
     printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' \
         > /etc/apt/apt.conf.d/20auto-upgrades
@@ -567,6 +568,15 @@ cmd_status() {
     fi
 }
 
+# L'activité du site sur quinze jours, lue dans les journaux d'Apache : rien n'est écrit, aucune adresse IP ne
+# s'affiche (dev/plans/2026-12-18_activity.md). WATCH=1 la rafraîchit toutes les 30 s. -B : pas de cache Python
+# laissé dans le clone.
+cmd_activity() {
+    instance
+    python3 -B dev/activity/activity.py --logs "/var/log/apache2/bdoh-$NOM" --host "$(site_name)" \
+        --bots src/Irstea/BdohConsultBundle/Resources/counter-bots/counter_bots.txt ${WATCH:+--watch}
+}
+
 [[ $(id -u) == 0 ]] || die "En root : sudo make vm-…"
-[[ $# -eq 1 && $(type -t "cmd_${1//-/_}") == function ]] || die "Étapes : deps env build db anubis apache certificate mail mail-test worker backup update merge-othu unmerge-othu hidden open status"
+[[ $# -eq 1 && $(type -t "cmd_${1//-/_}") == function ]] || die "Étapes : deps env build db anubis apache certificate mail mail-test worker backup update merge-othu unmerge-othu hidden open status activity"
 "cmd_${1//-/_}"; exit

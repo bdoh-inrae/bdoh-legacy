@@ -1,6 +1,6 @@
 # Les bibliothèques JavaScript servies, à jour
 
-État : à faire. Ouvert le 18 décembre 2026, à la demande de Lou, quand les alertes Dependabot du dépôt ont été activées. `ROADMAP.md`, "Le code", 16, y renvoie.
+État : à faire. Ouvert le 18 décembre 2026, à la demande de Lou, quand les alertes Dependabot du dépôt ont été activées. `ROADMAP.md`, "Le code", 15, y renvoie.
 
 Ce fichier dit ce qui est servi aux navigateurs, ce que disent les alertes, ce qui en touche vraiment BDOH, et comment mettre ces bibliothèques à jour sans changer de version majeure. Le passage à jQuery 3 et à un Encore récent reste un autre chantier ("Plus tard", "Chaîne de compilation du JavaScript à jour"). La fin de ce fichier dit ce qu'il demandera.
 

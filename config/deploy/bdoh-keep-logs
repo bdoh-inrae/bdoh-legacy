@@ -1,0 +1,30 @@
+#!/bin/sh
+# Garde jusqu'au 15 janvier 2027 les journaux du serveur web des premières semaines du site ouvert (du 15 au
+# 31 décembre 2026), pour sa sécurité pendant les congés de fin d'année, comme le disent les mentions légales.
+# Les autres journaux restent à quatorze jours.
+#
+# La rotation des journaux d'Apache (/etc/logrotate.d/apache2, chaque nuit vers minuit) lance ce script avant de
+# tourner. Il copie dans un dossier réservé à root ceux qu'elle va effacer, les .14.gz, écrits quinze jours plus tôt :
+# à partir de la nuit du 29 au 30 décembre, qui efface ceux du 15. Le 15 janvier 2027, il efface ce dossier puis
+# lui-même : les journaux reviennent à quatorze jours sans qu'il faille s'en souvenir.
+#
+# Installé une fois, à la main, depuis /var/www/bdoh-prod :
+#   sudo install -d /etc/logrotate.d/httpd-prerotate
+#   sudo install -m 755 config/deploy/bdoh-keep-logs /etc/logrotate.d/httpd-prerotate/
+# Le dossier httpd-prerotate est celui que prévoit la rotation d'Apache d'Ubuntu : son propre réglage n'est pas
+# modifié, et ses mises à jour passent. Ce script ne doit jamais échouer : un échec arrêterait la rotation.
+kept=/var/backups/bdoh-logs
+today=$(date +%Y%m%d)
+if [ "$today" -ge 20270115 ]; then
+    rm -rf "$kept"
+    rm -f "$0"
+    exit 0
+fi
+if [ "$today" -ge 20261230 ]; then
+    install -d -m 700 "$kept" 2> /dev/null
+    day=$(date -d '15 days ago' +%F)
+    for f in /var/log/apache2/bdoh-prod-*.log.14.gz; do
+        [ -e "$f" ] && cp -p "$f" "$kept/$(basename "$f" .14.gz).$day.gz" 2> /dev/null
+    done
+fi
+exit 0
