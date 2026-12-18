@@ -4,6 +4,10 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 
 ## Non publié
 
+### Ajouté
+
+- `SECURITY.md` : comment signaler une faille en privé, par le formulaire de GitHub, ou en demandant un contact au support.
+
 ## 1.0.1 - 2026-12-15
 
 Des textes revus après l'ouverture.
