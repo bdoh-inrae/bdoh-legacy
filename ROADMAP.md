@@ -6,7 +6,7 @@ Code de référence : commit `523cf8e32` de l'ancien dépôt (version 5.0.3, fé
 
 ## En cours
 
-Rien. BDOH est ouvert au public depuis le 15 décembre, 14 h 39, en 1.0.1 depuis 17 h 16, OTHU masqué jusqu'au vote du 20 janvier. La réouverture est terminée ([dev/plans/2026-11-16_reopening.md](dev/plans/2026-11-16_reopening.md)) ; la version de la VM : [dev/plans/2026-10-26_deployment.md](dev/plans/2026-10-26_deployment.md), Suivi. La prochaine version, la 1.0.2, contre les avis de sécurité du 16 et 17 décembre : "Le code", 15. Puis la 1.0.3 : "Le code", 14. Ce qui est fait, version par version : `CHANGELOG.md`.
+Rien. BDOH est ouvert au public depuis le 15 décembre, 14 h 39, en 1.0.1 depuis 17 h 16, OTHU masqué jusqu'au vote du 20 janvier. La réouverture est terminée ([dev/plans/2026-11-16_reopening.md](dev/plans/2026-11-16_reopening.md)) ; la version de la VM : [dev/plans/2026-10-26_deployment.md](dev/plans/2026-10-26_deployment.md), Suivi. La prochaine version, la 1.0.2, contre les avis de sécurité du 16 et 17 décembre : "Le code", 15. Le 18 décembre, Lou part en vacances jusqu'en janvier : la production reste en 1.0.1, la 1.0.2 se publie une fois ses passes propres, et Lou l'installe à son retour, en premier (`sudo make vm-update V=v1.0.2`, puis `sudo make vm-apache`). D'ici là : aucun chemin ouvert vers la faille de PHP, la parade de Dirty Wrap posée, les correctifs d'Ubuntu qui s'installent seuls, et une copie de la sauvegarde de la nuit sur le poste de Lou (`dev/plans/2026-12-18_offsite-backups.md`). Puis la 1.0.3 : "Le code", 14. Ce qui est fait, version par version : `CHANGELOG.md`.
 
 ## À faire
 

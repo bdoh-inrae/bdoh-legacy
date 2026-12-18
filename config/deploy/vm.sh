@@ -51,6 +51,19 @@ changes() {
     echo "${changed:-aucune}"
 }
 
+# Les correctifs de sécurité d'Ubuntu, chaque nuit entre 6 h et 7 h (minuteur d'Ubuntu), après la sauvegarde de 2 h.
+# needrestart redémarre de lui-même les services qu'ils touchent, Apache compris (vu le 17 décembre 2026). Ce qu'il ne
+# peut pas renouveler (le noyau, libc6, dbus), un redémarrage de la machine le fait, juste après, quand Ubuntu le
+# demande : une coupure de nuit vaut mieux qu'un correctif qui attend (Lou, 18 décembre 2026). Pas si quelqu'un est
+# connecté, peut-être au milieu d'une mise à jour de BDOH. Réécrit par vm-deps et à chaque mise à jour de BDOH.
+unattended_config() {
+    printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' \
+        > /etc/apt/apt.conf.d/20auto-upgrades
+    printf '%s\n' 'Unattended-Upgrade::Automatic-Reboot "true";' \
+        'Unattended-Upgrade::Automatic-Reboot-WithUsers "false";' \
+        'Unattended-Upgrade::Automatic-Reboot-Time "now";' > /etc/apt/apt.conf.d/52bdoh-reboot
+}
+
 cmd_deps() {
     [[ -f config/deploy/postgresql.conf ]] || die "À lancer dans un clone du dépôt"
     apt-get update
@@ -60,8 +73,7 @@ cmd_deps() {
         postgresql-18 postgresql-18-postgis-3 postgis locales openssl ssl-cert rsync unattended-upgrades \
         git composer nodejs npm unzip
     locale-gen en_US.UTF-8 fr_FR.UTF-8
-    printf 'APT::Periodic::Update-Package-Lists "1";\nAPT::Periodic::Unattended-Upgrade "1";\n' \
-        > /etc/apt/apt.conf.d/20auto-upgrades
+    unattended_config
     install -m 644 config/deploy/postgresql.conf /etc/postgresql/18/main/conf.d/bdoh.conf
     systemctl restart postgresql
     a2enmod -q ssl headers
@@ -349,10 +361,21 @@ cmd_update() {
     [[ -n ${V:-} ]] || die "Préciser V= : la version à installer, par exemple V=v0.3.2"
     git fetch --tags --quiet
     git rev-parse -q --verify "refs/tags/$V" > /dev/null || die "Version inconnue : $V"
+    # La place, avant de rien changer : la sauvegarde (quelques Go), puis le contrôle, qui écrit en fichiers
+    # temporaires plus de 20 Go pour une base de 50 (le 15 décembre 2026, une mise à jour a rempli le disque).
+    # Il faut la moitié de la base, plus 5 Go.
+    local need free
+    need=$(( $(pg -Atc "SELECT pg_database_size('$base')") / 2 / 1024**3 + 5 ))
+    free=$(df --output=avail -BG /var/lib/postgresql | tail -1 | tr -dc 0-9)
+    (( free >= need )) || die "Place insuffisante : $free Go libres sur /var, $need Go nécessaires. Rien n'a changé. Supprimer d'anciennes sauvegardes de $kept, puis relancer."
     local worker=bdoh-job-worker@$NOM was_active=no
     systemctl is-active -q "$worker" && was_active=yes
-    step "Arrêt de la file de tâches (elle reprend à la fin ; un arrêt en route la laisse arrêtée)"
-    systemctl stop "$worker"
+    if [[ $was_active == yes ]]; then
+        step "Arrêt de la file de tâches (elle reprend à la fin ; un arrêt en route la laisse arrêtée)"
+        systemctl stop "$worker"
+    else
+        step "La file de tâches est déjà arrêtée : elle le restera"
+    fi
     step "Sauvegarde de la base $base dans $kept (quelques minutes)"
     install -d -m 750 -o postgres -g postgres "$kept"
     runuser -u postgres -- pg_dump -Fc -f "$kept/$NOM-avant-$V-$(date +%F-%H%M).dump" "$base"
@@ -385,10 +408,29 @@ update_installed() {
     step "Contrôle de la base après les migrations (quelques minutes)"
     controle apres
     changes
-    step "Rechargement d'Apache et reprise de la file"
-    systemctl reload apache2
-    [[ $was_active == yes ]] && systemctl start "$worker"
+    unattended_config
+    if [[ $was_active == yes ]]; then
+        step "Rechargement d'Apache et reprise de la file"
+        systemctl reload apache2
+        systemctl start "$worker"
+    else
+        step "Rechargement d'Apache. La file était arrêtée avant la mise à jour : elle le reste (sudo make vm-worker pour la relancer)"
+        systemctl reload apache2
+    fi
+    prune_kept
     step "Installée : $(git describe --tags --always), en $((SECONDS / 60)) min"
+}
+
+# Les sauvegardes d'avant une mise à jour : les trois dernières, que rien d'autre ne retire (le 15 décembre 2026,
+# seize avaient rempli le disque). Seules celles que vm-update nomme ainsi : celle d'avant la fusion d'OTHU, le point
+# zéro, ou une sauvegarde renommée pour la garder, restent.
+prune_kept() {
+    local old
+    mapfile -t old < <(ls -1t "$kept/$NOM"-avant-v*.dump 2> /dev/null | tail -n +4)
+    if (( ${#old[@]} )); then
+        step "Sauvegardes d'avant mise à jour retirées (les trois dernières restent) :"
+        rm -v -- "${old[@]}"
+    fi
 }
 
 # La fusion d'OTHU dans la production (dev/plans/2026-11-13_othu-merge.md) : le dump brut d'OTHU restauré dans une
@@ -506,6 +548,23 @@ cmd_status() {
     echo "Version : $(git describe --tags --always)"
     systemctl is-active postgresql@18-main apache2 "anubis@bdoh-$NOM" "bdoh-job-worker@$NOM" || true
     curl -sk -o /dev/null -w "Accueil : %{http_code} (200 : en ligne)\n" "https://127.0.0.1:$port/"
+    echo "Place libre sur /var : $(df --output=avail -BG /var | tail -1 | tr -dc 0-9) Go, sauvegardes d'avant mise à jour : $(du -s -BG "$kept" 2> /dev/null | cut -f1 | tr -dc 0-9) Go"
+    # La sauvegarde de la nuit : une qui échoue ne prévient personne d'autre
+    local last
+    last=$(ls -1t "$backups/$NOM"-*.dump 2> /dev/null | head -1 || true)
+    if [[ -n $last ]]; then
+        echo "Dernière sauvegarde de la nuit : $(basename "$last") ($(du -h "$last" | cut -f1))"
+    else
+        echo "Dernière sauvegarde de la nuit : aucune"
+    fi
+    if systemctl is-failed -q "bdoh-backup@$NOM.service"; then
+        echo "La dernière sauvegarde de la nuit a échoué : journalctl -u bdoh-backup@$NOM"
+    fi
+    if [[ -f /var/run/reboot-required ]]; then
+        echo "Redémarrage demandé par Ubuntu, pour : $(sort -u /var/run/reboot-required.pkgs 2> /dev/null | tr '\n' ' ')"
+    else
+        echo "Redémarrage : aucun demandé"
+    fi
 }
 
 [[ $(id -u) == 0 ]] || die "En root : sudo make vm-…"

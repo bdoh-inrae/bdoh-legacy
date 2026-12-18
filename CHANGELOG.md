@@ -4,9 +4,21 @@ Format : [Keep a Changelog](https://keepachangelog.com/fr/1.1.0/). Numéros de v
 
 ## Non publié
 
+### Sécurité
+
+- Symfony 7.4.27, contre 50 avis des 10 et 16 décembre sur 16 de ses paquets, qui font échouer les contrôles de GitHub (`composer audit`). Ceux qui touchent ce dont BDOH se sert : un fichier envoyé fabriqué qui désigne un fichier du serveur, les sessions à la connexion et à la déconnexion, les liens de connexion et le cookie de 30 jours, l'envoi des courriels, le contrôle d'accès par chemin. Guzzle 7.19.1, contre un avis du 17 décembre qui ne touche pas BDOH.
+- Les erreurs qu'Apache produit lui-même (400, 500) sont servies par sa page intégrée, jamais par PHP (`make vm-apache`). Une page d'erreur servie par PHP ouvre une faille critique du module PHP d'Apache (CVE-2026-151113, 17 décembre). BDOH n'en posait pas, et ces lignes le garantissent, quoi qu'ajoute la configuration de la machine.
+- La VM redémarre d'elle-même, juste après les correctifs de sécurité de la nuit, quand l'un d'eux le demande (un noyau, `libc6`), sauf si quelqu'un y est connecté.
+
 ### Ajouté
 
 - `SECURITY.md` : comment signaler une faille en privé, par le formulaire de GitHub, ou en demandant un contact au support.
+- `make vm-status` dit la place libre sur `/var`, la dernière sauvegarde de la nuit et si elle a échoué, et si Ubuntu demande un redémarrage, pour quels paquets.
+
+### Modifié
+
+- `make vm-update` vérifie d'abord qu'il reste assez de place pour sa sauvegarde et pour le contrôle qui suit, et s'arrête sans rien changer s'il en manque (le 15 décembre, une mise à jour avait rempli le disque). Il ne garde que les trois dernières sauvegardes d'avant mise à jour.
+- `make vm-update` dit qu'il laisse la file arrêtée quand elle l'était à son début, au lieu d'écrire "reprise de la file".
 
 ## 1.0.1 - 2026-12-15
 
